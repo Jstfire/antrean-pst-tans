@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.output/
+.vinxi/
+.env
+.env.local
+.wrangler/
+drizzle/meta/
+app.config.timestamp_*.js
