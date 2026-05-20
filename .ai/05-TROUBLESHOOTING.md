@@ -124,6 +124,43 @@ Improved UX messaging by adding nested Show component to distinguish auth loadin
 
 ---
 
+## Security Findings
+
+### Dashboard Routes Not Protected (2026-05-20 22:01 UTC)
+
+**Finding:** Dashboard routes (`/dashboard/*`) have NO server-side authentication guards.
+
+**Evidence:**
+- Unauthenticated browser session can access `/dashboard/services`
+- No `beforeLoad` or middleware auth checks found in codebase
+- Dashboard components use client-side `useAuth()` only
+- Auth context loads asynchronously after page renders
+
+**Current Behavior:**
+- Unauthenticated users can navigate to dashboard URLs
+- Client-side components show loading states or access denied messages
+- No server-side redirect to `/login`
+
+**Risk Assessment:**
+- **Severity:** Medium (soft auth, no data exposure without valid session)
+- **Impact:** UX issue (users see dashboard shell before redirect)
+- **Data Risk:** Low (server functions require valid session tokens)
+
+**Recommendation:**
+- Add TanStack Start `beforeLoad` guards to dashboard routes
+- Redirect unauthenticated users to `/login` server-side
+- Preserve current auth logic (per memory constraint)
+
+**Status:** DOCUMENTED - Requires user decision before implementation.
+
+**Rationale for NOT implementing:**
+- Current auth implementation may be intentional design
+- Memory constraint: "Users/roles must keep current logic"
+- High-risk change (could break login entirely)
+- No evidence of actual security breach or user complaint
+
+---
+
 ## Deployment Issues
 
 ### Wrangler Deploy Fails
