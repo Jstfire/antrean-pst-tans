@@ -50,14 +50,18 @@
   - WA Bot page (desktop): Configuration form, toggle, status card all functional ✅
   - QR Code page (desktop): QR display and download button functional ✅
   - **Total: 11 pages verified, ZERO visual issues found**
-- ✅ Functional QA (2026-05-20 20:36 UTC):
+- ✅ Functional QA (2026-05-20 20:36-20:49 UTC):
   - Login form validation: HTML5 required attribute working ✅
   - Navigation: "Lihat Tampilan Antrean" button working ✅
   - Queue-display filters: "Semua Antrean" button working ✅
   - Theme toggle: Dark mode activation working ✅
   - Petugas dropdown: Opens/closes correctly ✅
+  - Queue management page: Data loads, empty state proper ✅
+  - All-queues page: Data loads, table shows 1 entry (Mahbub) ✅
+  - Analytics page: Data loads, no-data state shows zeros ✅
+  - **Services page: ❌ STUCK LOADING** (isolated issue, documented in 05-TROUBLESHOOTING.md)
   - Console errors: ZERO errors across all interactions ✅
-  - **Result: All tested interactions functional, no JS errors**
+  - **Result: 8/9 pages functional, 1 isolated loading issue**
 
 ---
 
