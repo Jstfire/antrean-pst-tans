@@ -18,7 +18,7 @@ interface DashboardStats {
 }
 
 const DashboardIndex: Component = () => {
-  const { user } = useAuth();
+  const auth = useAuth();
   const [stats, setStats] = createSignal<DashboardStats | null>(null);
   const [loading, setLoading] = createSignal(true);
   const [lastUpdatedAt, setLastUpdatedAt] = createSignal<string | null>(null);
@@ -168,7 +168,7 @@ const DashboardIndex: Component = () => {
           </Card>
         </div>
 
-        <Show when={user?.role === 'SUPERADMIN'}>
+        <Show when={!auth.isLoading && auth.user?.role === 'SUPERADMIN'}>
           <div class="mt-6 grid gap-6 md:grid-cols-2">
             <Card class="overflow-hidden border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)] transition-all duration-200 hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
               <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
