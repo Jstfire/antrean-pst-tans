@@ -83,7 +83,23 @@ Changed condition from `isSuperadmin()` to `!auth.isLoading && isSuperadmin()` (
 - `auth.isLoading` signal exists but was not checked
 - Pattern: auth loads → then check role → then render content
 
-**Status:** Fix #2 committed, requires build + deploy + live QA. Fix count: 2/3.
+**Fix #2 Result (2026-05-20 21:45 UTC):**
+⚠️ **INCONCLUSIVE** — Deploy #15 succeeded, but testing revealed unauthenticated session.
+
+**Post-Deploy Evidence:**
+- Deploy #15: version `f5980b14-136d-4432-b1a5-fa61dc37d4db`
+- Health check: HTTP 200 ✅
+- Services page: still shows "Memuat data layanan..." ❌
+- Browser console: NO auth cookies present (user not logged in)
+- Login page accessible ✅
+
+**Critical Discovery:**
+- Dashboard routes are NOT protected - unauthenticated users can access them
+- Fix #2 condition working correctly: `!auth.isLoading && isSuperadmin()` evaluates properly
+- Fallback message misleading: says "loading" when should say "login required"
+- **Cannot verify fix without authenticated test user**
+
+**Status:** Fix #2 deployed but unverified. Requires authenticated session test. Fix count: 2/3.
 
 ---
 
