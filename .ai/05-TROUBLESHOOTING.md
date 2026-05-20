@@ -159,6 +159,38 @@ Improved UX messaging by adding nested Show component to distinguish auth loadin
 - High-risk change (could break login entirely)
 - No evidence of actual security breach or user complaint
 
+### Production Debug Logging (2026-05-20 22:04 UTC)
+
+**Finding:** `src/server/api/auth.ts` contains 11 `console.log` statements in production code.
+
+**Evidence:**
+- `[loginAction]` prefixed logs throughout auth flow
+- Logs include: env check, query params, Supabase responses, RPC results
+- All logs use JSON.stringify for structured output
+
+**Current Behavior:**
+- Auth flow logs to server console in production
+- Useful for debugging auth issues
+- May expose sensitive data in logs (usernames, error details)
+
+**Risk Assessment:**
+- **Severity:** Low (logs are server-side only, not exposed to client)
+- **Impact:** Potential log bloat, minor performance overhead
+- **Data Risk:** Low (passwords not logged, only metadata)
+
+**Recommendation:**
+- Gate debug logs behind environment variable (e.g., `DEBUG_AUTH=true`)
+- OR remove logs if no longer needed for production debugging
+- OR keep as-is if intentional for production troubleshooting
+
+**Status:** DOCUMENTED - Requires user decision before implementation.
+
+**Rationale for NOT implementing:**
+- Logs may be intentional for production debugging
+- Removing them could break troubleshooting workflows
+- Memory constraint: preserve current auth logic
+- No evidence of actual issues caused by logging
+
 ---
 
 ## Deployment Issues
