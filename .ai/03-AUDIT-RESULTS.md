@@ -244,6 +244,22 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 
 ---
 
+## Accessibility (WCAG) Audit
+
+**Status:** ⚠️ PARTIAL - Manual testing required  
+**Date:** 2026-05-20 22:49 UTC
+
+**DOM Inspection (Login Page):**
+- ✅ Form labels properly associated (`<label htmlFor>` matches input IDs)
+- ✅ Theme toggle has `aria-label="Toggle theme"`
+- ⚠️ Other buttons rely on visible text only (no aria-label)
+- ⚠️ Color contrast not measured (requires tools like axe DevTools)
+- ⚠️ Focus indicators not verified (requires keyboard navigation test)
+
+**Conclusion:** Basic semantic HTML structure is good. Full WCAG validation requires manual testing with assistive technologies and contrast measurement tools.
+
+---
+
 ## Live Browser QA
 
 **Status:** ✅ VERIFIED  
