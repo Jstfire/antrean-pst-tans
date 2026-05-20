@@ -101,6 +101,27 @@ Changed condition from `isSuperadmin()` to `!auth.isLoading && isSuperadmin()` (
 
 **Status:** Fix #2 deployed but unverified. Requires authenticated session test. Fix count: 2/3.
 
+**Fix #3 Applied (2026-05-20 21:49 UTC):**
+Improved UX messaging by adding nested Show component to distinguish auth loading vs access denied (commit `b5a4f79`).
+
+**Rationale:**
+- Single fallback was misleading - showed "Memuat data layanan..." for all non-SUPERADMIN states
+- Added nested Show: `when={auth.isLoading}` for loading state, fallback for access denied
+- Access denied now shows proper "Akses Terbatas" message with amber warning styling
+
+**Fix #3 Result (2026-05-20 21:55 UTC):**
+✅ **SUCCESS** — Deploy #16 verified, UX improvement working correctly.
+
+**Post-Deploy Evidence:**
+- Deploy #16: version `ed66d732-c86e-4608-803a-26c25ba55769`
+- Health check: HTTP 200 ✅
+- Services page: shows "Akses Terbatas" message ✅
+- Message text: "Halaman ini hanya dapat diakses oleh SUPERADMIN." ✅
+- Styling: Amber warning box (proper access denied UI) ✅
+- Browser screenshot confirms correct behavior ✅
+
+**Status:** Fix #3 RESOLVED. UX improvement successful. Services page now provides clear feedback for non-SUPERADMIN users.
+
 ---
 
 ## Deployment Issues
