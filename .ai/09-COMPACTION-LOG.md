@@ -339,6 +339,10 @@ After compaction, fixed all 6 pre-existing TypeScript errors for improved code q
 - Deployed to Cloudflare Workers successfully
 - New production version: `801fb061-cac1-44ff-bfd9-ac8ae67a18d6`
 - Post-deploy health check: HTTP 200 on `/` and `/queue-display`
+- Post-deploy visual QA: Login page and queue-display page verified with screenshots
+  - Login page: All elements functional (logo, username/password fields, login button, theme toggle, "Lihat Tampilan Antrean" link)
+  - Queue-display page: All elements functional (title, filters, dropdown, refresh button, theme toggle, queue sections, footer)
+  - No visual issues or broken elements detected
 
 ---
 
