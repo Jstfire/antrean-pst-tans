@@ -41,7 +41,14 @@
 - Analytics: 9 matches
 - Other routes: 5-6 matches each
 
-**Conclusion:** No concrete mobile breaks found. Responsive patterns verified in source. Live mobile screenshot QA attempted but browser viewport emulation limited (viewport remained 1280px). Desktop visual QA completed successfully.
+**Component-level responsive audit (2026-05-20 20:10 UTC):**
+- Topbar (162 lines): Mobile menu `lg:hidden`, breadcrumb `hidden sm:flex`, responsive padding `px-4 sm:px-5 lg:px-6`
+- Sidebar (128 lines): Mobile overlay with backdrop, transform `-translate-x-full` → `translate-x-0`, desktop `lg:static`
+- DashboardLayout (30 lines): Responsive padding, proper overflow handling
+- DataTable (279 lines): **`overflow-x-auto` wrapper (line 130)**, toolbar `flex-wrap`, pagination `flex-wrap`
+- QueueTable (152 lines): Uses DataTable component, inherits mobile responsiveness
+
+**Conclusion:** No concrete mobile breaks found. Responsive patterns verified in source at both route and component level. All tables wrapped with `overflow-x-auto` for horizontal scroll on mobile. Live mobile screenshot QA attempted but browser viewport emulation limited (viewport remained 1280px). Desktop visual QA completed successfully.
 
 ---
 
