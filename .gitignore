@@ -7,3 +7,4 @@ dist/
 .wrangler/
 drizzle/meta/
 app.config.timestamp_*.js
+.ai-archive/
