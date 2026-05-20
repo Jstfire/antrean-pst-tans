@@ -12,34 +12,14 @@
 
 ### Original `.ai/` Structure (160 files)
 
-**Canonical/Foundation (4 files):**
-- `00-project-context-and-rules.md`
-- `22-state-of-ai-2026-05-20.md`
-- `_00-prompt-awal.md`
-- Other foundation files
+The old `.ai/` folder had five broad categories:
+- Foundation/context files
+- Batch implementation logs
+- Audit files
+- Documentation/handoff files
+- Historical/superseded summaries
 
-**Implementation Logs (53 files):**
-- Files 71-123: Batch 1-11 implementation logs
-- Each batch had 4-5 files documenting changes
-
-**Audit Files (10 files):**
-- Files 125-129: Responsive, accessibility, console audits
-- Files 136-138: Dependency, localization audits
-- Files 140-141: Live browser QA
-
-**Documentation Suite (15 files):**
-- Files 143-158: Handoff, quick-start, visual changelog, troubleshooting, deployment, etc.
-
-**Final Status Files (12 files):**
-- Files 130, 133, 134, 135, 137, 139, 142, 147, 149, 153, 157, 159
-- Multiple "final summary" files (redundant)
-
-**Historical/Specialized (66 files):**
-- Maintenance mode notes
-- Issue-specific references
-- Superseded summaries
-- Checkpoint files
-- Intermediate status files
+Main redundancy came from repeated final-status summaries, checkpoint files, and overlapping handoff docs.
 
 ---
 
