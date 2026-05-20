@@ -56,35 +56,34 @@ error TS2322: Type 'X' is not assignable to type 'Y'
 
 ## Known Production Issues
 
-### Services Page Stuck Loading (2026-05-20 20:44 UTC) — RESOLVED
+### Services Page Stuck Loading (2026-05-20 20:44 UTC) — FIX #2 APPLIED
 
 **Symptom:** `/dashboard/services` shows "Memuat data layanan..." indefinitely.
 
-**Root Cause (Confirmed 2026-05-20 21:09 UTC):**
-- `getServices()` used fail-closed auth check: `if (!user) return error`
-- Auth hydration intermittently fails in production (documented issue in analytics.ts)
-- When auth fails, function returns error, but client-side loading state never clears
-- Other working pages (analytics, queue) use non-blocking auth pattern
+**Fix #1 Attempted (2026-05-20 21:09 UTC):**
+Changed `getServices()` auth pattern to non-blocking (commit `cc419ba`).
 
-**Fix Applied:**
-Changed `getServices()` auth pattern to non-blocking (matching `getDashboardStats()`):
-```typescript
-// Before (fail-closed):
-const user = await getAuthenticatedUser();
-if (!user) {
-  return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
-}
+**Fix #1 Result (2026-05-20 21:22 UTC):**
+❌ **FAILED** — Deploy #14 succeeded, but services page still stuck loading.
 
-// After (non-blocking):
-await getAuthenticatedUser().catch(() => null);
-```
+**Root Cause Investigation (2026-05-20 21:30-21:40 UTC):**
+- Discovered `/api/services` returns HTML (not JSON) — but ALL `/api/*` endpoints do this
+- TanStack Start uses `/_server` for server functions, not `/api/*`
+- Fetch interceptor showed ZERO `/_server` requests on services page
+- Browser snapshot showed `<main>` content missing (only sidebar/header rendered)
+- **ACTUAL ROOT CAUSE:** `<Show when={isSuperadmin()}>` evaluated before `auth.user` loaded
+- `auth.user` is `null` during initial render → fallback shows → `onMount` never fires
+- Fallback text "Memuat data layanan..." is misleading (looks like loading, actually RBAC denial)
+
+**Fix #2 Applied (2026-05-20 21:41 UTC):**
+Changed condition from `isSuperadmin()` to `!auth.isLoading && isSuperadmin()` (commit pending).
 
 **Rationale:**
-- Dashboard route already authenticated at page level
-- Best-effort auth check without failing the read operation
-- Matches proven pattern from analytics.ts (lines 145-150)
+- Wait for auth context to load before checking role
+- `auth.isLoading` signal exists but was not checked
+- Pattern: auth loads → then check role → then render content
 
-**Status:** Fixed in commit `cc419ba` (2026-05-20 21:09 UTC). Requires build + deploy to verify in production.
+**Status:** Fix #2 committed, requires build + deploy + live QA. Fix count: 2/3.
 
 ---
 
