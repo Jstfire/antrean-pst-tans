@@ -155,7 +155,7 @@ const ServicesPage: Component = () => {
     <>
       <Title>Kelola Layanan - Antrean PST</Title>
       <Show
-        when={isSuperadmin()}
+        when={!auth.isLoading && isSuperadmin()}
         fallback={
           <div class="space-y-4 p-4">
             <div class="rounded-md border bg-card text-card-foreground shadow-sm">
