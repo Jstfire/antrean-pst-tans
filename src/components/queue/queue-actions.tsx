@@ -36,7 +36,7 @@ export const ServeButton: Component<ActionButtonProps> = (props) => {
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+          <DialogClose class="rounded-md border border-input px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">
             Batal
           </DialogClose>
           <button
@@ -81,7 +81,7 @@ export const CompleteButton: Component<ActionButtonProps> = (props) => {
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+          <DialogClose class="rounded-md border border-input px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">
             Batal
           </DialogClose>
           <button
@@ -136,7 +136,7 @@ export const CancelButton: Component<ActionButtonProps> = (props) => {
           />
         </div>
         <DialogFooter>
-          <DialogClose class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+          <DialogClose class="rounded-md border border-input px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">
             Kembali
           </DialogClose>
           <button

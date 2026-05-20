@@ -1,21 +1,27 @@
-import { createSignal, createResource, Show, type Component } from 'solid-js';
-import { type ColumnDef } from '@tanstack/solid-table';
-import { DataTable } from '~/components/ui/data-table';
+import { createSignal, For, onMount, Show, type Component } from 'solid-js';
+import { Title } from '@solidjs/meta';
+import { format } from 'date-fns';
+import { Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
-import { Input } from '~/components/ui/input';
-import { Badge } from '~/components/ui/badge';
 import {
-  DialogRoot,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '~/components/ui/card';
+import {
+  DialogClose,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
-  DialogClose,
+  DialogHeader,
+  DialogRoot,
+  DialogTitle,
 } from '~/components/ui/dialog';
-import { getServices, createService, updateService, deleteService } from '~/server/api/services';
-import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight } from 'lucide-solid';
-import { format } from 'date-fns';
+import { Input } from '~/components/ui/input';
+import { useAuth } from '~/lib/auth-context';
+import { createService, deleteService, getServices, updateService } from '~/server/api/services';
 
 type ServiceStatus = 'ACTIVE' | 'INACTIVE';
 
@@ -23,333 +29,289 @@ interface ServiceRow {
   id: string;
   name: string;
   status: ServiceStatus;
-  createdAt: Date;
-  updatedAt: Date;
+  queueCount: number;
+  createdAt: string | Date;
+  updatedAt: string | Date;
 }
 
+interface ToastState {
+  message: string;
+  type: 'success' | 'error';
+}
+
+interface ServiceFormState {
+  name: string;
+  status: ServiceStatus;
+}
+
+const emptyForm = (): ServiceFormState => ({ name: '', status: 'ACTIVE' });
+
 const ServicesPage: Component = () => {
-  const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' } | null>(null);
+  const auth = useAuth();
+  const [toast, setToast] = createSignal<ToastState | null>(null);
   const [createOpen, setCreateOpen] = createSignal(false);
   const [editOpen, setEditOpen] = createSignal(false);
   const [deleteOpen, setDeleteOpen] = createSignal(false);
+  const [submitting, setSubmitting] = createSignal(false);
   const [selectedService, setSelectedService] = createSignal<ServiceRow | null>(null);
-  const [loading, setLoading] = createSignal(false);
+  const [form, setForm] = createSignal<ServiceFormState>(emptyForm());
+  const [services, setServices] = createSignal<ServiceRow[]>([]);
+  const [servicesLoading, setServicesLoading] = createSignal(true);
 
-  // Form state
-  const [formName, setFormName] = createSignal('');
-  const [formStatus, setFormStatus] = createSignal<ServiceStatus>('ACTIVE');
+  const isSuperadmin = () => auth.user?.role === 'SUPERADMIN';
 
-  const [servicesData, { refetch }] = createResource(async () => {
+  const showToast = (message: string, type: ToastState['type']) => {
+    setToast({ message, type });
+    window.setTimeout(() => setToast(null), 3000);
+  };
+
+  const loadServices = async () => {
+    setServicesLoading(true);
     const result = await getServices();
-    if (result.success) {
-      return result.data;
-    }
-    return [];
+    if (result.success) setServices(result.data);
+    else showToast(result.error.message, 'error');
+    setServicesLoading(false);
+  };
+
+  onMount(() => {
+    void loadServices();
   });
 
-  const showToast = (message: string, type: 'success' | 'error') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+  const updateForm = <K extends keyof ServiceFormState>(key: K, value: ServiceFormState[K]) => {
+    setForm((current) => ({ ...current, [key]: value }));
   };
 
-  const resetForm = () => {
-    setFormName('');
-    setFormStatus('ACTIVE');
-  };
+  const resetForm = () => setForm(emptyForm());
 
-  const openCreate = () => {
+  const openCreateDialog = () => {
     resetForm();
     setCreateOpen(true);
   };
 
-  const openEdit = (service: ServiceRow) => {
+  const openEditDialog = (service: ServiceRow) => {
     setSelectedService(service);
-    setFormName(service.name);
-    setFormStatus(service.status);
+    setForm({ name: service.name, status: service.status });
     setEditOpen(true);
   };
 
-  const openDelete = (service: ServiceRow) => {
+  const openDeleteDialog = (service: ServiceRow) => {
     setSelectedService(service);
     setDeleteOpen(true);
   };
 
   const handleCreate = async () => {
-    setLoading(true);
-    const result = await createService(formName());
-    setLoading(false);
-
-    if (result.success) {
-      showToast('Layanan berhasil ditambahkan', 'success');
-      setCreateOpen(false);
-      resetForm();
-      void refetch();
-    } else {
-      showToast(result.error.message, 'error');
-    }
+    if (!form().name.trim()) return showToast('Nama layanan tidak boleh kosong', 'error');
+    setSubmitting(true);
+    const result = await createService(form().name.trim());
+    setSubmitting(false);
+    if (!result.success) return showToast(result.error.message, 'error');
+    showToast('Layanan berhasil ditambahkan', 'success');
+    setCreateOpen(false);
+    resetForm();
+    void loadServices();
   };
 
   const handleEdit = async () => {
     const service = selectedService();
     if (!service) return;
-
-    setLoading(true);
-    const result = await updateService(service.id, {
-      name: formName(),
-      status: formStatus(),
-    });
-    setLoading(false);
-
-    if (result.success) {
-      showToast('Layanan berhasil diperbarui', 'success');
-      setEditOpen(false);
-      resetForm();
-      void refetch();
-    } else {
-      showToast(result.error.message, 'error');
-    }
+    if (!form().name.trim()) return showToast('Nama layanan tidak boleh kosong', 'error');
+    setSubmitting(true);
+    const result = await updateService(service.id, { name: form().name.trim(), status: form().status });
+    setSubmitting(false);
+    if (!result.success) return showToast(result.error.message, 'error');
+    showToast('Layanan berhasil diperbarui', 'success');
+    setEditOpen(false);
+    setSelectedService(null);
+    resetForm();
+    void loadServices();
   };
 
   const handleDelete = async () => {
     const service = selectedService();
     if (!service) return;
-
-    setLoading(true);
+    setSubmitting(true);
     const result = await deleteService(service.id);
-    setLoading(false);
-
-    if (result.success) {
-      showToast('Layanan berhasil dihapus', 'success');
-      setDeleteOpen(false);
-      setSelectedService(null);
-      void refetch();
-    } else {
-      showToast(result.error.message, 'error');
-    }
+    setSubmitting(false);
+    if (!result.success) return showToast(result.error.message, 'error');
+    showToast('Layanan berhasil dihapus', 'success');
+    setDeleteOpen(false);
+    setSelectedService(null);
+    void loadServices();
   };
 
   const handleToggleStatus = async (service: ServiceRow) => {
-    const newStatus: ServiceStatus = service.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-    const result = await updateService(service.id, { status: newStatus });
-
-    if (result.success) {
-      showToast(`Layanan berhasil di${newStatus === 'ACTIVE' ? 'aktifkan' : 'nonaktifkan'}`, 'success');
-      void refetch();
-    } else {
-      showToast(result.error.message, 'error');
-    }
+    const nextStatus: ServiceStatus = service.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    setSubmitting(true);
+    const result = await updateService(service.id, { status: nextStatus });
+    setSubmitting(false);
+    if (!result.success) return showToast(result.error.message, 'error');
+    showToast(`Layanan ${nextStatus === 'ACTIVE' ? 'diaktifkan' : 'dinonaktifkan'}`, 'success');
+    void loadServices();
   };
 
-  const columns: ColumnDef<ServiceRow, unknown>[] = [
-    {
-      accessorKey: 'name',
-      header: 'Nama Layanan',
-      cell: (info) => info.getValue() as string,
-    },
-    {
-      accessorKey: 'status',
-      header: 'Status',
-      cell: (info) => {
-        const status = info.getValue() as ServiceStatus;
-        return (
-          <Badge
-            class={
-              status === 'ACTIVE'
-                ? 'border-transparent bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                : 'border-transparent bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-400'
-            }
-          >
-            {status === 'ACTIVE' ? 'Aktif' : 'Nonaktif'}
-          </Badge>
-        );
-      },
-    },
-    {
-      accessorKey: 'createdAt',
-      header: 'Dibuat',
-      cell: (info) => {
-        const date = info.getValue() as Date;
-        return format(new Date(date), 'dd/MM/yyyy HH:mm');
-      },
-    },
-    {
-      id: 'actions',
-      header: 'Aksi',
-      enableSorting: false,
-      cell: (info) => {
-        const service = info.row.original;
-        return (
-          <div class="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => handleToggleStatus(service)}
-              aria-label={`Toggle status ${service.name}`}
-              title={service.status === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'}
-            >
-              {service.status === 'ACTIVE' ? (
-                <ToggleRight class="h-4 w-4 text-green-600" />
-              ) : (
-                <ToggleLeft class="h-4 w-4 text-gray-400" />
-              )}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => openEdit(service)}
-              aria-label={`Edit ${service.name}`}
-            >
-              <Pencil class="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => openDelete(service)}
-              aria-label={`Hapus ${service.name}`}
-            >
-              <Trash2 class="h-4 w-4 text-red-500" />
-            </Button>
-          </div>
-        );
-      },
-    },
-  ];
+  const statusLabel = (status: ServiceStatus) => (status === 'ACTIVE' ? 'Aktif' : 'Nonaktif');
 
   return (
-    <div class="space-y-6">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Manajemen Layanan
-          </h2>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Kelola jenis layanan yang tersedia (SUPERADMIN)
-          </p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus class="mr-2 h-4 w-4" />
-          Tambah Layanan
-        </Button>
-      </div>
-
-      <DataTable
-        data={servicesData() ?? []}
-        columns={columns}
-        loading={servicesData.loading}
-        searchPlaceholder="Cari layanan..."
-        enablePagination={true}
-        enableSorting={true}
-        emptyMessage="Belum ada layanan"
-      />
-
-      {/* Create Dialog */}
-      <DialogRoot open={createOpen()} onOpenChange={setCreateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Tambah Layanan</DialogTitle>
-            <DialogDescription>Buat layanan baru untuk sistem antrean.</DialogDescription>
-          </DialogHeader>
-          <div class="space-y-4">
-            <Input
-              label="Nama Layanan"
-              placeholder="Masukkan nama layanan"
-              value={formName()}
-              onInput={(e) => setFormName(e.currentTarget.value)}
-            />
-          </div>
-          <DialogFooter>
-            <DialogClose>
-              <Button variant="outline" type="button">Batal</Button>
-            </DialogClose>
-            <Button onClick={handleCreate} disabled={loading() || !formName().trim()}>
-              {loading() ? 'Menyimpan...' : 'Simpan'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </DialogRoot>
-
-      {/* Edit Dialog */}
-      <DialogRoot open={editOpen()} onOpenChange={setEditOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Layanan</DialogTitle>
-            <DialogDescription>Perbarui informasi layanan.</DialogDescription>
-          </DialogHeader>
-          <div class="space-y-4">
-            <Input
-              label="Nama Layanan"
-              placeholder="Masukkan nama layanan"
-              value={formName()}
-              onInput={(e) => setFormName(e.currentTarget.value)}
-            />
-            <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Status
-              </label>
-              <button
-                type="button"
-                onClick={() => setFormStatus(formStatus() === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE')}
-                class={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
-                  formStatus() === 'ACTIVE'
-                    ? 'border-green-300 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-900/20 dark:text-green-400'
-                    : 'border-gray-300 bg-gray-50 text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                }`}
-              >
-                {formStatus() === 'ACTIVE' ? (
-                  <ToggleRight class="h-5 w-5" />
-                ) : (
-                  <ToggleLeft class="h-5 w-5" />
-                )}
-                {formStatus() === 'ACTIVE' ? 'Aktif' : 'Nonaktif'}
-              </button>
+    <>
+      <Title>Kelola Layanan - Antrean PST</Title>
+      <Show
+        when={isSuperadmin()}
+        fallback={
+          <div class="space-y-4 p-4">
+            <div class="rounded-md border bg-card text-card-foreground shadow-sm">
+              <div class="space-y-2 px-5 py-5">
+                <div class="h-7 w-40 animate-pulse rounded bg-muted" />
+                <div class="h-4 w-72 max-w-full animate-pulse rounded bg-muted" />
+              </div>
+              <div class="border-t px-5 py-10">
+                <div class="flex flex-col items-center justify-center gap-3 text-center text-muted-foreground">
+                  <div class="h-10 w-10 animate-pulse rounded-full bg-muted" />
+                  <p class="text-sm">Memuat data layanan...</p>
+                </div>
+              </div>
             </div>
           </div>
-          <DialogFooter>
-            <DialogClose>
-              <Button variant="outline" type="button">Batal</Button>
-            </DialogClose>
-            <Button onClick={handleEdit} disabled={loading()}>
-              {loading() ? 'Menyimpan...' : 'Perbarui'}
+        }
+      >
+        <div class="space-y-4 p-4">
+          <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h1 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">Kelola Layanan</h1>
+              <p class="text-[0.8125rem] leading-relaxed text-muted-foreground">Kelola layanan-layanan di sistem antrean</p>
+            </div>
+            <Button onClick={openCreateDialog}>
+              <Plus class="mr-2 h-4 w-4" />
+              Tambah Layanan
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </DialogRoot>
-
-      {/* Delete Confirmation Dialog */}
-      <DialogRoot open={deleteOpen()} onOpenChange={setDeleteOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Hapus Layanan</DialogTitle>
-            <DialogDescription>
-              Apakah Anda yakin ingin menghapus layanan <strong>{selectedService()?.name}</strong>?
-              Jika layanan ini memiliki antrean terkait, penghapusan mungkin gagal.
-              Tindakan ini tidak dapat dibatalkan.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose as={Button} variant="outline">
-              Batal
-            </DialogClose>
-            <Button variant="destructive" onClick={handleDelete} disabled={loading()}>
-              {loading() ? 'Menghapus...' : 'Hapus'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </DialogRoot>
-
-      {/* Toast Notification */}
-      <Show when={toast()}>
-        {(t) => (
-          <div
-            class={`fixed bottom-4 right-4 z-50 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg transition-all ${
-              t().type === 'success' ? 'bg-green-600' : 'bg-red-600'
-            }`}
-          >
-            {t().message}
           </div>
-        )}
+
+          <Card class="border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+            <CardHeader>
+              <CardTitle class="text-base font-medium">Daftar Layanan</CardTitle>
+              <CardDescription class="text-[0.8125rem] leading-relaxed">Daftar semua layanan yang tersedia di sistem antrean</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Show when={!servicesLoading()} fallback={<div class="p-8 text-center text-muted-foreground">Memuat daftar layanan...</div>}>
+                <Show when={services().length > 0} fallback={<div class="py-4 text-center text-muted-foreground">Tidak ada layanan saat ini</div>}>
+                  <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                      <thead>
+                        <tr class="border-b">
+                          <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Nama Layanan</th>
+                          <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Status</th>
+                          <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Tgl Dibuat</th>
+                          <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <For each={services()}>{(service) => (
+                          <tr class="border-b last:border-b-0 hover:bg-muted/40">
+                            <td class="px-2 py-2 align-middle">
+                              <div class="font-medium">{service.name}</div>
+                              <div class="text-xs text-muted-foreground">{service.queueCount} antrean terkait</div>
+                            </td>
+                            <td class="px-2 py-2 align-middle">
+                              <div class="flex items-center space-x-2">
+                                <div class={`h-3 w-3 rounded-full ${service.status === 'ACTIVE' ? 'bg-green-500' : 'bg-red-500'}`} />
+                                <span>{statusLabel(service.status)}</span>
+                              </div>
+                            </td>
+                            <td class="px-2 py-2 align-middle">{format(new Date(service.createdAt), 'dd/MM/yyyy')}</td>
+                            <td class="px-2 py-2 align-middle">
+                              <div class="flex space-x-2">
+                                <Button variant="outline" size="icon" onClick={() => void handleToggleStatus(service)} title={`${service.status === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'} layanan`} disabled={submitting()}>
+                                  {service.status === 'ACTIVE' ? <PowerOff class="h-4 w-4 text-red-500" /> : <Power class="h-4 w-4 text-green-500" />}
+                                </Button>
+                                <Button variant="outline" size="icon" onClick={() => openEditDialog(service)}>
+                                  <Pencil class="h-4 w-4" />
+                                </Button>
+                                <Button variant="destructive" size="icon" onClick={() => openDeleteDialog(service)}>
+                                  <Trash2 class="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        )}</For>
+                      </tbody>
+                    </table>
+                  </div>
+                </Show>
+              </Show>
+            </CardContent>
+          </Card>
+
+          <DialogRoot open={createOpen()} onOpenChange={setCreateOpen}>
+            <DialogContent class="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle class="text-base font-medium">Tambah Layanan Baru</DialogTitle>
+                <DialogDescription class="text-[0.8125rem] leading-relaxed">Tambahkan layanan baru untuk antrean PST</DialogDescription>
+              </DialogHeader>
+              <div class="space-y-4 py-4">
+                <div class="space-y-2">
+                  <label for="service-name" class="text-sm font-medium text-foreground">Nama Layanan</label>
+                  <Input id="service-name" placeholder="Contoh: Konsultasi, Permintaan Data, dll" value={form().name} onInput={(e) => updateForm('name', e.currentTarget.value)} />
+                </div>
+              </div>
+              <DialogFooter>
+                <DialogClose><Button variant="outline">Batal</Button></DialogClose>
+                <Button onClick={handleCreate} disabled={submitting()}>{submitting() ? 'Menyimpan...' : 'Simpan'}</Button>
+              </DialogFooter>
+            </DialogContent>
+          </DialogRoot>
+
+          <DialogRoot open={editOpen()} onOpenChange={setEditOpen}>
+            <DialogContent class="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle class="text-base font-medium">Edit Layanan</DialogTitle>
+                <DialogDescription class="text-[0.8125rem] leading-relaxed">Perbarui informasi layanan</DialogDescription>
+              </DialogHeader>
+              <div class="space-y-4 py-4">
+                <div class="space-y-2">
+                  <label for="edit-service-name" class="text-sm font-medium text-foreground">Nama Layanan</label>
+                  <Input id="edit-service-name" placeholder="Masukkan nama layanan" value={form().name} onInput={(e) => updateForm('name', e.currentTarget.value)} />
+                </div>
+                <div class="space-y-2">
+                  <label class="block text-sm font-medium text-foreground">Status Layanan</label>
+                  <div class="flex items-center space-x-2">
+                    <button type="button" onClick={() => updateForm('status', 'ACTIVE')} class={`rounded-md px-3 py-2 text-sm ${form().status === 'ACTIVE' ? 'bg-primary text-primary-foreground' : 'border border-input hover:bg-muted'}`}>Aktif</button>
+                    <button type="button" onClick={() => updateForm('status', 'INACTIVE')} class={`rounded-md px-3 py-2 text-sm ${form().status === 'INACTIVE' ? 'bg-primary text-primary-foreground' : 'border border-input hover:bg-muted'}`}>Nonaktif</button>
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <DialogClose><Button variant="outline">Batal</Button></DialogClose>
+                <Button onClick={handleEdit} disabled={submitting()}>{submitting() ? 'Menyimpan...' : 'Simpan'}</Button>
+              </DialogFooter>
+            </DialogContent>
+          </DialogRoot>
+
+          <DialogRoot open={deleteOpen()} onOpenChange={setDeleteOpen}>
+            <DialogContent class="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle class="text-base font-medium">Hapus Layanan</DialogTitle>
+                <DialogDescription class="text-[0.8125rem] leading-relaxed">Apakah Anda yakin ingin menghapus layanan ini?</DialogDescription>
+              </DialogHeader>
+              <div class="py-4 text-foreground">
+                <p>Layanan <strong>{selectedService()?.name}</strong> akan dihapus dari sistem. Tindakan ini tidak dapat dibatalkan.</p>
+                <p class="mt-2 text-destructive">Perhatian: Layanan hanya dapat dihapus jika tidak memiliki antrean yang terkait.</p>
+              </div>
+              <DialogFooter>
+                <DialogClose><Button variant="outline">Batal</Button></DialogClose>
+                <Button variant="destructive" onClick={handleDelete} disabled={submitting()}>{submitting() ? 'Menghapus...' : 'Hapus'}</Button>
+              </DialogFooter>
+            </DialogContent>
+          </DialogRoot>
+
+          <Show when={toast()}>
+            {(currentToast) => (
+              <div class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium text-white shadow-lg ${currentToast().type === 'success' ? 'bg-green-600' : 'bg-red-600'}`}>
+                {currentToast().message}
+              </div>
+            )}
+          </Show>
+        </div>
       </Show>
-    </div>
+    </>
   );
 };
 

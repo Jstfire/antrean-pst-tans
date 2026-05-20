@@ -1,183 +1,276 @@
 import { Title } from '@solidjs/meta';
-import { createSignal, createEffect, onCleanup, Show, For } from 'solid-js';
-import { getQueues, type QueueItem } from '~/server/api/queue';
+import { createSignal, onMount, Show, For } from 'solid-js';
+import { ArrowRight, Calendar, ChevronDown, LayoutGrid, RefreshCw, UserCog } from 'lucide-solid';
+import { getQueueDisplayAdmins, getQueues, type QueueDisplayAdmin, type QueueItem } from '~/server/api/queue';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
+import { Button } from '~/components/ui/button';
+import { Badge } from '~/components/ui/badge';
+import { useTheme } from '~/components/theme-provider';
+import { getJakartaDayBounds } from '~/lib/jakarta-date';
 
-interface DisplayQueue {
-  id: string;
-  queueNumber: number;
-  serviceName: string;
-  visitorName: string;
+function todayBounds() {
+  return getJakartaDayBounds();
+}
+
+function formatQueueTime(isoDateString: string): string {
+  const date = new Date(isoDateString);
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  return `${day}${month}`;
+}
+
+function queueTypeBadge(queueType: string) {
+  const online = queueType === 'ONLINE';
+  return (
+    <Badge
+      variant="outline"
+      class={`px-3 py-1 text-lg ${online ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}`}
+    >
+      {online ? 'Online' : 'Offline'}
+    </Badge>
+  );
 }
 
 export default function QueueDisplay() {
-  const [currentTime, setCurrentTime] = createSignal(new Date());
-  const [serving, setServing] = createSignal<DisplayQueue | null>(null);
-  const [waiting, setWaiting] = createSignal<DisplayQueue[]>([]);
-  const [prevServing, setPrevServing] = createSignal<string | null>(null);
-  const [animating, setAnimating] = createSignal(false);
+  const { theme, toggleTheme } = useTheme();
+  const [servingQueues, setServingQueues] = createSignal<QueueItem[]>([]);
+  const [nextQueue, setNextQueue] = createSignal<QueueItem | null>(null);
+  const [loading, setLoading] = createSignal(true);
+  const [lastUpdatedAt, setLastUpdatedAt] = createSignal<Date | null>(null);
+  const [dateFilter, setDateFilter] = createSignal<'today' | 'all'>('today');
+  const [selectedAdmin, setSelectedAdmin] = createSignal('all');
+  const [admins, setAdmins] = createSignal<QueueDisplayAdmin[]>([]);
+  const [adminMenuOpen, setAdminMenuOpen] = createSignal(false);
 
-  // Update clock every second
-  const clockInterval = setInterval(() => {
-    setCurrentTime(new Date());
-  }, 1000);
+  const selectedAdminLabel = () => {
+    const adminId = selectedAdmin();
+    if (adminId === 'all') return 'Semua Petugas';
+    return admins().find((admin) => admin.id === adminId)?.name ?? 'Petugas';
+  };
 
-  // Fetch queue data
-  const fetchData = async () => {
+  const fetchQueueData = async (filters?: { date?: 'today' | 'all'; adminId?: string }) => {
+    setLoading(true);
     try {
-      const servingItems = await getQueues({ status: 'SERVING' });
-      const waitingItems = await getQueues({ status: 'WAITING' });
-
-      const currentServing = servingItems.length > 0 ? servingItems[0] : null;
-
-      // Detect change for animation
-      if (currentServing && currentServing.id !== prevServing()) {
-        setAnimating(true);
-        setPrevServing(currentServing.id);
-        setTimeout(() => setAnimating(false), 600);
-      }
-
-      if (currentServing) {
-        setServing({
-          id: currentServing.id,
-          queueNumber: currentServing.queueNumber,
-          serviceName: currentServing.serviceName,
-          visitorName: currentServing.visitorName,
-        });
-      } else {
-        setServing(null);
-      }
-
-      setWaiting(
-        waitingItems.slice(0, 5).map((item: QueueItem) => ({
-          id: item.id,
-          queueNumber: item.queueNumber,
-          serviceName: item.serviceName,
-          visitorName: item.visitorName,
-        }))
-      );
-    } catch {
-      // Silently retry on next interval
+      const activeDateFilter = filters?.date ?? dateFilter();
+      const activeAdminId = filters?.adminId ?? selectedAdmin();
+      const dateParams = activeDateFilter === 'today' ? todayBounds() : {};
+      const adminParams = activeAdminId !== 'all' ? { adminId: activeAdminId } : {};
+      const [serving, waiting] = await Promise.all([
+        getQueues({ status: 'SERVING', ...dateParams, ...adminParams }),
+        getQueues({ status: 'WAITING', ...dateParams }),
+      ]);
+      setServingQueues(serving);
+      setNextQueue(waiting[0] ?? null);
+      setLastUpdatedAt(new Date());
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Initial fetch and auto-refresh every 3 seconds
-  fetchData();
-  const refreshInterval = setInterval(fetchData, 3000);
-
-  onCleanup(() => {
-    clearInterval(clockInterval);
-    clearInterval(refreshInterval);
+  onMount(() => {
+    void fetchQueueData();
+    void getQueueDisplayAdmins().then(setAdmins).catch(() => setAdmins([]));
+    const handleQueueChanged = () => void fetchQueueData();
+    window.addEventListener('antrean:queue-changed', handleQueueChanged);
+    return () => window.removeEventListener('antrean:queue-changed', handleQueueChanged);
   });
 
-  const formatDate = (date: Date): string => {
-    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    return `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+  const handleDateFilterChange = (value: 'today' | 'all') => {
+    setDateFilter(value);
+    void fetchQueueData({ date: value });
   };
 
-  const formatTime = (date: Date): string => {
-    return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const handleAdminChange = (value: string) => {
+    setSelectedAdmin(value);
+    setAdminMenuOpen(false);
+    void fetchQueueData({ adminId: value });
   };
 
-  const padQueueNumber = (num: number): string => {
-    return String(num).padStart(3, '0');
-  };
+  const formattedUpdatedAt = () => lastUpdatedAt()
+    ? new Intl.DateTimeFormat('id-ID', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+      }).format(lastUpdatedAt() as Date)
+    : 'Belum ada data';
 
   return (
     <>
-      <Title>Display Antrean - BPS Buton Selatan</Title>
-      <div class="flex min-h-screen flex-col bg-gray-900 text-white">
-        {/* Header */}
-        <header class="border-b border-gray-700 bg-gradient-to-r from-blue-900 to-blue-800 px-6 py-4">
-          <div class="flex items-center justify-between">
+      <Title>Informasi Antrean - BPS Buton Selatan</Title>
+      <div class="flex min-h-screen flex-col overflow-x-hidden bg-background p-4 md:p-8">
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div class="ml-0 flex items-center gap-4 md:ml-5">
+            <LayoutGrid class="size-8 text-primary opacity-90" />
             <div>
-              <h1 class="text-2xl font-bold tracking-wide md:text-3xl lg:text-4xl">
-                Antrean Pelayanan Statistik Terpadu
-              </h1>
-              <p class="mt-1 text-lg text-blue-200 md:text-xl">BPS Buton Selatan</p>
-            </div>
-            <div class="text-right">
-              <p class="text-lg text-blue-200 md:text-xl">{formatDate(currentTime())}</p>
-              <p class="text-3xl font-bold tabular-nums md:text-4xl">{formatTime(currentTime())}</p>
+              <h1 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] md:text-[2rem]">Informasi Antrean</h1>
+              <p class="text-[0.8125rem] leading-relaxed text-muted-foreground">Tampilan nomor antrean yang sedang dilayani</p>
             </div>
           </div>
-        </header>
 
-        {/* Main content */}
-        <main class="flex flex-1 flex-col gap-6 p-6 lg:flex-row lg:gap-8 lg:p-8">
-          {/* Currently serving */}
-          <section class="flex flex-1 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-green-900/50 to-green-800/30 border border-green-700/50 p-8">
-            <h2 class="mb-4 text-2xl font-semibold text-green-300 uppercase tracking-wider md:text-3xl">
-              Sedang Dilayani
-            </h2>
-            <Show
-              when={serving()}
-              fallback={
-                <div class="text-center">
-                  <p class="text-4xl text-gray-400 md:text-5xl">---</p>
-                  <p class="mt-4 text-xl text-gray-500">Belum ada antrean</p>
-                </div>
-              }
-            >
-              {(current) => (
-                <div
-                  class={`text-center transition-all duration-500 ${animating() ? 'scale-110 opacity-0' : 'scale-100 opacity-100'}`}
+          <div class="flex max-w-full flex-col items-end gap-4 md:flex-row md:items-center">
+            <div class="flex flex-wrap justify-end gap-4">
+              <div class="flex overflow-hidden rounded-md border border-input bg-background">
+                <button
+                  type="button"
+                  onClick={() => handleDateFilterChange('today')}
+                  class={`inline-flex h-10 items-center gap-2 px-3 text-sm ${dateFilter() === 'today' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
                 >
-                  <p class="text-8xl font-black tabular-nums text-green-400 md:text-9xl lg:text-[10rem]">
-                    {padQueueNumber(current().queueNumber)}
-                  </p>
-                  <p class="mt-4 text-2xl font-medium text-green-200 md:text-3xl">
-                    {current().serviceName}
-                  </p>
-                  <p class="mt-2 text-xl text-gray-300 md:text-2xl">
-                    {current().visitorName}
-                  </p>
-                </div>
-              )}
-            </Show>
-          </section>
+                  <Calendar class="h-4 w-4" />
+                  Antrean Hari Ini
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDateFilterChange('all')}
+                  class={`inline-flex h-10 items-center px-3 text-sm ${dateFilter() === 'all' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
+                >
+                  Semua Antrean
+                </button>
+              </div>
 
-          {/* Waiting list */}
-          <section class="flex flex-col rounded-2xl border border-gray-700 bg-gray-800/50 p-6 lg:w-96">
-            <h2 class="mb-4 text-center text-2xl font-semibold text-yellow-300 uppercase tracking-wider">
-              Antrean Berikutnya
-            </h2>
-            <Show
-              when={waiting().length > 0}
-              fallback={
-                <div class="flex flex-1 items-center justify-center">
-                  <p class="text-xl text-gray-500">Tidak ada antrean menunggu</p>
-                </div>
-              }
-            >
-              <div class="flex flex-1 flex-col gap-3">
-                <For each={waiting()}>
-                  {(item, index) => (
-                    <div
-                      class={`flex items-center justify-between rounded-xl border border-gray-600 bg-gray-700/50 px-5 py-4 transition-all duration-300 ${index() === 0 ? 'border-yellow-500/50 bg-yellow-900/20' : ''}`}
+              <div class="relative">
+                <button
+                  type="button"
+                  onClick={() => setAdminMenuOpen(!adminMenuOpen())}
+                  class="inline-flex h-10 w-[220px] items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground hover:bg-muted"
+                  aria-haspopup="menu"
+                  aria-expanded={adminMenuOpen()}
+                >
+                  <span class="truncate">{selectedAdminLabel()}</span>
+                  <ChevronDown class={`ml-2 h-4 w-4 shrink-0 transition-transform ${adminMenuOpen() ? 'rotate-180' : ''}`} />
+                </button>
+                <Show when={adminMenuOpen()}>
+                  <div class="absolute right-0 z-20 mt-2 w-[220px] overflow-hidden rounded-md border border-input bg-card text-card-foreground shadow-lg">
+                    <button
+                      type="button"
+                      class={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${selectedAdmin() === 'all' ? 'bg-muted font-medium text-primary' : 'text-foreground'}`}
+                      onClick={() => handleAdminChange('all')}
                     >
-                      <div class="flex items-center gap-4">
-                        <span class="text-3xl font-bold tabular-nums text-yellow-400 md:text-4xl">
-                          {padQueueNumber(item.queueNumber)}
-                        </span>
+                      Semua Petugas
+                    </button>
+                    <For each={admins()}>
+                      {(admin) => (
+                        <button
+                          type="button"
+                          class={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${selectedAdmin() === admin.id ? 'bg-muted font-medium text-primary' : 'text-foreground'}`}
+                          onClick={() => handleAdminChange(admin.id)}
+                        >
+                          <span class="block truncate">{admin.name}</span>
+                        </button>
+                      )}
+                    </For>
+                    <Show when={admins().length === 0}>
+                      <div class="px-3 py-2 text-sm text-muted-foreground">Belum ada data petugas</div>
+                    </Show>
+                  </div>
+                </Show>
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+              <Button variant="outline" onClick={() => fetchQueueData()} disabled={loading()}>
+                <RefreshCw class={`mr-2 h-4 w-4 ${loading() ? 'animate-spin' : ''}`} />
+                <span class="hidden md:inline">Perbarui</span>
+              </Button>
+              <Button variant="outline" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
+                <Show
+                  when={theme() === 'dark'}
+                  fallback={
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                  }
+                >
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                </Show>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid flex-grow gap-6 md:grid-cols-2">
+          <Card class="flex h-full flex-col border-2 border-input/70">
+            <CardHeader class="bg-muted/50 pb-4">
+              <CardTitle class="text-xl font-semibold">Antrean Berikutnya</CardTitle>
+              <CardDescription class="text-[0.8125rem]">Antrean yang akan dilayani selanjutnya</CardDescription>
+            </CardHeader>
+            <CardContent class="flex flex-grow items-center justify-center p-6">
+              <Show
+                when={nextQueue()}
+                fallback={
+                  <div class="py-12 text-center text-muted-foreground">
+                    <ArrowRight class="mx-auto mb-3 h-20 w-20 opacity-40" />
+                    <p class="text-base">Tidak ada antrean berikutnya</p>
+                  </div>
+                }
+              >
+                {(queue) => (
+                  <div class="flex h-full w-full flex-col justify-center rounded-lg border px-10 py-6">
+                    <div class="flex items-start justify-between gap-6">
+                      <div>
+                        <p class="text-lg text-muted-foreground">Nomor Antrean</p>
+                        <p class="text-6xl font-bold md:text-8xl">
+                          {queue().queueNumber}-{formatQueueTime(queue().createdAt)}
+                        </p>
+                        <div class="mt-4">{queueTypeBadge(queue().queueType)}</div>
                       </div>
                       <div class="text-right">
-                        <p class="text-base font-medium text-gray-200 md:text-lg">{item.serviceName}</p>
-                        <p class="text-sm text-gray-400">{item.visitorName}</p>
+                        <p class="text-2xl text-muted-foreground">Layanan</p>
+                        <p class="mt-2 text-3xl font-medium">{queue().serviceName}</p>
                       </div>
                     </div>
-                  )}
-                </For>
-              </div>
-            </Show>
-          </section>
-        </main>
+                  </div>
+                )}
+              </Show>
+            </CardContent>
+          </Card>
 
-        {/* Footer */}
-        <footer class="border-t border-gray-700 bg-gray-800/50 px-6 py-3 text-center">
-          <p class="text-sm text-gray-400">
-            Sistem Antrean PST &mdash; BPS Kabupaten Buton Selatan
-          </p>
+          <Card class="flex h-full flex-col border-[3px] border-primary/80">
+            <CardHeader class="bg-primary/5 pb-4 text-primary">
+              <CardTitle class="text-xl font-semibold">Sedang Dilayani</CardTitle>
+              <CardDescription class="text-[0.8125rem]">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
+            </CardHeader>
+            <CardContent class="flex-grow py-6">
+              <Show
+                when={servingQueues().length > 0}
+                fallback={
+                  <div class="flex h-full flex-col items-center justify-center py-12 text-center text-muted-foreground">
+                    <UserCog class="mb-3 h-20 w-20 opacity-40" />
+                    <p class="text-base">Tidak ada antrean yang sedang dilayani</p>
+                  </div>
+                }
+              >
+                <div class="flex h-full flex-col justify-center space-y-6">
+                  <For each={servingQueues()}>
+                    {(queue) => (
+                      <div class="flex h-full w-full flex-col justify-center rounded-lg border-2 bg-sidebar px-10 py-6">
+                        <div class="flex items-start justify-between gap-6">
+                          <div>
+                            <p class="text-lg text-muted-foreground">Nomor Antrean</p>
+                            <p class="text-6xl font-bold md:text-8xl">
+                              {queue.queueNumber}-{formatQueueTime(queue.createdAt)}
+                            </p>
+                            <div class="mt-4">{queueTypeBadge(queue.queueType)}</div>
+                          </div>
+                          <div class="text-right">
+                            <p class="text-2xl text-muted-foreground">Layanan</p>
+                            <p class="mt-2 text-3xl font-medium">{queue.serviceName}</p>
+                            <p class="mt-4 text-2xl text-muted-foreground">
+                              Petugas:{' '}
+                              <span class="font-bold text-accent-foreground">{queue.adminName || '-'}</span>
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </For>
+                </div>
+              </Show>
+            </CardContent>
+          </Card>
+        </div>
+
+        <footer class="mt-6 text-center text-[0.8125rem] leading-relaxed text-muted-foreground">
+          Data terakhir diperbarui: {formattedUpdatedAt()}
         </footer>
       </div>
     </>

@@ -13,17 +13,17 @@ export function Input(props: InputProps) {
     <div class="flex flex-col gap-1.5">
       <Show when={local.label}>
         <label
-          class="text-sm font-medium text-gray-700 dark:text-gray-300"
+          class="text-sm font-medium text-muted-foreground"
           for={rest.id}
         >
           {local.label}
         </label>
       </Show>
       <input
-        class={`rounded-md border px-3 py-2 text-sm transition-colors placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${
+        class={`min-h-10 rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground transition-[border-color,box-shadow,background-color] placeholder:text-muted-foreground/80 focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 focus:ring-offset-1 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 ${
           local.error
-            ? 'border-red-500 focus:ring-red-500'
-            : 'border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100'
+            ? 'border-red-500 focus:ring-red-500/25'
+            : ''
         } ${local.class ?? ''}`}
         {...rest}
       />
@@ -31,7 +31,7 @@ export function Input(props: InputProps) {
         <p class="text-xs text-red-500">{local.error}</p>
       </Show>
       <Show when={local.helperText && !local.error}>
-        <p class="text-xs text-gray-500 dark:text-gray-400">{local.helperText}</p>
+        <p class="text-xs text-muted-foreground">{local.helperText}</p>
       </Show>
     </div>
   );

@@ -68,7 +68,7 @@ function createColumns(
           <span class={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
             value === 'ONLINE'
               ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400'
-              : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
+              : 'bg-muted text-muted-foreground'
           }`}>
             {value === 'ONLINE' ? 'Online' : 'Offline'}
           </span>

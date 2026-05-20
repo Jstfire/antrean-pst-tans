@@ -10,11 +10,11 @@ const badgeVariants = cva(
         default:
           'border-transparent bg-blue-600 text-white dark:bg-blue-500',
         secondary:
-          'border-transparent bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100',
+          'border-transparent bg-muted text-foreground',
         destructive:
           'border-transparent bg-red-600 text-white dark:bg-red-500',
         outline:
-          'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300',
+          'border-input text-muted-foreground',
       },
     },
     defaultVariants: {

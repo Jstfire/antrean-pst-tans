@@ -1,4 +1,4 @@
-import { type Component, createSignal, createResource, For } from 'solid-js';
+import { type Component, createSignal, onMount } from 'solid-js';
 import { Select, type SelectOption } from '~/components/ui/select';
 import { getServiceOptions } from '~/server/api/queue';
 import type { QueueStatus, QueueFilters } from '~/server/api/queue';
@@ -57,12 +57,20 @@ function getDateRange(period: string): { dateFrom?: string; dateTo?: string } {
 
 export const QueueFiltersBar: Component<QueueFiltersProps> = (props) => {
   const [datePeriod, setDatePeriod] = createSignal('');
-  const [serviceOptions] = createResource(async () => {
-    const options = await getServiceOptions();
-    return [
-      { value: '', label: 'Semua Layanan' },
-      ...options.map((s) => ({ value: s.id, label: s.name })),
-    ];
+  const [serviceOptions, setServiceOptions] = createSignal<SelectOption[]>([
+    { value: '', label: 'Semua Layanan' },
+  ]);
+
+  onMount(async () => {
+    try {
+      const options = await getServiceOptions();
+      setServiceOptions([
+        { value: '', label: 'Semua Layanan' },
+        ...options.map((s) => ({ value: s.id, label: s.name })),
+      ]);
+    } catch {
+      setServiceOptions([{ value: '', label: 'Semua Layanan' }]);
+    }
   });
 
   const handleStatusChange = (value: string) => {
@@ -131,7 +139,7 @@ export const QueueFiltersBar: Component<QueueFiltersProps> = (props) => {
       <div class="min-w-[180px]">
         <Select
           label="Layanan"
-          options={serviceOptions() ?? [{ value: '', label: 'Semua Layanan' }]}
+          options={serviceOptions()}
           value={props.filters.serviceId ?? ''}
           onChange={handleServiceChange}
           placeholder="Semua Layanan"
@@ -140,18 +148,18 @@ export const QueueFiltersBar: Component<QueueFiltersProps> = (props) => {
       {datePeriod() === 'custom' && (
         <>
           <div class="flex flex-col gap-1.5">
-            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Dari</label>
+            <label class="text-sm font-medium text-muted-foreground">Dari</label>
             <input
               type="date"
-              class="rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+              class="rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
               onChange={handleCustomDateFrom}
             />
           </div>
           <div class="flex flex-col gap-1.5">
-            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Sampai</label>
+            <label class="text-sm font-medium text-muted-foreground">Sampai</label>
             <input
               type="date"
-              class="rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+              class="rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
               onChange={handleCustomDateTo}
             />
           </div>

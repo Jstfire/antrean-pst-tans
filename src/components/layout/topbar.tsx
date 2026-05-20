@@ -24,10 +24,11 @@ const Topbar: Component<TopbarProps> = (props) => {
       dashboard: 'Dashboard',
       queue: 'Antrean',
       'all-queues': 'Semua Antrean',
-      analytics: 'Analitik',
-      services: 'Layanan',
-      users: 'Pengguna',
+      analytics: 'Analisis',
+      services: 'Kelola Layanan',
+      users: 'Kelola Admin',
       qrcode: 'QR Code',
+      'wa-bot': 'Sambungkan API WA BOT',
     };
     return segments.map((seg) => labels[seg] || seg);
   };
@@ -38,53 +39,56 @@ const Topbar: Component<TopbarProps> = (props) => {
   };
 
   return (
-    <header class="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-gray-200 bg-white px-4 dark:border-gray-700 dark:bg-gray-900 sm:px-6">
+    <header class="sticky top-0 z-30 flex h-[4.25rem] items-center gap-3 border-b border-input/90 bg-card/95 text-card-foreground px-4 backdrop-blur sm:px-5 lg:px-6">
       {/* Mobile menu button */}
       <button
-        class="rounded-md p-2 hover:bg-gray-100 dark:hover:bg-gray-800 lg:hidden"
+        aria-label="Menu Utama"
+        class="rounded-md p-2 hover:bg-muted lg:hidden"
         onClick={() => props.onMenuClick()}
       >
-        <Menu size={20} class="text-gray-600 dark:text-gray-400" />
+        <Menu size={20} class="text-muted-foreground" />
       </button>
 
       {/* Breadcrumb */}
-      <nav class="hidden items-center gap-1 text-sm sm:flex">
-        <For each={breadcrumb()}>
-          {(item, index) => (
-            <>
-              <Show when={index() > 0}>
-                <span class="text-gray-400">/</span>
-              </Show>
-              <span
-                class={cn(
-                  index() === breadcrumb().length - 1
-                    ? 'font-medium text-gray-900 dark:text-gray-100'
-                    : 'text-gray-500 dark:text-gray-400'
-                )}
-              >
-                {item}
-              </span>
-            </>
-          )}
-        </For>
-      </nav>
+      <div class="flex items-center gap-3">
+        <nav class="hidden items-center gap-1 text-sm sm:flex">
+          <For each={breadcrumb()}>
+            {(item, index) => (
+              <>
+                <Show when={index() > 0}>
+                  <span class="text-gray-400">/</span>
+                </Show>
+                <span
+                  class={cn(
+                    index() === breadcrumb().length - 1
+                      ? 'font-medium text-foreground'
+                      : 'text-muted-foreground'
+                  )}
+                >
+                  {item}
+                </span>
+              </>
+            )}
+          </For>
+        </nav>
+      </div>
 
       {/* Right side */}
       <div class="ml-auto flex items-center gap-2">
         {/* Theme toggle */}
         <button
-          class="rounded-md p-2 hover:bg-gray-100 dark:hover:bg-gray-800"
+          class="rounded-md border border-transparent p-2 text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground"
           onClick={toggleTheme}
           title={theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
         >
-          <Show when={theme() === 'dark'} fallback={<Moon size={20} class="text-gray-600" />}>
-            <Sun size={20} class="text-yellow-500" />
+          <Show when={theme() === 'dark'} fallback={<Moon size={18} class="text-[#7A6251] dark:text-[#D4B39A]" />}>
+            <Sun size={18} class="text-[#D38A35] dark:text-[#F0B46D]" />
           </Show>
         </button>
 
         {/* Notifications */}
-        <button class="relative rounded-md p-2 hover:bg-gray-100 dark:hover:bg-gray-800">
-          <Bell size={20} class="text-gray-600 dark:text-gray-400" />
+        <button aria-label="Notifikasi" class="relative rounded-md p-2 hover:bg-muted">
+          <Bell size={20} class="text-muted-foreground" />
           <Show when={notificationCount() > 0}>
             <Badge
               variant="destructive"
@@ -98,38 +102,50 @@ const Topbar: Component<TopbarProps> = (props) => {
         {/* User dropdown */}
         <div class="relative">
           <button
-            class="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800"
+            class="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-muted"
             onClick={() => setUserMenuOpen(!userMenuOpen())}
           >
-            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900">
-              <User size={16} class="text-blue-600 dark:text-blue-400" />
+            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FCE7D6] dark:bg-[#4A2D1A]">
+              <User size={16} class="text-[#C96B2C] dark:text-[#F6B98B]" />
             </div>
-            <div class="hidden text-left sm:block">
-              <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                {auth.user?.name || 'User'}
-              </p>
-              <p class="text-xs text-gray-500 dark:text-gray-400">
-                {auth.user?.role || 'ADMIN'}
-              </p>
+            <div class="hidden min-w-24 text-left sm:block">
+              <Show
+                when={auth.user}
+                fallback={
+                  <div class="space-y-1">
+                    <div class="h-3 w-20 rounded bg-muted" />
+                    <div class="h-2 w-12 rounded bg-muted" />
+                  </div>
+                }
+              >
+                <p class="text-sm font-medium text-foreground">{auth.user?.name}</p>
+                <p class="text-xs text-muted-foreground">{auth.user?.role}</p>
+              </Show>
             </div>
           </button>
 
           {/* Dropdown menu */}
           <Show when={userMenuOpen()}>
             <div
-              class="absolute right-0 top-full mt-1 w-48 rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+              class="absolute right-0 top-full mt-1 w-48 rounded-md border border-input bg-card text-card-foreground py-1 shadow-lg"
               onClick={() => setUserMenuOpen(false)}
             >
-              <div class="border-b border-gray-200 px-4 py-2 dark:border-gray-700 sm:hidden">
-                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                  {auth.user?.name || 'User'}
-                </p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">
-                  {auth.user?.role || 'ADMIN'}
-                </p>
+              <div class="border-b border-input px-4 py-2 sm:hidden">
+                <Show
+                  when={auth.user}
+                  fallback={
+                    <div class="space-y-1">
+                      <div class="h-3 w-24 rounded bg-muted" />
+                      <div class="h-2 w-14 rounded bg-muted" />
+                    </div>
+                  }
+                >
+                  <p class="text-sm font-medium text-foreground">{auth.user?.name}</p>
+                  <p class="text-xs text-muted-foreground">{auth.user?.role}</p>
+                </Show>
               </div>
               <button
-                class="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-700"
+                class="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-muted dark:text-red-400"
                 onClick={handleLogout}
               >
                 <LogOut size={16} />

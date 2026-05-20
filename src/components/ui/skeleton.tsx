@@ -8,7 +8,7 @@ const Skeleton: Component<SkeletonProps> = (props) => {
   return (
     <div
       class={cn(
-        'animate-pulse rounded-md bg-gray-200 dark:bg-gray-700',
+        'animate-pulse rounded-md bg-muted',
         local.class
       )}
       {...others}

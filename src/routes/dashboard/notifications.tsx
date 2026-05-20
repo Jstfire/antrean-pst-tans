@@ -1,9 +1,10 @@
-import { createSignal, createResource, Show, For, onCleanup, type Component } from 'solid-js';
+import { createSignal, Show, For, onMount, type Component } from 'solid-js';
+import { Title } from '@solidjs/meta';
 import { Card, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
 import { getNotifications, markAsRead, markAllAsRead } from '~/server/api/notifications';
-import { getAuthenticatedUser } from '~/server/api/auth';
+import { useAuth } from '~/lib/auth-context';
 import { Bell, CheckCheck, Check, Info, AlertTriangle, Users, Clock } from 'lucide-solid';
 import { format } from 'date-fns';
 
@@ -14,14 +15,14 @@ interface NotificationRow {
   message: string;
   isRead: boolean;
   userId: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 function getNotificationIcon(type: string) {
   switch (type) {
     case 'queue':
-      return <Clock class="h-5 w-5 text-blue-500" />;
+      return <Clock class="h-5 w-5 text-orange-500" />;
     case 'user':
       return <Users class="h-5 w-5 text-purple-500" />;
     case 'warning':
@@ -34,39 +35,30 @@ function getNotificationIcon(type: string) {
 }
 
 const NotificationsPage: Component = () => {
+  const auth = useAuth();
   const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' } | null>(null);
-  const [currentUserId, setCurrentUserId] = createSignal<string>('');
+  const [notificationsData, setNotificationsData] = createSignal<NotificationRow[]>([]);
+  const [loading, setLoading] = createSignal(true);
 
-  const [user] = createResource(async () => {
-    const u = await getAuthenticatedUser();
-    if (u) {
-      setCurrentUserId(u.id);
+  const currentUserId = () => auth.user?.id ?? '';
+
+  const loadNotifications = async () => {
+    const userId = currentUserId();
+    if (!userId) {
+      setNotificationsData([]);
+      setLoading(false);
+      return;
     }
-    return u;
+    setLoading(true);
+    const result = await getNotifications(userId);
+    setNotificationsData(result.success ? result.data.data : []);
+    setLoading(false);
+  };
+
+  onMount(() => {
+    void loadNotifications();
   });
 
-  const [notificationsData, { refetch }] = createResource(
-    () => currentUserId(),
-    async (userId) => {
-      if (!userId) return [];
-      const result = await getNotifications(userId);
-      if (result.success) {
-        return result.data.data;
-      }
-      return [];
-    }
-  );
-
-  // Auto-refresh every 30 seconds
-  const interval = setInterval(() => {
-    if (currentUserId()) {
-      void refetch();
-    }
-  }, 30000);
-
-  onCleanup(() => {
-    clearInterval(interval);
-  });
 
   const showToast = (message: string, type: 'success' | 'error') => {
     setToast({ message, type });
@@ -76,7 +68,7 @@ const NotificationsPage: Component = () => {
   const handleMarkAsRead = async (notificationId: string) => {
     const result = await markAsRead(notificationId);
     if (result.success) {
-      void refetch();
+      void loadNotifications();
     } else {
       showToast('Gagal menandai notifikasi', 'error');
     }
@@ -89,29 +81,23 @@ const NotificationsPage: Component = () => {
     const result = await markAllAsRead(userId);
     if (result.success) {
       showToast(`${result.data.count} notifikasi ditandai sudah dibaca`, 'success');
-      void refetch();
+      void loadNotifications();
     } else {
       showToast('Gagal menandai semua notifikasi', 'error');
     }
   };
 
-  const unreadCount = () => {
-    const data = notificationsData();
-    if (!data) return 0;
-    return data.filter((n) => !n.isRead).length;
-  };
+  const unreadCount = () => notificationsData().filter((n) => !n.isRead).length;
 
   return (
-    <div class="space-y-6">
+    <>
+      <Title>Notifikasi - Antrean PST</Title>
+      <div class="space-y-5">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Notifikasi
-          </h2>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {unreadCount() > 0
-              ? `${unreadCount()} notifikasi belum dibaca`
-              : 'Semua notifikasi sudah dibaca'}
+          <h2 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">Notifikasi</h2>
+          <p class="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
+            {unreadCount() > 0 ? `${unreadCount()} notifikasi belum dibaca` : 'Semua notifikasi sudah dibaca'}
           </p>
         </div>
         <Show when={unreadCount() > 0}>
@@ -123,77 +109,49 @@ const NotificationsPage: Component = () => {
       </div>
 
       <Show
-        when={!notificationsData.loading}
+        when={!loading()}
         fallback={
           <div class="space-y-3">
             <For each={Array.from({ length: 5 })}>
-              {() => (
-                <div class="h-20 animate-pulse rounded-lg border border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-800" />
-              )}
+              {() => <div class="h-20 animate-pulse rounded-md border border-input bg-muted" />}
             </For>
           </div>
         }
       >
         <Show
-          when={(notificationsData() ?? []).length > 0}
+          when={notificationsData().length > 0}
           fallback={
-            <Card>
-              <CardContent class="flex flex-col items-center justify-center py-12">
-                <Bell class="mb-4 h-12 w-12 text-gray-300 dark:text-gray-600" />
-                <p class="text-gray-500 dark:text-gray-400">Belum ada notifikasi</p>
+            <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+              <CardContent class="flex flex-col items-center justify-center py-8 sm:py-10">
+                <Bell class="mb-3 h-11 w-11 text-muted-foreground/40 dark:text-muted-foreground/50" />
+                <p class="text-[0.8125rem] leading-relaxed text-muted-foreground">Belum ada notifikasi</p>
               </CardContent>
             </Card>
           }
         >
           <div class="space-y-3">
-            <For each={notificationsData() ?? []}>
+            <For each={notificationsData()}>
               {(notification) => (
-                <div
-                  class={`flex items-start gap-4 rounded-lg border p-4 transition-colors ${
-                    notification.isRead
-                      ? 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800'
-                      : 'border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/20'
-                  }`}
-                >
-                  <div class="mt-0.5 flex-shrink-0">
-                    {getNotificationIcon(notification.type)}
-                  </div>
+                <div class={`flex items-start gap-4 rounded-md border p-4 transition-colors ${notification.isRead ? 'border-input bg-card text-card-foreground' : 'border-orange-200 bg-orange-50 dark:border-orange-900/40 dark:bg-orange-950/20'}`}>
+                  <div class="mt-0.5 flex-shrink-0">{getNotificationIcon(notification.type)}</div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-start justify-between gap-2">
                       <div>
-                        <h4
-                          class={`text-sm font-medium ${
-                            notification.isRead
-                              ? 'text-gray-700 dark:text-gray-300'
-                              : 'text-gray-900 dark:text-gray-100'
-                          }`}
-                        >
+                        <h4 class={`text-sm font-medium ${notification.isRead ? 'text-muted-foreground' : 'text-foreground'}`}>
                           {notification.title}
                           <Show when={!notification.isRead}>
-                            <Badge class="ml-2 border-transparent bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400">
-                              Baru
-                            </Badge>
+                            <Badge class="ml-2 border-transparent bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300">Baru</Badge>
                           </Show>
                         </h4>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                          {notification.message}
-                        </p>
+                        <p class="mt-1 text-sm text-muted-foreground">{notification.message}</p>
                       </div>
                       <Show when={!notification.isRead}>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleMarkAsRead(notification.id)}
-                          aria-label="Tandai sudah dibaca"
-                          title="Tandai sudah dibaca"
-                        >
+                        <Button variant="ghost" size="sm" onClick={() => handleMarkAsRead(notification.id)} aria-label="Tandai sudah dibaca" title="Tandai sudah dibaca">
                           <Check class="h-4 w-4" />
                         </Button>
                       </Show>
                     </div>
-                    <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">
-                      {format(new Date(notification.createdAt), 'dd/MM/yyyy HH:mm')}
-                    </p>
+                    <p class="mt-2 text-[0.75rem] text-muted-foreground/80">{format(new Date(notification.createdAt), 'dd/MM/yyyy HH:mm')}</p>
                   </div>
                 </div>
               )}
@@ -202,19 +160,15 @@ const NotificationsPage: Component = () => {
         </Show>
       </Show>
 
-      {/* Toast Notification */}
       <Show when={toast()}>
         {(t) => (
-          <div
-            class={`fixed bottom-4 right-4 z-50 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg transition-all ${
-              t().type === 'success' ? 'bg-green-600' : 'bg-red-600'
-            }`}
-          >
+          <div class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium text-white shadow-lg transition-all ${t().type === 'success' ? 'bg-green-600' : 'bg-red-600'}`}>
             {t().message}
           </div>
         )}
       </Show>
-    </div>
+      </div>
+    </>
   );
 };
 

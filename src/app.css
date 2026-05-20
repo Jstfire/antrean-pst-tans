@@ -1,1 +1,113 @@
-@import 'tailwindcss';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --radius: 0.625rem;
+  --background: #FFF4EC;
+  --foreground: #2D2D2D;
+  --card: #FFE5D3;
+  --card-foreground: #2D2D2D;
+  --popover: #FFF4EC;
+  --popover-foreground: #2D2D2D;
+  --primary: #F79039;
+  --primary-hover: #e67620;
+  --primary-foreground: #2D2D2D;
+  --secondary: #FEB856;
+  --secondary-foreground: #2D2D2D;
+  --muted: #FFE5D3;
+  --muted-foreground: #5C5C5C;
+  --accent: #9A0501;
+  --accent-foreground: #FFFFFF;
+  --destructive: #9A0501;
+  --destructive-foreground: #FFFFFF;
+  --border: #E0D4C8;
+  --input: #E0D4C8;
+  --ring: #F79039;
+  --surface: #FFF4EC;
+  --text-primary: #2D2D2D;
+  --text-secondary: #5C5C5C;
+}
+
+.dark {
+  --background: #1A1A1A;
+  --foreground: #FFFFFF;
+  --card: #2A2A2A;
+  --card-foreground: #FFFFFF;
+  --popover: #2A2A2A;
+  --popover-foreground: #FFFFFF;
+  --primary: #F79039;
+  --primary-hover: #FF9F3C;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FEB856;
+  --secondary-foreground: #FFFFFF;
+  --muted: #2A2A2A;
+  --muted-foreground: #CCCCCC;
+  --accent: #FF6A5E;
+  --accent-foreground: #1A1A1A;
+  --destructive: #FF6A5E;
+  --destructive-foreground: #1A1A1A;
+  /* Softer than Tailwind gray-700 and slightly softer than old #3A3A3A. */
+  --border: #323232;
+  --input: #363636;
+  --ring: #F79039;
+  --surface: #2A2A2A;
+  --text-primary: #FFFFFF;
+  --text-secondary: #CCCCCC;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Legacy utility classes — no longer referenced by any .tsx component.
+   Kept for safety during transition; safe to delete after next deploy verify. */
+/*
+.bg-surface { background-color: var(--surface); }
+.text-primary-color { color: var(--text-primary); }
+.text-secondary-color { color: var(--text-secondary); }
+.border-custom { border-color: var(--border); }
+*/
+
+.hover-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+@layer base {
+  *, ::before, ::after {
+    border-color: var(--border);
+  }
+}
+
+@layer components {
+  .dark .border-gray-700,
+  .dark .dark\:border-gray-700,
+  .dark .border-gray-600,
+  .dark .dark\:border-gray-600,
+  .dark .border-slate-700,
+  .dark .dark\:border-slate-700 {
+    border-color: var(--border) !important;
+  }
+
+  .dark .divide-gray-700 > :not([hidden]) ~ :not([hidden]),
+  .dark .dark\:divide-gray-700 > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--border) !important;
+  }
+
+  .dark .bg-gray-900,
+  .dark .dark\:bg-gray-900 {
+    background-color: var(--background) !important;
+  }
+
+  .dark .bg-gray-800,
+  .dark .dark\:bg-gray-800 {
+    background-color: var(--surface) !important;
+  }
+}

@@ -1,12 +1,12 @@
-import { createSignal, createResource, Show, For, onMount, type Component } from 'solid-js';
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
+import { createSignal, Show, For, onMount, type Component } from 'solid-js';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
-import { Input } from '~/components/ui/input';
+import { Select } from '~/components/ui/select';
 import { getAnalytics, exportData } from '~/server/api/analytics';
 import { Chart, Title, Tooltip, Legend, Colors, Filler } from 'chart.js';
 import { Bar, Pie, Line } from 'solid-chartjs';
 import { BarChart3, PieChart, TrendingUp, Download, Users, Clock, CheckCircle, Timer } from 'lucide-solid';
-import { format, subDays } from 'date-fns';
+import { format, startOfMonth, startOfToday, startOfWeek, subMonths } from 'date-fns';
 
 // Register Chart.js components
 import {
@@ -56,27 +56,75 @@ interface AdminPerformance {
 }
 
 interface AnalyticsResult {
+  summary: {
+    totalVisitors: number;
+    completedServices: number;
+    canceledServices: number;
+    averageWaitTimeMinutes: number;
+    averageServiceTimeMinutes: number;
+  };
   serviceDistribution: ServiceDistribution[];
   queueTypeDistribution: QueueTypeDistribution[];
   dailyTrends: DailyTrend[];
   adminPerformance: AdminPerformance[];
+  dataLastUpdatedAt: string;
+}
+
+const TIME_RANGES = [
+  { key: 'today', label: 'Hari Ini' },
+  { key: 'week', label: 'Minggu Ini' },
+  { key: 'month', label: 'Bulan Ini' },
+  { key: '3months', label: '3 Bulan Terakhir' },
+] as const;
+
+type TimeRange = typeof TIME_RANGES[number]['key'];
+
+function resolveStartDate(range: TimeRange): string {
+  const now = new Date();
+  const date = range === 'today'
+    ? startOfToday()
+    : range === 'week'
+      ? startOfWeek(now, { weekStartsOn: 1 })
+      : range === 'month'
+        ? startOfMonth(now)
+        : subMonths(now, 3);
+  return format(date, 'yyyy-MM-dd');
 }
 
 const AnalyticsPage: Component = () => {
-  const [startDate, setStartDate] = createSignal(format(subDays(new Date(), 30), 'yyyy-MM-dd'));
+  const [timeRange, setTimeRange] = createSignal<TimeRange>('month');
+  const [startDate, setStartDate] = createSignal(resolveStartDate('month'));
+  const [lastUpdated, setLastUpdated] = createSignal<string | null>(null);
   const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' } | null>(null);
   const [exporting, setExporting] = createSignal(false);
 
-  const [analyticsData, { refetch }] = createResource(
-    () => startDate(),
-    async (date) => {
-      const result = await getAnalytics(date);
-      if (result.success) {
-        return result.data;
-      }
-      return null;
+  const [analyticsData, setAnalyticsData] = createSignal<AnalyticsResult | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = createSignal(true);
+
+  const loadAnalytics = async (date = startDate()) => {
+    setAnalyticsLoading(true);
+    const result = await getAnalytics(date);
+    if (result.success) {
+      setAnalyticsData(result.data);
+      setLastUpdated(result.data.dataLastUpdatedAt);
+    } else {
+      setAnalyticsData(null);
+      setLastUpdated(null);
+      showToast(result.error.message, 'error');
     }
-  );
+    setAnalyticsLoading(false);
+  };
+
+  onMount(() => {
+    void loadAnalytics();
+  });
+
+  const handleRangeChange = (range: TimeRange) => {
+    const date = resolveStartDate(range);
+    setTimeRange(range);
+    setStartDate(date);
+    void loadAnalytics(date);
+  };
 
   const showToast = (message: string, type: 'success' | 'error') => {
     setToast({ message, type });
@@ -84,37 +132,20 @@ const AnalyticsPage: Component = () => {
   };
 
   // Stats calculations
-  const totalQueues = () => {
-    const data = analyticsData();
-    if (!data) return 0;
-    return data.dailyTrends.reduce((sum, d) => sum + d.count, 0);
-  };
+  const totalQueues = () => analyticsData()?.summary.totalVisitors ?? 0;
 
-  const avgWaitTime = () => {
-    const data = analyticsData();
-    if (!data || data.adminPerformance.length === 0) return '-';
-    const validPerfs = data.adminPerformance.filter((p) => p.avgServiceTimeMinutes !== null);
-    if (validPerfs.length === 0) return '-';
-    const avg = validPerfs.reduce((sum, p) => sum + (p.avgServiceTimeMinutes ?? 0), 0) / validPerfs.length;
-    return `${avg.toFixed(1)} menit`;
-  };
+  const completedServices = () => analyticsData()?.summary.completedServices ?? 0;
 
-  const avgServiceTime = () => {
-    const data = analyticsData();
-    if (!data || data.adminPerformance.length === 0) return '-';
-    const validPerfs = data.adminPerformance.filter((p) => p.avgServiceTimeMinutes !== null);
-    if (validPerfs.length === 0) return '-';
-    const avg = validPerfs.reduce((sum, p) => sum + (p.avgServiceTimeMinutes ?? 0), 0) / validPerfs.length;
-    return `${avg.toFixed(1)} menit`;
-  };
+  const canceledServices = () => analyticsData()?.summary.canceledServices ?? 0;
+
+  const avgWaitTime = () => `${(analyticsData()?.summary.averageWaitTimeMinutes ?? 0).toFixed(1)} menit`;
+
+  const avgServiceTime = () => `${(analyticsData()?.summary.averageServiceTimeMinutes ?? 0).toFixed(1)} menit`;
 
   const completionRate = () => {
-    const data = analyticsData();
-    if (!data) return '-';
     const total = totalQueues();
     if (total === 0) return '0%';
-    const completed = data.adminPerformance.reduce((sum, p) => sum + p.served, 0);
-    return `${((completed / total) * 100).toFixed(1)}%`;
+    return `${((completedServices() / total) * 100).toFixed(1)}%`;
   };
 
   // Chart data
@@ -242,103 +273,114 @@ const AnalyticsPage: Component = () => {
   };
 
   return (
-    <div class="space-y-6">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Analitik
+          <h2 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">
+            Analitik Antrean
           </h2>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Statistik dan analisis data antrean
+          <p class="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
+            Visualisasi dan laporan antrean PST
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <Input
-            type="date"
-            value={startDate()}
-            onInput={(e) => setStartDate(e.currentTarget.value)}
-            class="w-auto"
-          />
-          <Button variant="outline" onClick={() => handleExport('json')} disabled={exporting()}>
-            <Download class="mr-2 h-4 w-4" />
-            JSON
-          </Button>
-          <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting()}>
-            <Download class="mr-2 h-4 w-4" />
-            CSV
-          </Button>
+        <div class="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
+          <div class="w-full sm:w-[168px]">
+            <Select
+              options={TIME_RANGES.map(r => ({ value: r.key, label: r.label }))}
+              value={timeRange()}
+              onChange={(v) => handleRangeChange(v as TimeRange)}
+              placeholder="Pilih rentang waktu"
+            />
+          </div>
+          <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+            <Button
+              onClick={() => loadAnalytics()}
+              disabled={analyticsLoading()}
+              class="flex h-9 shrink-0 items-center gap-2 px-3"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+              <span>Perbarui Data</span>
+            </Button>
+            <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting()} class="h-9 shrink-0 px-3">
+              <Download class="mr-2 h-4 w-4" />
+              CSV
+            </Button>
+            <Button variant="outline" onClick={() => handleExport('json')} disabled={exporting()} class="h-9 shrink-0 px-3">
+              <Download class="mr-2 h-4 w-4" />
+              JSON
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <div class="text-[0.8125rem] leading-relaxed text-muted-foreground">
+          Data terakhir diperbarui:{' '}
+          {lastUpdated() ? new Date(lastUpdated() as string).toLocaleString('id-ID', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : (analyticsLoading() ? 'Memuat data awal...' : 'Belum ada data')}
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent class="flex items-center gap-4 p-6">
-            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
-              <BarChart3 class="h-6 w-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Total Antrean</p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                {analyticsData.loading ? '...' : totalQueues()}
-              </p>
-            </div>
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+          <CardHeader class="pb-2">
+            <CardTitle class="text-sm font-medium">Total Pengunjung</CardTitle>
+          </CardHeader>
+          <CardContent class="pt-0">
+            <div class="text-2xl font-semibold">{analyticsLoading() ? '...' : totalQueues()}</div>
+            <Show when={!analyticsLoading() && analyticsData()?.queueTypeDistribution && analyticsData()!.queueTypeDistribution.length > 0}>
+              <div class="mt-2 flex flex-col gap-1 text-xs text-muted-foreground">
+                <For each={analyticsData()?.queueTypeDistribution ?? []}>
+                  {(type) => (
+                    <div class="flex justify-between">
+                      <span>{type.queueType === 'ONLINE' ? 'Online' : 'Offline'}:</span>
+                      <span class="font-medium">{type.count}</span>
+                    </div>
+                  )}
+                </For>
+              </div>
+            </Show>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent class="flex items-center gap-4 p-6">
-            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
-              <Clock class="h-6 w-6 text-amber-600 dark:text-amber-400" />
-            </div>
-            <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Rata-rata Waktu Tunggu</p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                {analyticsData.loading ? '...' : avgWaitTime()}
-              </p>
-            </div>
+        <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+          <CardHeader class="pb-2">
+            <CardTitle class="font-medium text-sm">Layanan Selesai</CardTitle>
+          </CardHeader>
+          <CardContent class="pt-0">
+            <div class="text-2xl font-semibold">{analyticsLoading() ? '...' : completedServices()}</div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent class="flex items-center gap-4 p-6">
-            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30">
-              <Timer class="h-6 w-6 text-green-600 dark:text-green-400" />
-            </div>
-            <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Rata-rata Waktu Layanan</p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                {analyticsData.loading ? '...' : avgServiceTime()}
-              </p>
-            </div>
+        <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+          <CardHeader class="pb-2">
+            <CardTitle class="font-medium text-sm">Rata-rata Waktu Tunggu</CardTitle>
+          </CardHeader>
+          <CardContent class="pt-0">
+            <div class="text-2xl font-bold">{analyticsLoading() ? '...' : avgWaitTime()}</div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent class="flex items-center gap-4 p-6">
-            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
-              <CheckCircle class="h-6 w-6 text-purple-600 dark:text-purple-400" />
-            </div>
-            <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Tingkat Penyelesaian</p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                {analyticsData.loading ? '...' : completionRate()}
-              </p>
-            </div>
+        <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+          <CardHeader class="pb-2">
+            <CardTitle class="font-medium text-sm">Rata-rata Waktu Layanan</CardTitle>
+          </CardHeader>
+          <CardContent class="pt-0">
+            <div class="text-2xl font-bold">{analyticsLoading() ? '...' : avgServiceTime()}</div>
           </CardContent>
         </Card>
       </div>
 
       {/* Charts */}
       <Show
-        when={!analyticsData.loading && analyticsData()}
+        when={!analyticsLoading() && analyticsData()}
         fallback={
           <div class="grid gap-6 lg:grid-cols-2">
             <For each={Array.from({ length: 4 })}>
               {() => (
-                <Card>
-                  <CardContent class="p-6">
-                    <div class="h-64 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+                <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+                  <CardContent class="p-5">
+                    <div class="h-64 animate-pulse rounded bg-muted" />
                   </CardContent>
                 </Card>
               )}
@@ -350,18 +392,19 @@ const AnalyticsPage: Component = () => {
           {/* Bar Chart: Queue per Service */}
           <Card>
             <CardHeader>
-              <CardTitle class="flex items-center gap-2 text-base">
-                <BarChart3 class="h-4 w-4" />
-                Antrean per Layanan
+              <CardTitle class="flex items-center gap-2 text-base font-medium">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V21H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+                Distribusi Layanan
               </CardTitle>
+              <CardDescription class="text-[0.8125rem] leading-relaxed">Persentase pengunjung berdasarkan jenis layanan</CardDescription>
             </CardHeader>
             <CardContent>
               <div class="h-64">
                 <Show
                   when={serviceChartData().labels.length > 0}
                   fallback={
-                    <div class="flex h-full items-center justify-center text-sm text-gray-400">
-                      Tidak ada data
+                    <div class="flex h-full items-center justify-center text-sm text-muted-foreground">
+                      Tidak ada data layanan
                     </div>
                   }
                 >
@@ -374,18 +417,19 @@ const AnalyticsPage: Component = () => {
           {/* Pie Chart: Queue Type Distribution */}
           <Card>
             <CardHeader>
-              <CardTitle class="flex items-center gap-2 text-base">
-                <PieChart class="h-4 w-4" />
-                Distribusi Tipe Antrean
+              <CardTitle class="flex items-center gap-2 text-base font-medium">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                Tipe Antrean
               </CardTitle>
+              <CardDescription>Persentase pengunjung berdasarkan tipe antrean (Online/Offline)</CardDescription>
             </CardHeader>
             <CardContent>
               <div class="h-64">
                 <Show
                   when={typeChartData().labels.length > 0}
                   fallback={
-                    <div class="flex h-full items-center justify-center text-sm text-gray-400">
-                      Tidak ada data
+                    <div class="flex h-full items-center justify-center text-sm text-muted-foreground">
+                      Tidak ada data tipe antrean
                     </div>
                   }
                 >
@@ -398,18 +442,18 @@ const AnalyticsPage: Component = () => {
           {/* Line Chart: Daily Trends */}
           <Card>
             <CardHeader>
-              <CardTitle class="flex items-center gap-2 text-base">
-                <TrendingUp class="h-4 w-4" />
-                Tren Harian (30 Hari Terakhir)
-              </CardTitle>
+              <CardTitle>Tren Layanan per Hari</CardTitle>
+              <CardDescription>
+                Jumlah antrean per hari berdasarkan status
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div class="h-64">
                 <Show
                   when={trendChartData().labels.length > 0}
                   fallback={
-                    <div class="flex h-full items-center justify-center text-sm text-gray-400">
-                      Tidak ada data
+                    <div class="flex h-full items-center justify-center text-sm text-muted-foreground">
+                      Tidak ada data tren harian
                     </div>
                   }
                 >
@@ -422,18 +466,19 @@ const AnalyticsPage: Component = () => {
           {/* Bar Chart: Admin Performance */}
           <Card>
             <CardHeader>
-              <CardTitle class="flex items-center gap-2 text-base">
-                <Users class="h-4 w-4" />
-                Performa Admin
+              <CardTitle class="flex items-center gap-2 text-base font-medium">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                Kinerja Admin
               </CardTitle>
+              <CardDescription>Jumlah layanan yang diselesaikan per admin</CardDescription>
             </CardHeader>
             <CardContent>
               <div class="h-64">
                 <Show
                   when={adminChartData().labels.length > 0}
                   fallback={
-                    <div class="flex h-full items-center justify-center text-sm text-gray-400">
-                      Tidak ada data
+                    <div class="flex h-full items-center justify-center text-sm text-muted-foreground">
+                      Tidak ada data kinerja admin
                     </div>
                   }
                 >
@@ -449,7 +494,7 @@ const AnalyticsPage: Component = () => {
       <Show when={toast()}>
         {(t) => (
           <div
-            class={`fixed bottom-4 right-4 z-50 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg transition-all ${
+            class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium text-white shadow-lg transition-all ${
               t().type === 'success' ? 'bg-green-600' : 'bg-red-600'
             }`}
           >

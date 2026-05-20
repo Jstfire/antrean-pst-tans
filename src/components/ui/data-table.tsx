@@ -80,13 +80,13 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
       <div class="flex flex-wrap items-center gap-3">
         <Show when={props.enableSearch !== false}>
           <div class="relative flex-1 min-w-[200px]">
-            <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80" />
             <input
               type="text"
               placeholder={props.searchPlaceholder ?? 'Cari...'}
               value={globalFilter()}
               onInput={(e) => setGlobalFilter(e.currentTarget.value)}
-              class="w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+              class="w-full rounded-md border border-input bg-background py-2.5 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 focus:ring-offset-1 focus:ring-offset-background"
             />
           </div>
         </Show>
@@ -96,24 +96,24 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
             <button
               type="button"
               onClick={() => setShowColumnVisibility(!showColumnVisibility())}
-              class="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              class="inline-flex items-center gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm font-medium text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground"
             >
               <Columns class="h-4 w-4" />
               Kolom
             </button>
             <Show when={showColumnVisibility()}>
-              <div class="absolute right-0 top-full z-10 mt-1 w-48 rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+              <div class="absolute right-0 top-full z-10 mt-1 w-48 rounded-md border border-input/90 bg-card p-2 text-card-foreground shadow-[0_12px_28px_-18px_rgba(36,24,16,0.5)]">
                 <For each={table.getAllLeafColumns()}>
                   {(column) => (
                     <Show when={column.getCanHide()}>
-                      <label class="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">
+                      <label class="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted">
                         <input
                           type="checkbox"
                           checked={column.getIsVisible()}
                           onChange={column.getToggleVisibilityHandler()}
                           class="rounded border-gray-300"
                         />
-                        <span class="text-gray-700 dark:text-gray-300">
+                        <span class="text-muted-foreground">
                           {typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id}
                         </span>
                       </label>
@@ -127,16 +127,16 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
       </div>
 
       {/* Table */}
-      <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="overflow-x-auto rounded-lg border border-input">
         <table class="w-full text-left text-sm">
-          <thead class="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800/50">
+          <thead class="border-b border-input bg-muted">
             <For each={table.getHeaderGroups()}>
               {(headerGroup) => (
                 <tr>
                   <For each={headerGroup.headers}>
                     {(header) => (
                       <th
-                        class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                        class="px-4 py-3 text-[0.78rem] font-semibold tracking-[0.01em] text-muted-foreground"
                         colSpan={header.colSpan}
                       >
                         <Show
@@ -153,7 +153,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                           >
                             <button
                               type="button"
-                              class="inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200"
+                              class="inline-flex items-center gap-1 hover:text-foreground"
                               onClick={header.column.getToggleSortingHandler()}
                             >
                               {flexRender(header.column.columnDef.header, header.getContext())}
@@ -176,7 +176,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               )}
             </For>
           </thead>
-          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody class="divide-y divide-border">
             <Show
               when={!props.loading}
               fallback={
@@ -186,7 +186,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                       <For each={table.getVisibleFlatColumns()}>
                         {() => (
                           <td class="px-4 py-3">
-                            <div class="h-4 w-full animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+                            <div class="h-4 w-full animate-pulse rounded bg-muted" />
                           </td>
                         )}
                       </For>
@@ -201,7 +201,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                   <tr>
                     <td
                       colSpan={table.getVisibleFlatColumns().length}
-                      class="px-4 py-8 text-center text-gray-500 dark:text-gray-400"
+                      class="px-4 py-8 text-center text-muted-foreground"
                     >
                       {props.emptyMessage ?? 'Tidak ada data'}
                     </td>
@@ -210,10 +210,10 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               >
                 <For each={table.getRowModel().rows}>
                   {(row) => (
-                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                    <tr class="hover:bg-muted/60">
                       <For each={row.getVisibleCells()}>
                         {(cell) => (
-                          <td class="px-4 py-3 text-gray-700 dark:text-gray-300">
+                          <td class="px-4 py-3 text-muted-foreground">
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </td>
                         )}
@@ -230,7 +230,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
       {/* Pagination */}
       <Show when={props.enablePagination !== false}>
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
             <Show when={props.enableRowSelection}>
               <span>
                 {table.getFilteredSelectedRowModel().rows.length} dari{' '}
@@ -247,7 +247,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
             <select
               value={table.getState().pagination.pageSize}
               onChange={(e) => table.setPageSize(Number(e.currentTarget.value))}
-              class="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+              class="rounded-md border border-input bg-background px-2.5 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 focus:ring-offset-1 focus:ring-offset-background"
             >
               <For each={[10, 20, 50, 100]}>
                 {(size) => <option value={size}>{size} / halaman</option>}
@@ -257,17 +257,19 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               type="button"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
-              class="inline-flex items-center rounded-md border border-gray-300 bg-white p-1.5 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              class="inline-flex items-center justify-center rounded-md border border-input bg-card text-card-foreground p-1.5 text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-blue-400"
+              aria-label="Halaman sebelumnya"
             >
-              <ChevronLeft class="h-4 w-4" />
+              <ChevronLeft class="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
-              class="inline-flex items-center rounded-md border border-gray-300 bg-white p-1.5 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              class="inline-flex items-center justify-center rounded-md border border-input bg-card text-card-foreground p-1.5 text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-blue-400"
+              aria-label="Halaman selanjutnya"
             >
-              <ChevronRight class="h-4 w-4" />
+              <ChevronRight class="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>

@@ -3,21 +3,21 @@ import { splitProps, type JSX, type Component } from 'solid-js';
 import { cn } from '~/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-[background-color,color,border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C96B2C]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
         default:
-          'bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600',
+          'bg-[#C96B2C] text-white hover:bg-[#B85D22] dark:bg-[#E08A4E] dark:text-[#23160E] dark:hover:bg-[#D37C3E]',
         destructive:
           'bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600',
         outline:
-          'border border-gray-300 bg-transparent hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800',
+          'border border-input bg-transparent hover:bg-muted',
         secondary:
-          'bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600',
+          'bg-muted text-foreground hover:bg-muted/80',
         ghost:
-          'hover:bg-gray-100 dark:hover:bg-gray-800',
-        link: 'text-blue-600 underline-offset-4 hover:underline dark:text-blue-400',
+          'hover:bg-muted',
+        link: 'text-[#B85D22] underline-offset-4 hover:underline dark:text-[#F0A96D]',
       },
       size: {
         default: 'h-10 px-4 py-2',

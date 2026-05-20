@@ -1,366 +1,245 @@
-import { createSignal, createResource, Show, For, type Component } from 'solid-js';
-import { type ColumnDef } from '@tanstack/solid-table';
-import { DataTable } from '~/components/ui/data-table';
+import { createSignal, For, Show, onMount, type Component } from 'solid-js';
+import { Title } from '@solidjs/meta';
+import { Shield, Trash2, UserCog } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
-import { Input } from '~/components/ui/input';
 import { Badge } from '~/components/ui/badge';
-import { Select } from '~/components/ui/select';
-import {
-  DialogRoot,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-} from '~/components/ui/dialog';
-import { getUsers, createUser, updateUser, deleteUser } from '~/server/api/users';
-import { Plus, Pencil, Trash2 } from 'lucide-solid';
-import { format } from 'date-fns';
+import { useAuth } from '~/lib/auth-context';
+import { deleteUserAccess, getUsers, getAvailableRolesProxy, updateRoleAccessProxy } from '~/server/api/users';
+import type { Role } from '~/lib/auth';
 
-interface UserRow {
-  id: string;
+interface UserRoleRow {
   username: string;
-  name: string;
-  role: 'SUPERADMIN' | 'ADMIN';
-  createdAt: Date;
-  updatedAt: Date;
+  roles: Role[];
 }
 
-const roleOptions = [
-  { value: 'ADMIN', label: 'Admin' },
-  { value: 'SUPERADMIN', label: 'Super Admin' },
-];
+interface RoleOption {
+  code: Role;
+  name: string;
+  description: string | null;
+}
+
+interface ToastState {
+  message: string;
+  type: 'success' | 'error';
+}
 
 const UsersPage: Component = () => {
-  const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' } | null>(null);
-  const [createOpen, setCreateOpen] = createSignal(false);
-  const [editOpen, setEditOpen] = createSignal(false);
-  const [deleteOpen, setDeleteOpen] = createSignal(false);
-  const [selectedUser, setSelectedUser] = createSignal<UserRow | null>(null);
-  const [loading, setLoading] = createSignal(false);
+  const auth = useAuth();
+  const [toast, setToast] = createSignal<ToastState | null>(null);
+  const [newUsername, setNewUsername] = createSignal('');
+  const [selectedRoles, setSelectedRoles] = createSignal<Role[]>(['ADMIN']);
+  const [submitting, setSubmitting] = createSignal(false);
 
-  // Form state
-  const [formName, setFormName] = createSignal('');
-  const [formUsername, setFormUsername] = createSignal('');
-  const [formPassword, setFormPassword] = createSignal('');
-  const [formRole, setFormRole] = createSignal<'ADMIN' | 'SUPERADMIN'>('ADMIN');
+  const [users, setUsers] = createSignal<UserRoleRow[]>([]);
+  const [availableRoles, setAvailableRoles] = createSignal<RoleOption[]>([]);
+  const [usersLoading, setUsersLoading] = createSignal(true);
+  const [rolesLoading, setRolesLoading] = createSignal(true);
 
-  const [usersData, { refetch }] = createResource(async () => {
+  const loadUsers = async () => {
+    setUsersLoading(true);
     const result = await getUsers();
-    if (result.success) {
-      return result.data;
+    if (!result.success) {
+      showToast(result.error.message, 'error');
+      setUsers([]);
+      setUsersLoading(false);
+      return;
     }
-    return [];
+    setUsers(result.data);
+    setUsersLoading(false);
+  };
+
+  const loadRoles = async () => {
+    setRolesLoading(true);
+    const result = await getAvailableRolesProxy();
+    if (!result.success) {
+      showToast(result.error.message, 'error');
+      setAvailableRoles([]);
+      setRolesLoading(false);
+      return;
+    }
+    setAvailableRoles(result.data);
+    setRolesLoading(false);
+  };
+
+  onMount(() => {
+    if (auth.user?.role === 'SUPERADMIN') {
+      void loadUsers();
+      void loadRoles();
+    }
   });
 
-  const showToast = (message: string, type: 'success' | 'error') => {
+  const showToast = (message: string, type: ToastState['type']) => {
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    window.setTimeout(() => setToast(null), 3000);
   };
 
-  const resetForm = () => {
-    setFormName('');
-    setFormUsername('');
-    setFormPassword('');
-    setFormRole('ADMIN');
+  const toggleRole = (role: Role) => {
+    setSelectedRoles((current) =>
+      current.includes(role) ? current.filter((item) => item !== role) : [...current, role]
+    );
   };
 
-  const openCreate = () => {
-    resetForm();
-    setCreateOpen(true);
-  };
+  const saveAccess = async () => {
+    const username = newUsername().trim();
+    if (!username) return;
 
-  const openEdit = (user: UserRow) => {
-    setSelectedUser(user);
-    setFormName(user.name);
-    setFormUsername(user.username);
-    setFormPassword('');
-    setFormRole(user.role);
-    setEditOpen(true);
-  };
+    setSubmitting(true);
+    const result = await updateRoleAccessProxy(username, selectedRoles());
+    setSubmitting(false);
 
-  const openDelete = (user: UserRow) => {
-    setSelectedUser(user);
-    setDeleteOpen(true);
-  };
-
-  const handleCreate = async () => {
-    setLoading(true);
-    const result = await createUser({
-      name: formName(),
-      username: formUsername(),
-      password: formPassword(),
-      role: formRole(),
-    });
-    setLoading(false);
-
-    if (result.success) {
-      showToast('Pengguna berhasil ditambahkan', 'success');
-      setCreateOpen(false);
-      resetForm();
-      void refetch();
-    } else {
+    if (!result.success) {
       showToast(result.error.message, 'error');
+      return;
     }
+
+    showToast('Akses pengguna berhasil disimpan', 'success');
+    setNewUsername('');
+    setSelectedRoles(['ADMIN']);
+    void loadUsers();
   };
 
-  const handleEdit = async () => {
-    const user = selectedUser();
-    if (!user) return;
+  const removeAccess = async (username: string) => {
+    setSubmitting(true);
+    const result = await deleteUserAccess(username);
+    setSubmitting(false);
 
-    setLoading(true);
-    const updateData: { name?: string; username?: string; password?: string; role?: 'ADMIN' | 'SUPERADMIN' } = {
-      name: formName(),
-      username: formUsername(),
-      role: formRole(),
-    };
-    if (formPassword()) {
-      updateData.password = formPassword();
-    }
-
-    const result = await updateUser(user.id, updateData);
-    setLoading(false);
-
-    if (result.success) {
-      showToast('Pengguna berhasil diperbarui', 'success');
-      setEditOpen(false);
-      resetForm();
-      void refetch();
-    } else {
+    if (!result.success) {
       showToast(result.error.message, 'error');
+      return;
     }
+
+    showToast('Akses pengguna berhasil dihapus', 'success');
+    void loadUsers();
   };
-
-  const handleDelete = async () => {
-    const user = selectedUser();
-    if (!user) return;
-
-    setLoading(true);
-    const result = await deleteUser(user.id);
-    setLoading(false);
-
-    if (result.success) {
-      showToast('Pengguna berhasil dihapus', 'success');
-      setDeleteOpen(false);
-      setSelectedUser(null);
-      void refetch();
-    } else {
-      showToast(result.error.message, 'error');
-    }
-  };
-
-  const columns: ColumnDef<UserRow, unknown>[] = [
-    {
-      accessorKey: 'name',
-      header: 'Nama',
-      cell: (info) => info.getValue() as string,
-    },
-    {
-      accessorKey: 'username',
-      header: 'Username',
-      cell: (info) => info.getValue() as string,
-    },
-    {
-      accessorKey: 'role',
-      header: 'Role',
-      cell: (info) => {
-        const role = info.getValue() as string;
-        return (
-          <Badge variant={role === 'SUPERADMIN' ? 'default' : 'secondary'}>
-            {role}
-          </Badge>
-        );
-      },
-    },
-    {
-      accessorKey: 'createdAt',
-      header: 'Dibuat',
-      cell: (info) => {
-        const date = info.getValue() as Date;
-        return format(new Date(date), 'dd/MM/yyyy HH:mm');
-      },
-    },
-    {
-      id: 'actions',
-      header: 'Aksi',
-      enableSorting: false,
-      cell: (info) => {
-        const user = info.row.original;
-        return (
-          <div class="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => openEdit(user)}
-              aria-label={`Edit ${user.name}`}
-            >
-              <Pencil class="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => openDelete(user)}
-              aria-label={`Hapus ${user.name}`}
-            >
-              <Trash2 class="h-4 w-4 text-red-500" />
-            </Button>
-          </div>
-        );
-      },
-    },
-  ];
 
   return (
-    <div class="space-y-6">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Manajemen Pengguna
-          </h2>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Kelola pengguna sistem (SUPERADMIN)
-          </p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus class="mr-2 h-4 w-4" />
-          Tambah Pengguna
-        </Button>
+    <>
+      <Title>Kelola Admin - Antrean PST</Title>
+      <div class="space-y-5">
+      <div class="flex flex-col gap-2">
+        <h2 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">Kelola Admin</h2>
+        <p class="text-[0.8125rem] leading-relaxed text-muted-foreground">
+          Kelola akses admin sistem berdasarkan username dari database induk.
+        </p>
       </div>
 
-      <DataTable
-        data={usersData() ?? []}
-        columns={columns}
-        loading={usersData.loading}
-        searchPlaceholder="Cari pengguna..."
-        enablePagination={true}
-        enableSorting={true}
-        emptyMessage="Belum ada pengguna"
-      />
-
-      {/* Create Dialog */}
-      <DialogRoot open={createOpen()} onOpenChange={setCreateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Tambah Pengguna</DialogTitle>
-            <DialogDescription>Buat akun pengguna baru untuk sistem antrean.</DialogDescription>
-          </DialogHeader>
-          <div class="space-y-4">
-            <Input
-              label="Nama"
-              placeholder="Nama lengkap"
-              value={formName()}
-              onInput={(e) => setFormName(e.currentTarget.value)}
-            />
-            <Input
-              label="Username"
-              placeholder="Username"
-              value={formUsername()}
-              onInput={(e) => setFormUsername(e.currentTarget.value)}
-            />
-            <Input
-              label="Password"
-              type="password"
-              placeholder="Password"
-              value={formPassword()}
-              onInput={(e) => setFormPassword(e.currentTarget.value)}
-            />
-            <Select
-              label="Role"
-              options={roleOptions}
-              value={formRole()}
-              onChange={(val) => setFormRole(val as 'ADMIN' | 'SUPERADMIN')}
-            />
+      <Show
+        when={auth.user?.role === 'SUPERADMIN'}
+        fallback={
+          <div class="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700 shadow-sm dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300">
+            <div class="space-y-1">
+              <p class="font-semibold">Akses terbatas</p>
+              <p>Fitur kelola akses hanya tersedia untuk SUPERADMIN.</p>
+            </div>
           </div>
-          <DialogFooter>
-            <DialogClose>
-              <Button variant="outline" type="button">Batal</Button>
-            </DialogClose>
-            <Button onClick={handleCreate} disabled={loading()}>
-              {loading() ? 'Menyimpan...' : 'Simpan'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </DialogRoot>
-
-      {/* Edit Dialog */}
-      <DialogRoot open={editOpen()} onOpenChange={setEditOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Pengguna</DialogTitle>
-            <DialogDescription>Perbarui informasi pengguna.</DialogDescription>
-          </DialogHeader>
-          <div class="space-y-4">
-            <Input
-              label="Nama"
-              placeholder="Nama lengkap"
-              value={formName()}
-              onInput={(e) => setFormName(e.currentTarget.value)}
-            />
-            <Input
-              label="Username"
-              placeholder="Username"
-              value={formUsername()}
-              onInput={(e) => setFormUsername(e.currentTarget.value)}
-            />
-            <Input
-              label="Password Baru (opsional)"
-              type="password"
-              placeholder="Kosongkan jika tidak ingin mengubah"
-              value={formPassword()}
-              onInput={(e) => setFormPassword(e.currentTarget.value)}
-            />
-            <Select
-              label="Role"
-              options={roleOptions}
-              value={formRole()}
-              onChange={(val) => setFormRole(val as 'ADMIN' | 'SUPERADMIN')}
-            />
+        }
+      >
+        <div class="rounded-md border border-input/80 bg-card text-card-foreground p-5 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+          <div class="mb-3 flex items-center gap-2">
+            <Shield class="h-5 w-5 text-orange-600 dark:text-orange-400" />
+            <h3 class="text-base font-medium text-foreground">Tambah / Ubah Akses Admin</h3>
           </div>
-          <DialogFooter>
-            <DialogClose>
-              <Button variant="outline" type="button">Batal</Button>
-            </DialogClose>
-            <Button onClick={handleEdit} disabled={loading()}>
-              {loading() ? 'Menyimpan...' : 'Perbarui'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </DialogRoot>
 
-      {/* Delete Confirmation Dialog */}
-      <DialogRoot open={deleteOpen()} onOpenChange={setDeleteOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Hapus Pengguna</DialogTitle>
-            <DialogDescription>
-              Apakah Anda yakin ingin menghapus pengguna <strong>{selectedUser()?.name}</strong>? Tindakan ini tidak dapat dibatalkan.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose>
-              <Button variant="outline" type="button">Batal</Button>
-            </DialogClose>
-            <Button variant="destructive" onClick={handleDelete} disabled={loading()}>
-              {loading() ? 'Menghapus...' : 'Hapus'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </DialogRoot>
+          <div class="space-y-4">
+            <div>
+              <label class="mb-1 block text-sm font-medium text-foreground">Username</label>
+              <input
+                value={newUsername()}
+                onInput={(event) => setNewUsername(event.currentTarget.value)}
+                placeholder="Masukkan username"
+                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-1"
+              />
+            </div>
 
-      {/* Toast Notification */}
+            <div>
+              <label class="mb-2 block text-sm font-medium text-foreground">Role Akses</label>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <For each={availableRoles() ?? []}>
+                  {(role) => {
+                    const checked = () => selectedRoles().includes(role.code);
+                    return (
+                      <label class="flex cursor-pointer items-start gap-3 rounded-md border border-input bg-background p-3 hover:border-orange-200 hover:bg-orange-50/60 dark:hover:border-orange-500/40 dark:hover:bg-orange-950/20">
+                        <input
+                          type="checkbox"
+                          checked={checked()}
+                          onChange={() => toggleRole(role.code)}
+                          class="mt-1 h-4 w-4 rounded border-input text-orange-600 focus:ring-2 focus:ring-primary/30"
+                        />
+                        <div>
+                          <div class="text-sm font-semibold text-foreground">{role.name}</div>
+                          <div class="text-xs text-muted-foreground">{role.description}</div>
+                        </div>
+                      </label>
+                    );
+                  }}
+                </For>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <Button onClick={saveAccess} disabled={submitting() || !newUsername().trim()}>
+                {submitting() ? 'Menyimpan...' : 'Simpan Akses'}
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-input/80 bg-card text-card-foreground p-5 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+          <div class="mb-3 flex items-center gap-2">
+            <UserCog class="h-5 w-5 text-orange-600 dark:text-orange-400" />
+            <h3 class="text-base font-medium text-foreground">Daftar Admin</h3>
+          </div>
+
+          <div class="space-y-3">
+            <Show when={!usersLoading()} fallback={<div class="text-sm text-muted-foreground">Memuat data akses...</div>}>
+              <Show
+                when={(users() ?? []).length > 0}
+                fallback={<div class="text-sm text-muted-foreground">Belum ada data akses admin saat ini.</div>}
+              >
+                <For each={users() ?? []}>
+                  {(user) => (
+                    <div class="flex flex-col gap-3 rounded-md border border-input bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <div class="text-sm font-semibold text-foreground">{user.username}</div>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                          <For each={user.roles}>
+                            {(role) => (
+                              <Badge variant={role === 'SUPERADMIN' ? 'default' : 'secondary'}>{role}</Badge>
+                            )}
+                          </For>
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => removeAccess(user.username)}
+                        disabled={submitting()}
+                        class="min-h-10"
+                      >
+                        <Trash2 class="mr-2 h-4 w-4 text-destructive" />
+                        Hapus Akses
+                      </Button>
+                    </div>
+                  )}
+                </For>
+              </Show>
+            </Show>
+          </div>
+        </div>
+      </Show>
+
       <Show when={toast()}>
-        {(t) => (
+        {(currentToast) => (
           <div
-            class={`fixed bottom-4 right-4 z-50 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg transition-all ${
-              t().type === 'success' ? 'bg-green-600' : 'bg-red-600'
+            class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium text-white shadow-lg ${
+              currentToast().type === 'success' ? 'bg-green-600' : 'bg-red-600'
             }`}
           >
-            {t().message}
+            {currentToast().message}
           </div>
         )}
       </Show>
-    </div>
+      </div>
+    </>
   );
 };
 

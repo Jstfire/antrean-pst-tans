@@ -1,144 +1,321 @@
-import { createSignal, createResource, createEffect, onCleanup } from 'solid-js';
+import { createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { Title } from '@solidjs/meta';
-import { QueueTable } from '~/components/queue/queue-table';
-import { QueueFiltersBar } from '~/components/queue/queue-filters';
-import { getAllQueues, serveQueue, completeQueue, cancelQueue, type QueueFilters, type QueueItem } from '~/server/api/queue';
-import { Download } from 'lucide-solid';
-import { format } from 'date-fns';
+import { getAllQueues, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-solid';
+import { getJakartaDayBounds } from '~/lib/jakarta-date';
 
-function exportToCSV(data: QueueItem[]) {
-  const headers = ['No. Antrean', 'Nama Pengunjung', 'Layanan', 'Tipe', 'Status', 'Waktu Daftar', 'Waktu Mulai', 'Waktu Selesai'];
-  const rows = data.map((item) => [
-    String(item.queueNumber).padStart(3, '0'),
-    item.visitorName,
-    item.serviceName,
-    item.queueType,
-    item.status,
-    item.createdAt ? format(new Date(item.createdAt), 'dd/MM/yyyy HH:mm') : '',
-    item.startTime ? format(new Date(item.startTime), 'dd/MM/yyyy HH:mm') : '',
-    item.endTime ? format(new Date(item.endTime), 'dd/MM/yyyy HH:mm') : '',
-  ]);
+function todayBounds() {
+  return getJakartaDayBounds();
+}
 
-  const csvContent = [headers, ...rows]
-    .map((row) => row.map((cell) => `"${cell}"`).join(','))
-    .join('\n');
+function formatDateTime(iso?: string | null) {
+  if (!iso) return '-';
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(new Date(iso));
+}
 
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `antrean-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
+function formatQueueTime(iso: string) {
+  const d = new Date(iso);
+  return `${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function formatQueueNumber(queue: QueueItem) {
+  return `${queue.queueNumber}-${formatQueueTime(queue.createdAt)}`;
+}
+
+function statusBadge(status: QueueStatus) {
+  const map: Record<QueueStatus, string> = {
+    WAITING: 'bg-yellow-50 text-yellow-800 ring-yellow-600/20',
+    SERVING: 'bg-blue-50 text-blue-700 ring-blue-600/20',
+    COMPLETED: 'bg-green-50 text-green-700 ring-green-600/20',
+    CANCELED: 'bg-red-50 text-red-700 ring-red-600/20',
+  };
+  const labelMap: Record<QueueStatus, string> = { WAITING: 'Menunggu', SERVING: 'Dilayani', COMPLETED: 'Selesai', CANCELED: 'Dibatalkan' };
+  return <span class={`inline-flex rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset ${map[status]}`}>{labelMap[status]}</span>;
+}
+
+function typeBadge(type: string) {
+  const online = type === 'ONLINE';
+  return <span class={`inline-flex rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset ${online ? 'bg-orange-50 text-orange-700 ring-orange-600/20' : 'bg-green-50 text-green-700 ring-green-600/20'}`}>{online ? 'Online' : 'Offline'}</span>;
+}
+
+function SortIndicator(props: { active: boolean; direction: 'asc' | 'desc' }) {
+  return (
+    <svg
+      class={`ml-1 inline-block h-3.5 w-3.5 transition-opacity ${props.active ? 'opacity-100' : 'opacity-0 group-hover:opacity-50'}`}
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d={props.direction === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'}
+      />
+    </svg>
+  );
 }
 
 export default function AllQueuesPage() {
-  const [filters, setFilters] = createSignal<QueueFilters>({});
-  const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [allData, setAllData] = createSignal<QueueItem[]>([]);
+  const [loading, setLoading] = createSignal(true);
+  const [lastUpdatedAt, setLastUpdatedAt] = createSignal<Date | null>(null);
+  const [searchTerm, setSearchTerm] = createSignal('');
+  const [statusFilter, setStatusFilter] = createSignal<QueueStatus | 'ALL'>('ALL');
+  const [pageSize, setPageSize] = createSignal(10);
+  const [currentPage, setCurrentPage] = createSignal(1);
+  const [sortColumn, setSortColumn] = createSignal<string>('queueNumber');
+  const [sortDirection, setSortDirection] = createSignal<'asc' | 'desc'>('asc');
+  const [selectedQueue, setSelectedQueue] = createSignal<QueueItem | null>(null);
+  const [showDetail, setShowDetail] = createSignal(false);
+  const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  const [data, { refetch }] = createResource(
-    () => filters(),
-    (currentFilters) => getAllQueues(),
-  );
-
-  // Auto-refresh every 5 seconds
-  let interval: ReturnType<typeof setInterval> | undefined;
-  createEffect(() => {
-    interval = setInterval(() => {
-      void refetch();
-    }, 5000);
-  });
-  onCleanup(() => {
-    if (interval) clearInterval(interval);
-  });
-
-  const showToast = (message: string, type: 'success' | 'error') => {
+  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
   };
 
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const items = await getAllQueues();
+      setAllData(items);
+      setLastUpdatedAt(new Date());
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  onMount(() => {
+    void fetchData();
+  });
+
+  const handleRefresh = () => {
+    setLoading(true);
+    void fetchData();
+  };
+
+  const handleSort = (column: string) => {
+    if (sortColumn() === column) {
+      setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortColumn(column);
+      setSortDirection('asc');
+    }
+  };
+
+  const filteredQueues = createMemo(() => {
+    let result = [...allData()];
+    if (statusFilter() !== 'ALL') result = result.filter((q) => q.status === statusFilter());
+    const term = searchTerm().toLowerCase();
+    if (term) {
+      result = result.filter(
+        (q) =>
+          q.visitorName.toLowerCase().includes(term) ||
+          q.queueNumber.toString().includes(term) ||
+          q.serviceName.toLowerCase().includes(term)
+      );
+    }
+    result.sort((a, b) => {
+      let cmp = 0;
+      if (sortColumn() === 'queueNumber') cmp = a.queueNumber - b.queueNumber;
+      else if (sortColumn() === 'visitorName') cmp = a.visitorName.localeCompare(b.visitorName);
+      else if (sortColumn() === 'serviceName') cmp = a.serviceName.localeCompare(b.serviceName);
+      else if (sortColumn() === 'status') cmp = a.status.localeCompare(b.status);
+      else if (sortColumn() === 'createdAt') cmp = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      return sortDirection() === 'asc' ? cmp : -cmp;
+    });
+    return result;
+  });
+
+  const totalPages = createMemo(() => Math.ceil(filteredQueues().length / pageSize()));
+
+  const paginatedQueues = createMemo(() => {
+    const start = (currentPage() - 1) * pageSize();
+    return filteredQueues().slice(start, start + pageSize());
+  });
+
+  const changePage = (page: number) => setCurrentPage(page);
+
   const handleServe = async (queueId: string) => {
     const result = await serveQueue(queueId);
-    if (result.success) {
-      showToast('Antrean berhasil dilayani', 'success');
-      void refetch();
-    } else {
-      showToast(result.error ?? 'Gagal melayani antrean', 'error');
-    }
+    showToast(result.success ? 'Antrean berhasil dilayani' : result.error ?? 'Gagal melayani antrean', result.success ? 'success' : 'error');
+    void fetchData();
   };
 
   const handleComplete = async (queueId: string) => {
     const result = await completeQueue(queueId);
-    if (result.success) {
-      showToast('Antrean berhasil diselesaikan', 'success');
-      void refetch();
-    } else {
-      showToast(result.error ?? 'Gagal menyelesaikan antrean', 'error');
-    }
+    showToast(result.success ? 'Antrean berhasil diselesaikan' : result.error ?? 'Gagal menyelesaikan antrean', result.success ? 'success' : 'error');
+    void fetchData();
   };
 
-  const handleCancel = async (queueId: string, reason?: string) => {
-    const result = await cancelQueue(queueId, reason);
-    if (result.success) {
-      showToast('Antrean berhasil dibatalkan', 'success');
-      void refetch();
-    } else {
-      showToast(result.error ?? 'Gagal membatalkan antrean', 'error');
-    }
-  };
-
-  const handleExport = () => {
-    const currentData = data();
-    if (currentData && currentData.length > 0) {
-      exportToCSV(currentData);
-      showToast('Data berhasil diekspor', 'success');
-    } else {
-      showToast('Tidak ada data untuk diekspor', 'error');
-    }
+  const handleCancel = async (queueId: string) => {
+    const result = await cancelQueue(queueId);
+    showToast(result.success ? 'Antrean berhasil dibatalkan' : result.error ?? 'Gagal membatalkan antrean', result.success ? 'success' : 'error');
+    void fetchData();
   };
 
   return (
     <>
       <Title>Semua Antrean - Antrean PST</Title>
-      <div class="space-y-6">
-        <div class="flex items-center justify-between">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Semua Antrean</h1>
-          <button
-            type="button"
-            onClick={handleExport}
-            class="inline-flex items-center gap-2 rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
-          >
-            <Download class="h-4 w-4" />
-            Ekspor CSV
-          </button>
-        </div>
+      <div class="space-y-3 p-4">
+          <div>
+            <h1 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">Semua Antrean</h1>
+            <p class="text-[0.8125rem] leading-relaxed text-muted-foreground">Lihat dan cari semua antrean pengunjung PST</p>
+</div>
 
-        {/* Filters */}
-        <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-          <QueueFiltersBar filters={filters()} onFiltersChange={setFilters} />
-        </div>
-
-        {/* Queue Table */}
-        <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-          <QueueTable
-            data={data() ?? []}
-            loading={data.loading}
-            onServe={handleServe}
-            onComplete={handleComplete}
-            onCancel={handleCancel}
-          />
-        </div>
-
-        {/* Toast Notification */}
-        {toast() && (
-          <div
-            class={`fixed bottom-4 right-4 z-50 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg transition-all ${
-              toast()!.type === 'success' ? 'bg-green-600' : 'bg-red-600'
-            }`}
-          >
-            {toast()!.message}
+        <div class="rounded-md border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+          <div class="space-y-3 p-4">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div class="relative w-full lg:max-w-md">
+                <input
+                  id="all-queues-search"
+                  type="text"
+                  placeholder="Cari nama, nomor antrean, atau layanan..."
+                  class="w-full rounded-md border border-input bg-background px-3 py-2 pl-9 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                  value={searchTerm()}
+                  onInput={(e) => { setSearchTerm(e.currentTarget.value); setCurrentPage(1); }}
+                />
+                <svg class="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </div>
+              <div class="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:justify-end">
+                <button type="button" disabled={loading()} onClick={handleRefresh} class="h-9 shrink-0 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
+                  {loading() ? 'Memperbarui...' : 'Perbarui Data'}
+                </button>
+                <p class="text-[0.8125rem] leading-relaxed text-muted-foreground sm:max-w-[260px]">
+                  Terakhir diperbarui: {lastUpdatedAt() ? formatDateTime(lastUpdatedAt()!.toISOString()) : loading() ? 'Memuat data awal...' : 'Belum ada data'}
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+              <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                <p class="text-[0.78rem] font-medium text-muted-foreground">Status</p>
+                <div class="overflow-x-auto pb-1">
+                  <div class="inline-flex min-w-max rounded-lg border border-input bg-background p-1">
+                    <For each={(['ALL','WAITING','SERVING','COMPLETED','CANCELED'] as const)}>{(value) => (
+                      <button type="button" onClick={() => { setStatusFilter(value); setCurrentPage(1); }} class={`shrink-0 rounded-md px-3 py-2 text-sm whitespace-nowrap ${statusFilter() === value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}>
+                        {value === 'ALL' ? 'Semua Status' : value === 'WAITING' ? 'Menunggu' : value === 'SERVING' ? 'Sedang Dilayani' : value === 'COMPLETED' ? 'Selesai' : 'Dibatalkan'}
+                      </button>
+                    )}</For>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3 xl:justify-end">
+                <p class="text-[0.78rem] font-medium text-muted-foreground">Per halaman</p>
+                <div class="overflow-x-auto pb-1">
+                  <div class="inline-flex min-w-max rounded-lg border border-input bg-background p-1">
+                    <For each={[10, 25, 50, 100]}>{(size) => (
+                      <button
+                        type="button"
+                        onClick={() => { setPageSize(size); setCurrentPage(1); }}
+                        class={`shrink-0 rounded-md px-3 py-2 text-sm whitespace-nowrap ${pageSize() === size ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}
+                      >
+                        {size}
+                      </button>
+                    )}</For>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
+        </div>
+
+        <div class="rounded-md border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+          <Show when={!loading()} fallback={<div class="p-8 text-center text-muted-foreground">Memuat data antrean...</div>}>
+            <Show when={paginatedQueues().length > 0} fallback={<div class="p-8 text-center text-muted-foreground">Tidak ada antrean yang sesuai dengan filter</div>}>
+              <div class="overflow-x-auto">
+                <table class="min-w-[960px] divide-y divide-border text-sm">
+                  <thead class="bg-muted/60">
+                    <tr>
+                      <th class="group cursor-pointer whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground" onClick={() => handleSort('queueNumber')}>No. Antrean <SortIndicator active={sortColumn() === 'queueNumber'} direction={sortDirection()} /></th>
+                      <th class="group cursor-pointer whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground" onClick={() => handleSort('visitorName')}>Nama Pengunjung <SortIndicator active={sortColumn() === 'visitorName'} direction={sortDirection()} /></th>
+                      <th class="group cursor-pointer whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground" onClick={() => handleSort('serviceName')}>Layanan <SortIndicator active={sortColumn() === 'serviceName'} direction={sortDirection()} /></th>
+                      <th class="whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground">Tipe</th>
+                      <th class="group cursor-pointer whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground" onClick={() => handleSort('status')}>Status <SortIndicator active={sortColumn() === 'status'} direction={sortDirection()} /></th>
+                      <th class="group cursor-pointer whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground" onClick={() => handleSort('createdAt')}>Waktu Dibuat <SortIndicator active={sortColumn() === 'createdAt'} direction={sortDirection()} /></th>
+                      <th class="whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground">SKD</th>
+                      <th class="whitespace-nowrap px-4 py-3 text-right font-medium text-muted-foreground">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border">
+                    <For each={paginatedQueues()}>{(queue) => (
+                      <tr class="hover:bg-muted/40">
+                        <td class="whitespace-nowrap px-4 py-3 font-semibold">{formatQueueNumber(queue)}</td>
+                        <td class="px-3 py-3 font-medium"><span class="block max-w-[150px] truncate" title={queue.visitorName || '-'}>{queue.visitorName || '-'}</span></td>
+                        <td class="px-3 py-3"><span class="block max-w-[160px] truncate" title={queue.serviceName || '-'}>{queue.serviceName || '-'}</span></td>
+                        <td class="whitespace-nowrap px-4 py-3">{typeBadge(queue.queueType)}</td>
+                        <td class="whitespace-nowrap px-4 py-3">{statusBadge(queue.status)}</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">{formatDateTime(queue.createdAt)}</td>
+                        <td class="whitespace-nowrap px-3 py-3">{queue.filledSKD ? <span class="inline-flex rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-700">Sudah</span> : <span class="inline-flex rounded-full bg-red-50 px-2 py-1 text-xs font-medium text-red-700">Belum</span>}</td>
+                        <td class="px-3 py-3 text-right">
+                          <div class="flex flex-wrap justify-end gap-2">
+                            <button type="button" onClick={() => { setSelectedQueue(queue); setShowDetail(true); }} class="whitespace-nowrap rounded-md border border-input px-3 py-1.5 text-xs hover:bg-muted">Detail</button>
+                            <Show when={queue.tempUuid || queue.trackingLink}>
+                              <button type="button" onClick={async () => {
+                                const key = queue.trackingLink || queue.tempUuid;
+                                await navigator.clipboard.writeText(`${window.location.origin}/visitor-form/track?tracking=${key}`);
+                                showToast('Link tracking disalin ke clipboard', 'success');
+                              }} class="whitespace-nowrap rounded-md border border-input px-3 py-1.5 text-xs text-foreground hover:bg-muted">Salin Link</button>
+                            </Show>
+                            <Show when={queue.status === 'WAITING'}>
+                              <button type="button" onClick={() => void handleServe(queue.id)} class="whitespace-nowrap rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90">Layani</button>
+                            </Show>
+                            <Show when={queue.status === 'SERVING'}>
+                              <button type="button" onClick={() => void handleComplete(queue.id)} class="whitespace-nowrap rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700">Selesai</button>
+                            </Show>
+                            <Show when={queue.status === 'WAITING' || queue.status === 'SERVING'}>
+                              <button type="button" onClick={() => void handleCancel(queue.id)} class="whitespace-nowrap rounded-md bg-destructive px-3 py-1.5 text-xs font-medium text-destructive-foreground hover:opacity-90">Batalkan</button>
+                            </Show>
+                          </div>
+                        </td>
+                      </tr>
+                    )}</For>
+                  </tbody>
+                </table>
+              </div>
+              <div class="flex flex-col gap-3 px-4 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+                <div class="whitespace-nowrap">Menampilkan {Math.min((currentPage() - 1) * pageSize() + 1, filteredQueues().length)} hingga {Math.min(currentPage() * pageSize(), filteredQueues().length)} dari {filteredQueues().length} data</div>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" disabled={currentPage() === 1} onClick={() => changePage(1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronsLeft class="h-4 w-4" /></button>
+                  <button type="button" disabled={currentPage() === 1} onClick={() => changePage(currentPage() - 1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronLeft class="h-4 w-4" /></button>
+                  <span class="px-2">Halaman {currentPage()} dari {totalPages()}</span>
+                  <button type="button" disabled={currentPage() === totalPages()} onClick={() => changePage(currentPage() + 1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronRight class="h-4 w-4" /></button>
+                  <button type="button" disabled={currentPage() === totalPages()} onClick={() => changePage(totalPages())} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronsRight class="h-4 w-4" /></button>
+                </div>
+              </div>
+            </Show>
+          </Show>
+        </div>
+
+        <Show when={showDetail() && selectedQueue()}>
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]">
+            <div class="w-full max-w-lg rounded-md border border-input/90 bg-background p-6 shadow-[0_18px_40px_-24px_rgba(36,24,16,0.6)]">
+              <h3 class="text-base font-medium leading-snug">Detail Antrean #{selectedQueue()!.queueNumber}</h3>
+              <div class="mt-4 space-y-3 text-sm">
+                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Status</span>{statusBadge(selectedQueue()!.status)}</div>
+                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Tipe Antrean</span>{typeBadge(selectedQueue()!.queueType)}</div>
+                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Pengunjung</span><span class="font-medium">{selectedQueue()!.visitorName}</span></div>
+                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Telepon</span><span class="font-medium">{selectedQueue()!.visitorPhone || '-'}</span></div>
+                <Show when={selectedQueue()!.visitorInstitution}><div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Institusi</span><span class="font-medium">{selectedQueue()!.visitorInstitution}</span></div></Show>
+                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Layanan</span><span class="font-medium">{selectedQueue()!.serviceName}</span></div>
+                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Waktu Daftar</span><span>{formatDateTime(selectedQueue()!.createdAt)}</span></div>
+                <Show when={selectedQueue()!.startTime}><div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Waktu Mulai</span><span>{formatDateTime(selectedQueue()!.startTime)}</span></div></Show>
+                <Show when={selectedQueue()!.endTime}><div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Waktu Selesai</span><span>{formatDateTime(selectedQueue()!.endTime)}</span></div></Show>
+                <Show when={selectedQueue()!.adminName}><div class="flex justify-between py-2"><span class="text-muted-foreground">Petugas</span><span class="font-medium">{selectedQueue()!.adminName}</span></div></Show>
+              </div>
+              <div class="mt-6 flex justify-end">
+                <button type="button" onClick={() => setShowDetail(false)} class="rounded-md border border-input px-4 py-2 text-sm hover:bg-muted">Tutup</button>
+              </div>
+            </div>
+          </div>
+        </Show>
+
+        <Show when={toast()}>
+          <div class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium text-white shadow-lg ${toast()!.type === 'success' ? 'bg-green-600' : toast()!.type === 'error' ? 'bg-red-600' : 'bg-orange-600'}`}>{toast()!.message}</div>
+        </Show>
       </div>
     </>
   );

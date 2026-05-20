@@ -8,7 +8,7 @@ const DashboardLayout: ParentComponent = (props) => {
 
   return (
     <ThemeProvider>
-      <div class="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-950">
+      <div class="flex h-screen overflow-hidden bg-[#F7F1EB] text-foreground dark:bg-[#17120F]">
         {/* Sidebar */}
         <Sidebar open={sidebarOpen()} onClose={() => setSidebarOpen(false)} />
 
@@ -18,7 +18,7 @@ const DashboardLayout: ParentComponent = (props) => {
           <Topbar onMenuClick={() => setSidebarOpen(true)} />
 
           {/* Content */}
-          <main class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <main class="flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5 lg:px-6 lg:py-6">
             {props.children}
           </main>
         </div>

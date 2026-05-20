@@ -1,7 +1,7 @@
 import { Title } from '@solidjs/meta';
-import { createSignal, createEffect, onCleanup, Show } from 'solid-js';
+import { createSignal, createEffect, Show } from 'solid-js';
 import { useSearchParams } from '@solidjs/router';
-import { trackQueue } from '~/server/api/visitor';
+import { trackQueue, updateSkdStatus } from '~/server/api/visitor';
 import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
@@ -28,8 +28,8 @@ const STATUS_LABELS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   WAITING: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-  SERVING: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  COMPLETED: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  SERVING: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  COMPLETED: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   CANCELED: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
 };
 
@@ -37,14 +37,14 @@ export default function TrackQueuePage() {
   const [searchParams] = useSearchParams();
   const { theme, toggleTheme } = useTheme();
 
-  const [trackingId, setTrackingId] = createSignal(searchParams.id ?? '');
+  const initialTrackingId: string = Array.isArray(searchParams.id) ? searchParams.id[0] ?? '' : searchParams.id ?? '';
+  const [trackingId, setTrackingId] = createSignal<string>(initialTrackingId);
   const [trackingData, setTrackingData] = createSignal<TrackingData | null>(null);
   const [isLoading, setIsLoading] = createSignal(false);
   const [error, setError] = createSignal('');
   const [notFound, setNotFound] = createSignal(false);
-  const [autoRefresh, setAutoRefresh] = createSignal(false);
+  const [markingSkd, setMarkingSkd] = createSignal(false);
 
-  let refreshInterval: ReturnType<typeof setInterval> | undefined;
 
   const fetchTracking = async (id?: string) => {
     const searchId = id ?? trackingId();
@@ -69,43 +69,19 @@ export default function TrackQueuePage() {
             endTime: response.data.endTime ? new Date(response.data.endTime) : null,
             filledSKD: response.data.filledSKD,
           });
-          setAutoRefresh(true);
         } else {
           setTrackingData(null);
           setNotFound(true);
-          setAutoRefresh(false);
         }
       } else {
-        setError(response.error ?? 'Gagal melacak antrean');
-        setAutoRefresh(false);
+        setError(response.error?.message ?? 'Gagal melacak antrean');
       }
     } catch {
       setError('Terjadi kesalahan jaringan');
-      setAutoRefresh(false);
     } finally {
       setIsLoading(false);
     }
   };
-
-  // Auto-refresh when tracking is active
-  createEffect(() => {
-    if (autoRefresh()) {
-      refreshInterval = setInterval(() => {
-        fetchTracking();
-      }, 10000);
-    } else {
-      if (refreshInterval) {
-        clearInterval(refreshInterval);
-        refreshInterval = undefined;
-      }
-    }
-  });
-
-  onCleanup(() => {
-    if (refreshInterval) {
-      clearInterval(refreshInterval);
-    }
-  });
 
   // Auto-fetch if ID is in URL params
   createEffect(() => {
@@ -121,6 +97,26 @@ export default function TrackQueuePage() {
     fetchTracking();
   };
 
+  const markSkdFilled = async () => {
+    const data = trackingData();
+    if (!data || data.filledSKD) return;
+
+    setMarkingSkd(true);
+    setError('');
+    try {
+      const response = await updateSkdStatus(data.id, true);
+      if (response.success) {
+        setTrackingData({ ...data, filledSKD: true });
+      } else {
+        setError(response.error.message || 'Gagal memperbarui status SKD');
+      }
+    } catch {
+      setError('Terjadi kesalahan saat memperbarui status SKD');
+    } finally {
+      setMarkingSkd(false);
+    }
+  };
+
   const formatTime = (date: Date): string => {
     return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   };
@@ -133,17 +129,17 @@ export default function TrackQueuePage() {
     return '~10 menit per antrean';
   };
 
-  const SKD_SURVEY_URL = 'https://skd.bps.go.id';
+  const SKD_SURVEY_URL = 'https://s.bps.go.id/skd2025_bpsbusel';
 
   return (
     <>
-      <Title>Lacak Antrean - PST BPS Buton Selatan</Title>
-      <div class="relative flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 dark:bg-gray-900">
+      <Title>Status Antrean - PST BPS Buton Selatan</Title>
+      <div class="relative flex min-h-screen items-center justify-center bg-background px-4 py-8">
         {/* Theme toggle */}
         <button
           type="button"
           onClick={toggleTheme}
-          class="absolute right-4 top-4 rounded-md p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+          class="absolute right-4 top-4 rounded-md border border-input p-2 text-muted-foreground hover:bg-muted"
           aria-label="Toggle theme"
         >
           <Show
@@ -164,8 +160,8 @@ export default function TrackQueuePage() {
           {/* Search form */}
           <Card>
             <CardHeader class="text-center">
-              <CardTitle class="text-xl">Lacak Antrean</CardTitle>
-              <CardDescription>PST - BPS Kabupaten Buton Selatan</CardDescription>
+              <CardTitle class="text-xl text-primary">Status Antrean</CardTitle>
+              <CardDescription>BPS Kabupaten Buton Selatan</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} class="space-y-4">
@@ -210,7 +206,7 @@ export default function TrackQueuePage() {
           <Show when={notFound()}>
             <Card>
               <CardContent class="p-6 text-center">
-                <p class="text-gray-600 dark:text-gray-400">
+                <p class="text-muted-foreground">
                   Antrean tidak ditemukan. Pastikan tracking ID sudah benar.
                 </p>
               </CardContent>
@@ -224,8 +220,8 @@ export default function TrackQueuePage() {
                 <CardContent class="space-y-4 p-6">
                   {/* Queue number */}
                   <div class="text-center">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Nomor Antrean</p>
-                    <p class="text-5xl font-black text-blue-700 dark:text-blue-300">
+                    <p class="text-sm text-muted-foreground">Nomor Antrean Anda</p>
+                    <p class="text-5xl font-black text-accent">
                       {String(data().queueNumber).padStart(3, '0')}
                     </p>
                   </div>
@@ -240,77 +236,82 @@ export default function TrackQueuePage() {
                   </div>
 
                   {/* Details */}
-                  <div class="space-y-3 rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
+                  <div class="space-y-3 rounded-lg bg-muted p-4">
                     <div class="flex justify-between">
-                      <span class="text-sm text-gray-500 dark:text-gray-400">Layanan</span>
-                      <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{data().serviceName}</span>
+                      <span class="text-sm text-muted-foreground">Layanan</span>
+                      <span class="text-sm font-medium text-foreground">{data().serviceName}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-sm text-gray-500 dark:text-gray-400">Tipe</span>
-                      <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{data().queueType}</span>
+                      <span class="text-sm text-muted-foreground">Tipe Antrean</span>
+                      <span class="text-sm font-medium text-foreground">{data().queueType === 'ONLINE' ? 'Online' : 'Offline'}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-sm text-gray-500 dark:text-gray-400">Waktu Daftar</span>
-                      <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{formatTime(data().createdAt)}</span>
+                      <span class="text-sm text-muted-foreground">Waktu Daftar</span>
+                      <span class="text-sm font-medium text-foreground">{formatTime(data().createdAt)}</span>
                     </div>
                     <Show when={data().startTime}>
                       {(startTime) => (
                         <div class="flex justify-between">
-                          <span class="text-sm text-gray-500 dark:text-gray-400">Mulai Dilayani</span>
-                          <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{formatTime(startTime())}</span>
+                          <span class="text-sm text-muted-foreground">Mulai Dilayani</span>
+                          <span class="text-sm font-medium text-foreground">{formatTime(startTime())}</span>
                         </div>
                       )}
                     </Show>
                     <Show when={data().endTime}>
                       {(endTime) => (
                         <div class="flex justify-between">
-                          <span class="text-sm text-gray-500 dark:text-gray-400">Selesai</span>
-                          <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{formatTime(endTime())}</span>
+                          <span class="text-sm text-muted-foreground">Selesai</span>
+                          <span class="text-sm font-medium text-foreground">{formatTime(endTime())}</span>
                         </div>
                       )}
                     </Show>
                     <Show when={data().status === 'WAITING'}>
                       <div class="flex justify-between">
-                        <span class="text-sm text-gray-500 dark:text-gray-400">Estimasi Tunggu</span>
-                        <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{getEstimatedWait()}</span>
+                        <span class="text-sm text-muted-foreground">Estimasi Waktu Tunggu</span>
+                        <span class="text-sm font-medium text-foreground">{getEstimatedWait()}</span>
                       </div>
                     </Show>
                   </div>
 
-                  {/* Auto-refresh indicator */}
-                  <Show when={autoRefresh() && (data().status === 'WAITING' || data().status === 'SERVING')}>
-                    <p class="text-center text-xs text-gray-400 dark:text-gray-500">
-                      Auto-refresh setiap 10 detik
+                  {/* SKD Survey section */}
+                  <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-center dark:border-blue-800 dark:bg-blue-900/20">
+                    <p class="mb-3 text-sm text-blue-700 dark:text-blue-300">
+                      Mohon isi Survei Kebutuhan Data (SKD) 2025 untuk membantu kami meningkatkan pelayanan.
                     </p>
-                  </Show>
-
-                  {/* SKD Survey button when completed */}
-                  <Show when={data().status === 'COMPLETED' && !data().filledSKD}>
-                    <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-center dark:border-blue-800 dark:bg-blue-900/20">
-                      <p class="mb-2 text-sm text-blue-700 dark:text-blue-300">
-                        Mohon isi Survei Kepuasan Diri (SKD) untuk membantu kami meningkatkan pelayanan.
-                      </p>
+                    <div class="flex flex-col items-center gap-2">
                       <a
                         href={SKD_SURVEY_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+                        class="inline-flex w-64 items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 md:w-80"
                       >
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
-                        Isi Survei SKD
+                        Isi SKD 2025
                       </a>
+                      <Show
+                        when={!data().filledSKD}
+                        fallback={
+                          <div class="inline-flex w-64 items-center justify-center rounded-md border border-green-200 bg-green-100 px-4 py-2 text-sm font-medium text-green-800 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300 md:w-80">
+                            Terima kasih telah mengisi survei SKD.
+                          </div>
+                        }
+                      >
+                        <Button
+                          type="button"
+                          variant="outline"
+                          class="w-64 md:w-80"
+                          onClick={() => void markSkdFilled()}
+                          disabled={markingSkd()}
+                        >
+                          <Show when={markingSkd()} fallback="Tandai Sudah Mengisi SKD">
+                            Menyimpan...
+                          </Show>
+                        </Button>
+                      </Show>
                     </div>
-                  </Show>
-
-                  <Show when={data().status === 'COMPLETED' && data().filledSKD}>
-                    <div class="rounded-lg border border-green-200 bg-green-50 p-4 text-center dark:border-green-800 dark:bg-green-900/20">
-                      <p class="text-sm text-green-700 dark:text-green-300">
-                        Terima kasih telah mengisi survei SKD.
-                      </p>
-                    </div>
-                  </Show>
+                  </div>
                 </CardContent>
               </Card>
             )}
