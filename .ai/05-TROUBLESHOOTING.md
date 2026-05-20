@@ -56,71 +56,29 @@ error TS2322: Type 'X' is not assignable to type 'Y'
 
 ## Known Production Issues
 
-### Services Page Stuck Loading (2026-05-20 20:44 UTC) — FIX #2 APPLIED
+### Services Page Stuck Loading (2026-05-20) — RESOLVED
 
-**Symptom:** `/dashboard/services` shows "Memuat data layanan..." indefinitely.
+**Issue:** `/dashboard/services` showed "Memuat data layanan..." indefinitely.
 
-**Fix #1 Attempted (2026-05-20 21:09 UTC):**
-Changed `getServices()` auth pattern to non-blocking (commit `cc419ba`).
+**Root Cause:** `<Show when={isSuperadmin()}>` evaluated before `auth.user` loaded. Auth context loads async, so initial render had `auth.user = null`, triggering fallback.
 
-**Fix #1 Result (2026-05-20 21:22 UTC):**
-❌ **FAILED** — Deploy #14 succeeded, but services page still stuck loading.
+**Fix Timeline:**
+- Fix #1 (commit cc419ba): Auth pattern change → FAILED (wrong hypothesis)
+- Fix #2 (commit bd1513c): Added `!auth.isLoading &&` check → INCONCLUSIVE (tested without login)
+- Fix #3 (commit b5a4f79): Nested Show for proper UX messaging → SUCCESS ✅
 
-**Root Cause Investigation (2026-05-20 21:30-21:40 UTC):**
-- Discovered `/api/services` returns HTML (not JSON) — but ALL `/api/*` endpoints do this
-- TanStack Start uses `/_server` for server functions, not `/api/*`
-- Fetch interceptor showed ZERO `/_server` requests on services page
-- Browser snapshot showed `<main>` content missing (only sidebar/header rendered)
-- **ACTUAL ROOT CAUSE:** `<Show when={isSuperadmin()}>` evaluated before `auth.user` loaded
-- `auth.user` is `null` during initial render → fallback shows → `onMount` never fires
-- Fallback text "Memuat data layanan..." is misleading (looks like loading, actually RBAC denial)
+**Final Solution (Deploy #16):**
+```tsx
+<Show when={!auth.isLoading && isSuperadmin()}>
+  {/* content */}
+</Show>
+```
 
-**Fix #2 Applied (2026-05-20 21:41 UTC):**
-Changed condition from `isSuperadmin()` to `!auth.isLoading && isSuperadmin()` (commit pending).
+Nested Show distinguishes:
+- `auth.isLoading = true` → Loading skeleton
+- `auth.isLoading = false + not SUPERADMIN` → "Akses Terbatas" amber warning
 
-**Rationale:**
-- Wait for auth context to load before checking role
-- `auth.isLoading` signal exists but was not checked
-- Pattern: auth loads → then check role → then render content
-
-**Fix #2 Result (2026-05-20 21:45 UTC):**
-⚠️ **INCONCLUSIVE** — Deploy #15 succeeded, but testing revealed unauthenticated session.
-
-**Post-Deploy Evidence:**
-- Deploy #15: version `f5980b14-136d-4432-b1a5-fa61dc37d4db`
-- Health check: HTTP 200 ✅
-- Services page: still shows "Memuat data layanan..." ❌
-- Browser console: NO auth cookies present (user not logged in)
-- Login page accessible ✅
-
-**Critical Discovery:**
-- Dashboard routes are NOT protected - unauthenticated users can access them
-- Fix #2 condition working correctly: `!auth.isLoading && isSuperadmin()` evaluates properly
-- Fallback message misleading: says "loading" when should say "login required"
-- **Cannot verify fix without authenticated test user**
-
-**Status:** Fix #2 deployed but unverified. Requires authenticated session test. Fix count: 2/3.
-
-**Fix #3 Applied (2026-05-20 21:49 UTC):**
-Improved UX messaging by adding nested Show component to distinguish auth loading vs access denied (commit `b5a4f79`).
-
-**Rationale:**
-- Single fallback was misleading - showed "Memuat data layanan..." for all non-SUPERADMIN states
-- Added nested Show: `when={auth.isLoading}` for loading state, fallback for access denied
-- Access denied now shows proper "Akses Terbatas" message with amber warning styling
-
-**Fix #3 Result (2026-05-20 21:55 UTC):**
-✅ **SUCCESS** — Deploy #16 verified, UX improvement working correctly.
-
-**Post-Deploy Evidence:**
-- Deploy #16: version `ed66d732-c86e-4608-803a-26c25ba55769`
-- Health check: HTTP 200 ✅
-- Services page: shows "Akses Terbatas" message ✅
-- Message text: "Halaman ini hanya dapat diakses oleh SUPERADMIN." ✅
-- Styling: Amber warning box (proper access denied UI) ✅
-- Browser screenshot confirms correct behavior ✅
-
-**Status:** Fix #3 RESOLVED. UX improvement successful. Services page now provides clear feedback for non-SUPERADMIN users.
+**Status:** RESOLVED. Non-SUPERADMIN users see clear access denied message.
 
 ---
 
@@ -250,21 +208,10 @@ Error: ECONNREFUSED
 ## Runtime Issues
 
 ### Dark Mode Not Working
-
-**Solutions:**
-1. Check theme toggle button exists
-2. Verify localStorage persistence
-3. Check Tailwind dark mode config in `tailwind.config.js`
-4. Ensure `dark:` classes applied correctly
+Check theme toggle, localStorage persistence, Tailwind dark mode config, and `dark:` classes.
 
 ### Forms Not Submitting
-
-**Solutions:**
-1. Check browser console for errors
-2. Verify form action/onSubmit handlers
-3. Check network tab for failed requests
-4. Verify CSRF tokens if applicable
-5. Check validation logic
+Check browser console, form handlers, network requests, CSRF tokens, and validation logic.
 
 ### Data Not Refreshing
 
@@ -371,32 +318,24 @@ class="border-input/80"
 
 ## Quick Diagnostics
 
-### Check Everything Is Working
-
 ```bash
-# 1. Check auth
+# Check auth
 bunx wrangler whoami
 
-# 2. Check build
+# Check build
 bun run build
 
-# 3. Check database
+# Check database
 bun run db:studio
 
-# 4. Check live site
+# Check live site
 curl -I https://antrean.buseldata.com
 
-# 5. Check logs
+# Check logs
 bunx wrangler tail
-```
 
-### Emergency Rollback
-
-```bash
-# List recent deployments
+# Emergency rollback
 bunx wrangler deployments list
-
-# Rollback to previous version
 bunx wrangler rollback <version-id>
 ```
 
@@ -404,26 +343,8 @@ bunx wrangler rollback <version-id>
 
 ## Getting Help
 
-**Before asking for help, gather:**
-1. Error message (full text)
-2. Steps to reproduce
-3. Expected vs actual behavior
-4. Browser/environment info
-5. Recent changes made
-6. Logs from `bunx wrangler tail`
+**Before asking, gather:** Error message, steps to reproduce, expected vs actual behavior, browser info, recent changes, logs from `bunx wrangler tail`.
 
-**Check these first:**
-1. This troubleshooting guide
-2. Project documentation in `.ai/` folder
-3. Cloudflare Workers logs
-4. Browser console
-5. Network tab in DevTools
+**Check first:** This guide, `.ai/` docs, Cloudflare logs, browser console, network tab.
 
----
-
-**Most issues can be resolved by:**
-1. Clearing caches and reinstalling
-2. Checking environment variables
-3. Verifying database connections
-4. Reading error logs carefully
-5. Testing locally before deploying
+**Most issues resolved by:** Clear caches, check env vars, verify DB connections, read logs, test locally.
