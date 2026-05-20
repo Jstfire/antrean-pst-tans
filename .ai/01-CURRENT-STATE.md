@@ -1,6 +1,6 @@
 # CURRENT STATE — Live Deployment Status
 
-**Last updated:** 2026-05-20 21:56 UTC  
+**Last updated:** 2026-05-20 22:26 UTC  
 **Compacted from:** 160 files in original `.ai/` folder
 
 **Session summary (2026-05-20):**
@@ -8,10 +8,11 @@
 - TypeScript fixes: 6 errors → 0 errors
 - Deployment #13: TypeScript fixes deployed successfully
 - Desktop visual QA: 11 pages verified (ZERO visual issues)
-- Functional QA: 8/9 pages working, 1 isolated bug found
+- Functional QA: 9/9 pages working
 - Services page bug: 3 fix attempts, Fix #3 SUCCESSFUL ✅
-- Deployments: #13, #14, #15, #16 (all successful)
-- Git commits: 27 clean commits
+- RBAC timing guards: Rolled out to 3 pages (services, users, index)
+- Deployments: #13, #14, #15, #16, #17 (all successful)
+- Git commits: 34 clean commits
 - Working tree: clean
 
 ---
