@@ -157,20 +157,34 @@ const ServicesPage: Component = () => {
       <Show
         when={!auth.isLoading && isSuperadmin()}
         fallback={
-          <div class="space-y-4 p-4">
-            <div class="rounded-md border bg-card text-card-foreground shadow-sm">
-              <div class="space-y-2 px-5 py-5">
-                <div class="h-7 w-40 animate-pulse rounded bg-muted" />
-                <div class="h-4 w-72 max-w-full animate-pulse rounded bg-muted" />
+          <Show
+            when={auth.isLoading}
+            fallback={
+              <div class="space-y-4 p-4">
+                <div class="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700 shadow-sm dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300">
+                  <div class="space-y-1">
+                    <p class="font-medium">Akses Terbatas</p>
+                    <p>Halaman ini hanya dapat diakses oleh SUPERADMIN.</p>
+                  </div>
+                </div>
               </div>
-              <div class="border-t px-5 py-10">
-                <div class="flex flex-col items-center justify-center gap-3 text-center text-muted-foreground">
-                  <div class="h-10 w-10 animate-pulse rounded-full bg-muted" />
-                  <p class="text-sm">Memuat data layanan...</p>
+            }
+          >
+            <div class="space-y-4 p-4">
+              <div class="rounded-md border bg-card text-card-foreground shadow-sm">
+                <div class="space-y-2 px-5 py-5">
+                  <div class="h-7 w-40 animate-pulse rounded bg-muted" />
+                  <div class="h-4 w-72 max-w-full animate-pulse rounded bg-muted" />
+                </div>
+                <div class="border-t px-5 py-10">
+                  <div class="flex flex-col items-center justify-center gap-3 text-center text-muted-foreground">
+                    <div class="h-10 w-10 animate-pulse rounded-full bg-muted" />
+                    <p class="text-sm">Memuat data layanan...</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </Show>
         }
       >
         <div class="space-y-4 p-4">
