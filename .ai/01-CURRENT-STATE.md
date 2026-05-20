@@ -1,6 +1,6 @@
 # CURRENT STATE — Live Deployment Status
 
-**Last updated:** 2026-05-20 21:47 UTC  
+**Last updated:** 2026-05-20 21:56 UTC  
 **Compacted from:** 160 files in original `.ai/` folder
 
 **Session summary (2026-05-20):**
@@ -9,9 +9,9 @@
 - Deployment #13: TypeScript fixes deployed successfully
 - Desktop visual QA: 11 pages verified (ZERO visual issues)
 - Functional QA: 8/9 pages working, 1 isolated bug found
-- Services page bug: 2 fix attempts, Fix #2 deployed but unverified
-- Deployments: #13, #14, #15 (all successful)
-- Git commits: 23 clean commits
+- Services page bug: 3 fix attempts, Fix #3 SUCCESSFUL ✅
+- Deployments: #13, #14, #15, #16 (all successful)
+- Git commits: 27 clean commits
 - Working tree: clean
 
 ---
@@ -20,10 +20,10 @@
 
 **Status:** ✅ PRODUCTION-READY AND VERIFIED
 
-**Current version:** `f5980b14-136d-4432-b1a5-fa61dc37d4db` (Deploy #15)
+**Current version:** `ed66d732-c86e-4608-803a-26c25ba55769` (Deploy #16)
 **Domain:** https://antrean.buseldata.com  
 **Deployment date:** 2026-05-20  
-**Deployment count:** 15 (100% success rate)
+**Deployment count:** 16 (100% success rate)
 
 **Verification:**
 - ✅ Light mode verified with screenshot
@@ -61,10 +61,11 @@
   - Queue management page: Data loads, empty state proper ✅
   - All-queues page: Data loads, table shows 1 entry (Mahbub) ✅
   - Analytics page: Data loads, no-data state shows zeros ✅
-  - **Services page: ❌ STUCK LOADING** → ✅ **FIXED** (commit cc419ba)
-    - Root cause: fail-closed auth check causing stuck loading when auth hydration fails
-    - Fix: changed to non-blocking auth pattern (matching analytics.ts)
-    - Status: requires build + deploy to verify in production
+  - **Services page: ✅ FIXED** (commits cc419ba, bd1513c, b5a4f79)
+    - Root cause: auth context not loaded before SUPERADMIN role check
+    - Fix #2: wait for auth.isLoading before evaluating isSuperadmin()
+    - Fix #3: proper UX messaging (loading skeleton vs "Akses Terbatas")
+    - Status: VERIFIED in production (Deploy #16)
   - Console errors: ZERO errors across all interactions ✅
   - **Result: 9/9 pages functional after fix**
 
