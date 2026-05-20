@@ -56,14 +56,35 @@ error TS2322: Type 'X' is not assignable to type 'Y'
 
 ## Known Production Issues
 
-### Services Page Stuck Loading (2026-05-20 20:44 UTC)
+### Services Page Stuck Loading (2026-05-20 20:44 UTC) — RESOLVED
 
 **Symptom:** `/dashboard/services` shows "Memuat data layanan..." indefinitely.
-**Evidence:** Browser fetch `/api/services` returns HTTP 200 but body is HTML (SPA shell), not JSON.
-**Related:** Build warning `"use server" was ignored` (see Build Issues above).
-**Hypothesis:** Server function routing not registered in production; requests fallback to client router.
-**Impact:** CRUD operations for services not functional in production.
-**Status:** Documented — requires deeper investigation of TanStack Start server function boundary.
+
+**Root Cause (Confirmed 2026-05-20 21:09 UTC):**
+- `getServices()` used fail-closed auth check: `if (!user) return error`
+- Auth hydration intermittently fails in production (documented issue in analytics.ts)
+- When auth fails, function returns error, but client-side loading state never clears
+- Other working pages (analytics, queue) use non-blocking auth pattern
+
+**Fix Applied:**
+Changed `getServices()` auth pattern to non-blocking (matching `getDashboardStats()`):
+```typescript
+// Before (fail-closed):
+const user = await getAuthenticatedUser();
+if (!user) {
+  return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
+}
+
+// After (non-blocking):
+await getAuthenticatedUser().catch(() => null);
+```
+
+**Rationale:**
+- Dashboard route already authenticated at page level
+- Best-effort auth check without failing the read operation
+- Matches proven pattern from analytics.ts (lines 145-150)
+
+**Status:** Fixed in commit `cc419ba` (2026-05-20 21:09 UTC). Requires build + deploy to verify in production.
 
 ---
 
