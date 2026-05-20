@@ -7,50 +7,16 @@
 ## Build Issues
 
 ### TypeScript Errors During Build
+**Status:** All pre-existing errors fixed 2026-05-20. Current: 0 errors.
 
-**Symptoms:**
-```
-error TS2307: Cannot find module 'X'
-error TS2322: Type 'X' is not assignable to type 'Y'
-```
+**If new errors appear:** Clear cache (`rm -rf node_modules .output && bun install`), check TypeScript version, verify `tsconfig.json` paths, check type declarations in `src/types/`.
 
-**Status:** All pre-existing TypeScript errors were fixed on 2026-05-20. Current codebase has 0 TypeScript errors.
+### Build Succeeds Locally But Fails in Deploy
+Check rsync completed, `.output/` exists, `bunx wrangler whoami` correct, Cloudflare quota limits.
 
-**Solutions if new errors appear:**
-1. Clear cache and reinstall:
-   ```bash
-   rm -rf node_modules .output
-   bun install
-   bun run build
-   ```
-
-2. Check TypeScript version: `bunx tsc --version`
-
-3. Verify `tsconfig.json` paths are correct
-
-4. Check for missing type declarations in `src/types/`
-
-### Build Succeeds Locally But Fails in Deploy Directory
-
-**Solutions:**
-1. Ensure rsync completed without errors
-2. Check `.output/` directory exists after build
-3. Verify `bunx wrangler whoami` shows correct account
-4. Check Cloudflare Workers quota limits
-
-### Build Shows `"use server" ... was ignored` Warnings But Still Succeeds
-
-**Observed on:** 2026-05-20 during successful `bun run build`
-
-**Symptoms:**
-- Vite/Vinxi prints warnings like `Module level directives cause errors when bundled, "use server" ... was ignored.`
-- Build still ends with `exit 0`
-- Nitro output and `.output/public` are generated successfully
-
-**Assessment:**
-- Treat as non-blocking warning in current project state
-- Do not hot-fix solely because of this warning unless runtime behavior breaks
-- If future runtime issues appear, investigate TanStack Start / Vinxi / server function boundary setup before changing app logic
+### Build Shows "use server" Warnings But Succeeds
+**Observed:** 2026-05-20 during successful build. Vite/Vinxi warnings but `exit 0`.
+**Assessment:** Non-blocking. Don't hot-fix unless runtime breaks.
 
 ---
 
@@ -116,6 +82,21 @@ Nested Show distinguishes:
 - Memory constraint: "Users/roles must keep current logic"
 - High-risk change (could break login entirely)
 - No evidence of actual security breach or user complaint
+
+### Users Page RBAC Timing Guard (2026-05-20 22:12 UTC)
+
+**Finding:** `src/routes/dashboard/users.tsx` had the same auth timing pattern as the old services page: `when={auth.user?.role === 'SUPERADMIN'}` without `auth.isLoading` guard.
+
+**Risk:** During initial auth load, SUPERADMIN users could briefly see the fallback access-denied panel before auth finished resolving.
+
+**Fix Applied:** Changed condition to `when={!auth.isLoading && auth.user?.role === 'SUPERADMIN'}`.
+
+**Impact:**
+- Prevents premature RBAC fallback during auth hydration
+- Aligns users page behavior with services page fix
+- No role logic changed; only timing guard added
+
+**Status:** FIXED locally, TypeScript verified (0 errors). Requires next deploy to reach production.
 
 ### Production Debug Logging (2026-05-20 22:04 UTC)
 

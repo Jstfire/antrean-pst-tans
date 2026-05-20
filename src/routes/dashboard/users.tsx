@@ -124,7 +124,7 @@ const UsersPage: Component = () => {
       </div>
 
       <Show
-        when={auth.user?.role === 'SUPERADMIN'}
+        when={!auth.isLoading && auth.user?.role === 'SUPERADMIN'}
         fallback={
           <div class="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700 shadow-sm dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300">
             <div class="space-y-1">
