@@ -83,6 +83,17 @@ Nested Show distinguishes:
 - High-risk change (could break login entirely)
 - No evidence of actual security breach or user complaint
 
+### Hardcoded JWT Secret Fallback (2026-05-20 22:35 UTC)
+
+**Finding:** `src/lib/auth.ts:34` has hardcoded JWT_SECRET fallback: `process.env.JWT_SECRET || '[REDACTED]'`
+
+**Risk:** HIGH - If env var not set, tokens can be forged by anyone with repo access.
+
+**Recommendation:** Verify `JWT_SECRET` set in Cloudflare Workers, remove hardcoded fallback (throw error if missing), rotate exposed secret.
+
+**Status:** DOCUMENTED - Requires user decision (high-risk auth change).
+
+
 ### Users Page RBAC Timing Guard (2026-05-20 22:12 UTC)
 
 **Finding:** `src/routes/dashboard/users.tsx` had the same auth timing pattern as the old services page: `when={auth.user?.role === 'SUPERADMIN'}` without `auth.isLoading` guard.
