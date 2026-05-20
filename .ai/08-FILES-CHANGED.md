@@ -1,0 +1,123 @@
+# FILES CHANGED — Complete Modification Log
+
+**Compacted from:** Implementation logs (files 71-123) in original `.ai/` folder
+
+---
+
+## Source Files Modified (21 Total)
+
+### Routes (11 files + 1 post-compaction TypeScript fix on visitor form)
+
+| # | File | Batch | Changes |
+|---|------|-------|---------|
+| 1 | `src/routes/login.tsx` | 2 | Typography, form styling, card shadows |
+| 2 | `src/routes/queue-display.tsx` | 2 | Filter buttons, card layout, responsive grid |
+| 3 | `src/routes/dashboard/index.tsx` | 2, 11 | Stat cards, welcome section, consistency sweep |
+| 4 | `src/routes/dashboard/queue.tsx` | 3 | Table styling, action buttons, dialog overlays |
+| 5 | `src/routes/dashboard/all-queues.tsx` | 4 | DataTable, filter UI, pagination |
+| 6 | `src/routes/dashboard/analytics.tsx` | 5, 11 | Chart containers, stat cards, consistency sweep |
+| 7 | `src/routes/dashboard/services.tsx` | 6 | Service cards, dialogs, form fields |
+| 8 | `src/routes/dashboard/users.tsx` | 7 | Info cards, table, role badges |
+| 9 | `src/routes/dashboard/notifications.tsx` | 8 | Card containers, priority badges |
+| 10 | `src/routes/dashboard/wa-bot.tsx` | 9, 12 | Status cards, config UI, aria-label fix |
+| 11 | `src/routes/dashboard/qrcode.tsx` | 10 | QR container, download button, info cards |
+
+### Components (10+ files)
+
+| # | File | Batch | Changes |
+|---|------|-------|---------|
+| 1 | `src/components/ui/button.tsx` | 1 | Sizing, hover states, transitions |
+| 2 | `src/components/ui/card.tsx` | 1 | Shadow system, border opacity |
+| 3 | `src/components/ui/input.tsx` | 1 | Focus states, dark mode borders |
+| 4 | `src/components/ui/dialog.tsx` | 1 | Overlay warmth, surface elevation |
+| 5 | `src/components/ui/table.tsx` | 1 | Row separation, header styling |
+| 6 | `src/components/ui/badge.tsx` | 1 | Color refinement, sizing |
+| 7 | `src/components/ui/select.tsx` | 1 | Dark mode opacity, borders |
+| 8 | `src/components/ui/label.tsx` | 1 | Typography refinement |
+| 9 | `src/components/ui/textarea.tsx` | 1 | Focus states, dark mode |
+| 10 | Shell/layout components | 1 | Sidebar, header, navigation |
+
+---
+
+## Project Root Files Created
+
+| File | Purpose |
+|------|---------|
+| `README.md` | Quick start and navigation |
+| `CONTRIBUTING.md` | Development guidelines |
+| `CHANGELOG.md` | Version history |
+| `QUICK-REFERENCE.md` | Common commands |
+| `.env.example` | Environment template |
+
+---
+
+## Deployment Log
+
+| # | Batch | Version | Status |
+|---|-------|---------|--------|
+| 1 | Foundation | (internal) | ✅ Success |
+| 2 | Public routes | (internal) | ✅ Success |
+| 3 | Queue mgmt | (internal) | ✅ Success |
+| 4 | All queues | (internal) | ✅ Success |
+| 5 | Analytics | (internal) | ✅ Success |
+| 6 | Services | (internal) | ✅ Success |
+| 7 | Users | (internal) | ✅ Success |
+| 8 | Notifications | (internal) | ✅ Success |
+| 9 | WA Bot | (internal) | ✅ Success |
+| 10 | QR Code | (internal) | ✅ Success |
+| 11 | Consistency | (internal) | ✅ Success |
+| 12 | A11y fix | `eae4f20a-64af-4ccd-951b-1c45cc77adee` | ✅ CURRENT |
+
+---
+
+## Change Categories
+
+### Typography Changes
+- All page titles: `text-2xl font-bold` → `text-[1.75rem] font-semibold leading-tight tracking-[-0.01em]`
+- All subtitles: `text-sm` → `text-[0.8125rem] leading-relaxed`
+- Card titles: `text-lg font-semibold` → `text-base font-medium`
+- Stat values: Inconsistent → `text-2xl font-semibold` (consistency sweep)
+
+### Shadow Changes
+- Cards: `shadow-sm` → `shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]`
+- Hover: `hover:shadow-md` → `hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]`
+- Dialogs: `shadow-lg` → `shadow-[0_8px_32px_-12px_rgba(36,24,16,0.4)]`
+
+### Border Changes
+- Cards: `border` → `border border-input/80`
+- Dialogs: `border` → `border border-input/90`
+- Dark mode: Harsh borders → Soft opacity-based borders
+
+### Color Changes
+- Cold neutral palette → Warm brown-tinted palette
+- Generic shadows → Warm `rgba(36,24,16,...)` shadows
+- Harsh dark mode → Soft, readable dark mode
+
+### Accessibility Changes
+- Added `aria-label="Toggle WhatsApp Bot"` to wa-bot.tsx toggle
+- Verified all form labels properly associated
+- Verified heading hierarchy correct
+- Verified keyboard navigation working
+
+---
+
+## Files NOT Modified (Protected)
+
+These files were intentionally NOT touched:
+- Authentication logic files
+- User/Role CRUD logic
+- WA Bot server/config logic
+- Backend API endpoints
+- Database schema files
+- Migration files
+- Environment files (`.env`)
+
+---
+
+## Known Unimplemented Routes
+
+- `/dashboard/settings` - Not found in source code, not a regression
+
+---
+
+**All modifications were surgical patches (2-10 lines each). No full file rewrites.**

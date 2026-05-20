@@ -1,0 +1,309 @@
+# VISUAL PATTERNS — Design System Reference
+
+**Compacted from:** `145-VISUAL-CHANGELOG-2026-05-20.md` and related implementation notes
+
+---
+
+## Design Goals
+
+Target visual quality for this project:
+- Human-made feel, not generic/AI-template look
+- WCAG 2 readable contrast
+- Warm, soft visual language
+- Clean typography hierarchy
+- Soft dark-mode borders (never harsh black/gray)
+- Consistent spacing and depth
+- Flowbite-style interaction patterns
+
+---
+
+## Typography System
+
+### Page Titles
+Use:
+```tsx
+class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em]"
+```
+
+Why:
+- More refined than `text-2xl font-bold`
+- Better optical balance
+- Strong but not aggressive hierarchy
+
+### Page Subtitles / Descriptions
+Use:
+```tsx
+class="text-[0.8125rem] leading-relaxed text-muted-foreground"
+```
+
+Why:
+- 13px equivalent sits between xs and sm
+- Improved readability for supporting text
+
+### Card Titles
+Use:
+```tsx
+class="text-base font-medium"
+```
+
+Why:
+- Better proportion than `text-lg font-semibold`
+- Keeps hierarchy subtle and polished
+
+### Body / Secondary Text
+Use:
+```tsx
+class="text-sm leading-relaxed"
+```
+
+### Stat Card Values
+Use:
+```tsx
+class="text-2xl font-semibold"
+```
+
+---
+
+## Shadow System
+
+### Standard Card Shadow
+Use:
+```tsx
+class="shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]"
+```
+
+### Hover Card Shadow
+Use:
+```tsx
+class="hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]"
+```
+
+### Dialog / Elevated Surface Shadow
+Use:
+```tsx
+class="shadow-[0_8px_32px_-12px_rgba(36,24,16,0.4)]"
+```
+
+Why warm shadows:
+- Feels more natural than neutral black shadows
+- Matches beige/orange/warm palette better
+- Reduces “template UI” feeling
+
+---
+
+## Border System
+
+### Cards
+Use:
+```tsx
+class="border border-input/80"
+```
+
+### Dialogs / Important Containers
+Use:
+```tsx
+class="border border-input/90"
+```
+
+### Inputs
+Use:
+```tsx
+class="border-input"
+```
+
+### Focused Inputs
+Use clear, accessible focus ring/border:
+```tsx
+class="focus:border-ring focus:ring-ring/20"
+```
+
+Dark mode rule:
+- Never use harsh `border-black` or overly strong gray borders
+- Borders should stay visible but soft
+
+---
+
+## Card Pattern
+
+Preferred card shell:
+```tsx
+<div class="rounded-lg border border-input/80 bg-card p-6 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+  {/* content */}
+</div>
+```
+
+Hoverable variant:
+```tsx
+<div class="rounded-lg border border-input/80 bg-card p-6 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)] transition-shadow hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
+  {/* content */}
+</div>
+```
+
+---
+
+## Layout & Spacing
+
+### Page Container
+Use:
+```tsx
+class="space-y-6"
+```
+
+### Grid Gaps
+Use:
+```tsx
+class="gap-6"
+```
+
+### Card Padding
+Use:
+```tsx
+class="p-6"
+```
+
+### Form Vertical Spacing
+Use:
+```tsx
+class="space-y-4"
+```
+
+### Section Rhythm
+Common vertical rhythm:
+- Major sections: `space-y-6`
+- Smaller internal blocks: `space-y-4`
+- Dense groups: `space-y-2`
+
+---
+
+## Buttons
+
+### Primary Button
+Use:
+```tsx
+class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+```
+
+### Secondary / Outline Button
+Keep outline soft and readable:
+```tsx
+class="border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+```
+
+Rules:
+- Avoid oversized buttons unless primary CTA truly needs emphasis
+- Maintain consistent heights across button groups
+- Use SVG icons, never emojis
+
+---
+
+## Forms
+
+### Inputs
+Rules:
+- Inputs must be opaque enough in dark mode
+- Borders visible but soft
+- Labels clear and compact
+- Error text readable and not overly saturated
+
+### Selects / Dropdowns
+Preference:
+- Use Flowbite Dropdown pattern instead of native select where practical
+
+Reason:
+- Better visual consistency with rest of SolidJS UI
+- More controllable dark mode styling
+
+---
+
+## Dialogs / Modals
+
+Rules:
+- Warm overlay tint preferred over cold flat gray
+- Surface should feel elevated but not heavy
+- Border slightly stronger than standard cards
+- Maintain generous padding and clean title hierarchy
+
+Dialog shell baseline:
+```tsx
+class="rounded-xl border border-input/90 bg-popover p-6 shadow-[0_8px_32px_-12px_rgba(36,24,16,0.4)]"
+```
+
+---
+
+## Tables / Data Views
+
+Rules:
+- Clear row separation
+- Avoid cramped actions column
+- Keep filters organized and intentional
+- Prefer one filter area/panel over scattered controls
+- No messy header-level filter clutter unless explicitly justified
+
+For this user specifically:
+- DataTable filters should prefer a single Filter button/panel
+- Dropdown values per filterable column
+- Avoid per-column header filter inputs by default
+
+---
+
+## Dark Mode Rules
+
+Non-negotiable:
+- No glassy transparent dropdowns
+- No harsh black borders
+- No muddy low-contrast inputs
+- No washed-out muted text that harms readability
+
+Dark mode should feel:
+- Opaque
+- Soft
+- Warm-neutral
+- WCAG readable
+- Polished, not gimmicky
+
+---
+
+## Route-Level Patterns Applied
+
+Applied across these routes:
+- `login.tsx`
+- `queue-display.tsx`
+- `dashboard/index.tsx`
+- `dashboard/queue.tsx`
+- `dashboard/all-queues.tsx`
+- `dashboard/analytics.tsx`
+- `dashboard/services.tsx`
+- `dashboard/users.tsx`
+- `dashboard/notifications.tsx`
+- `dashboard/wa-bot.tsx`
+- `dashboard/qrcode.tsx`
+
+---
+
+## Things to Avoid
+
+Do NOT introduce:
+- Generic SaaS template styling
+- Excessive whitespace without hierarchy purpose
+- Thick scrollbar styling in sidebar
+- Native select where polished dropdown is expected
+- Emoji icons
+- Sharp, cold, gray-black borders in dark mode
+- Overly bold headings everywhere
+- Inconsistent stat card number sizing
+
+---
+
+## Quick Reference
+
+If adding a new page, start with:
+1. `space-y-6` page layout
+2. Title: `text-[1.75rem] font-semibold leading-tight tracking-[-0.01em]`
+3. Subtitle: `text-[0.8125rem] leading-relaxed text-muted-foreground`
+4. Cards: `rounded-lg border border-input/80 bg-card p-6 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]`
+5. Buttons: soft, compact, SVG icon-friendly
+6. Ensure dark mode readability before shipping
+
+---
+
+**This file is the authoritative visual design reference for future UI work.**
