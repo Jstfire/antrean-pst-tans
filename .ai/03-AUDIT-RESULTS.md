@@ -200,6 +200,22 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 
 ---
 
+## Dead Code Analysis (Knip)
+
+**Status:** ⚠️ REQUIRES CONFIGURATION  
+**Tool:** `bunx knip`  
+**Date:** 2026-05-20 22:43 UTC
+
+**Finding:** Knip reports 60 "unused files" and 25 "unused dependencies" - but output is UNCONFIGURED and contains FALSE POSITIVES.
+
+**Analysis:**
+- **60 "unused files"**: FALSE POSITIVE ❌ (Knip doesn't understand TanStack Start file-based routing)
+- **25 "unused dependencies"**: PARTIALLY VALID ⚠️ (some match depcheck findings)
+
+**Conclusion:** Knip output NOT actionable without configuration. Earlier depcheck audit is more reliable.
+
+---
+
 ## Live Browser QA
 
 **Status:** ✅ VERIFIED  
