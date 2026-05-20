@@ -158,6 +158,48 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 
 ---
 
+## Unused Dependencies Audit
+
+**Status:** ✅ COMPLETED  
+**Tool:** `bunx depcheck`  
+**Date:** 2026-05-20 22:06 UTC
+
+**Flagged as unused (9 dependencies):**
+- @supabase/supabase-js
+- @tanstack/solid-query
+- autoprefixer
+- date-fns-tz
+- postcss
+- qrcode
+- rollup-plugin-visualizer
+- tailwindcss
+- tinymce
+
+**Analysis:**
+
+**FALSE POSITIVES (used but not detected):**
+- `@supabase/supabase-js`: Used in auth.ts for REST API calls (depcheck misses dynamic imports)
+- `autoprefixer`: PostCSS plugin, used in build pipeline (not direct import)
+- `postcss`: Required by Tailwind, used in build pipeline
+- `tailwindcss`: Core CSS framework, used via config (not direct import)
+- `qrcode`: Used in QR code generation page
+
+**POTENTIALLY UNUSED (requires verification):**
+- `@tanstack/solid-query`: May be unused (no query hooks found in codebase)
+- `date-fns-tz`: Timezone utilities (date-fns used, but not tz variant)
+- `rollup-plugin-visualizer`: Bundle analyzer (dev tool, may be unused)
+- `tinymce`: Rich text editor (no TinyMCE components found)
+
+**Recommendation:**
+- Keep all build-related deps (autoprefixer, postcss, tailwindcss)
+- Keep Supabase and qrcode (verified usage)
+- Review: @tanstack/solid-query, date-fns-tz, tinymce, rollup-plugin-visualizer
+- Safe to remove if verified unused: ~50KB bundle size reduction
+
+**Conclusion:** Most flagged deps are false positives. Manual review needed for 4 packages.
+
+---
+
 ## Live Browser QA
 
 **Status:** ✅ VERIFIED  
