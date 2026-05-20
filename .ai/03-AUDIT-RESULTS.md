@@ -47,8 +47,17 @@
 - DashboardLayout (30 lines): Responsive padding, proper overflow handling
 - DataTable (279 lines): **`overflow-x-auto` wrapper (line 130)**, toolbar `flex-wrap`, pagination `flex-wrap`
 - QueueTable (152 lines): Uses DataTable component, inherits mobile responsiveness
+- QueueFiltersBar (170 lines): `flex flex-wrap items-end gap-3` with min-width constraints, custom date inputs stack vertically
+- DialogFooter (51 lines): `flex justify-end gap-3` with 2-button usage pattern; acceptable on mobile, though `flex-col-reverse sm:flex-row` would be more defensive
 
-**Conclusion:** No concrete mobile breaks found. Responsive patterns verified in source at both route and component level. All tables wrapped with `overflow-x-auto` for horizontal scroll on mobile. Live mobile screenshot QA attempted but browser viewport emulation limited (viewport remained 1280px). Desktop visual QA completed successfully.
+**Edge-case route audit (2026-05-20 20:20 UTC):**
+- Dashboard header: `flex-col sm:flex-row` ✅
+- Metric cards: `grid-cols-1 sm:grid-cols-2 lg:grid-cols-4` ✅
+- Quick action buttons: `flex flex-wrap gap-2` ✅
+- Secondary cards: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3` ✅
+- Services dialogs: 3 DialogFooter instances, all 2-button rows with short labels (`Batal`, `Simpan`, `Hapus`) ✅
+
+**Conclusion:** No concrete mobile breaks found. Responsive patterns verified in source at route, component, and edge-case level. All tables wrapped with `overflow-x-auto` for horizontal scroll on mobile. Live mobile screenshot QA attempted but browser viewport emulation limited (viewport remained 1280px). Desktop visual QA completed successfully.
 
 ---
 
