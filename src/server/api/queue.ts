@@ -1,9 +1,5 @@
 "use server";
 
-import { db } from '~/db';
-import { queues, visitors, services } from '~/db/schema';
-import { eq, desc, and, gte, lte, sql } from 'drizzle-orm';
-
 export type QueueStatus = 'WAITING' | 'SERVING' | 'COMPLETED' | 'CANCELED';
 export type QueueType = 'ONLINE' | 'OFFLINE';
 
@@ -13,8 +9,15 @@ export interface QueueItem {
   status: QueueStatus;
   queueType: QueueType;
   visitorName: string;
+  visitorPhone?: string;
+  visitorInstitution?: string | null;
   serviceName: string;
   serviceId: string;
+  adminId?: string | null;
+  adminName?: string | null;
+  trackingLink?: string | null;
+  tempUuid?: string | null;
+  filledSKD?: boolean;
   createdAt: string;
   startTime: string | null;
   endTime: string | null;
@@ -23,54 +26,131 @@ export interface QueueItem {
 export interface QueueFilters {
   status?: QueueStatus;
   serviceId?: string;
+  adminId?: string;
   dateFrom?: string;
   dateTo?: string;
 }
 
+function getRuntimeEnv(): Record<string, string | undefined> {
+  if (typeof process !== 'undefined' && process.env) return process.env as Record<string, string | undefined>;
+  return {};
+}
+
+function getAppSupabaseUrl(): string {
+  const env = getRuntimeEnv();
+  if (env.NEW_SUPABASE_URL) return env.NEW_SUPABASE_URL;
+  const dbUrl = env.NEW_DATABASE_URL || '';
+  const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
+  if (!match?.[1]) throw new Error('Unable to derive app Supabase URL');
+  return `https://${match[1]}.supabase.co`;
+}
+
+function restHeaders(): Record<string, string> {
+  const key = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error('Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    Accept: 'application/json',
+  };
+}
+
+function toIso(date: Date | string | null): string | null {
+  if (!date) return null;
+  return typeof date === 'string' ? date : date.toISOString();
+}
+
+function parseTimestamp(val: unknown): string {
+  if (typeof val === 'string') return val;
+  if (val instanceof Date) return val.toISOString();
+  return String(val ?? '');
+}
+
 export async function getQueues(filters?: QueueFilters): Promise<QueueItem[]> {
-  const conditions = [];
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
+
+  // Build URL with filters
+  const params = new URLSearchParams();
+  params.set('select', 'id,queueNumber,status,queueType,visitorId,serviceId,adminId,trackingLink,tempUuid,filledSKD,createdAt,startTime,endTime');
+  params.set('order', 'createdAt.desc');
 
   if (filters?.status) {
-    conditions.push(eq(queues.status, filters.status));
+    params.append('status', `eq.${encodeURIComponent(filters.status)}`);
   }
   if (filters?.serviceId) {
-    conditions.push(eq(queues.serviceId, filters.serviceId));
+    params.append('serviceId', `eq.${encodeURIComponent(filters.serviceId)}`);
+  }
+  if (filters?.adminId) {
+    params.append('adminId', `eq.${encodeURIComponent(filters.adminId)}`);
   }
   if (filters?.dateFrom) {
-    conditions.push(gte(queues.createdAt, new Date(filters.dateFrom)));
+    const from = new Date(filters.dateFrom).toISOString();
+    params.append('createdAt', `gte.${encodeURIComponent(from)}`);
   }
   if (filters?.dateTo) {
-    conditions.push(lte(queues.createdAt, new Date(filters.dateTo)));
+    const to = new Date(filters.dateTo).toISOString();
+    params.append('createdAt', `lt.${encodeURIComponent(to)}`);
   }
 
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+  const res = await fetch(`${url}/rest/v1/Queue?${params.toString()}`, { headers });
+  if (!res.ok) return [];
+  const queueRows = (await res.json()) as Array<Record<string, unknown>>;
 
-  const results = await db
-    .select({
-      id: queues.id,
-      queueNumber: queues.queueNumber,
-      status: queues.status,
-      queueType: queues.queueType,
-      visitorName: visitors.name,
-      serviceName: services.name,
-      serviceId: queues.serviceId,
-      createdAt: queues.createdAt,
-      startTime: queues.startTime,
-      endTime: queues.endTime,
-    })
-    .from(queues)
-    .innerJoin(visitors, eq(queues.visitorId, visitors.id))
-    .innerJoin(services, eq(queues.serviceId, services.id))
-    .where(whereClause)
-    .orderBy(desc(queues.createdAt));
+  // Fetch visitors
+  const visitorIds = Array.from(new Set(queueRows.map((q) => q.visitorId).filter(Boolean)));
+  const visitorsMap = new Map<string, { name: string; phone: string; institution: string | null }>();
+  if (visitorIds.length > 0) {
+    const vQuery = visitorIds.map((id) => `id.eq.${id}`).join(',');
+    const vRes = await fetch(`${url}/rest/v1/Visitor?select=id,name,phone,institution&or=(${vQuery})`, { headers });
+    if (vRes.ok) {
+      const vRows = (await vRes.json()) as Array<{ id: string; name: string; phone: string; institution: string | null }>;
+      for (const v of vRows) visitorsMap.set(v.id, v);
+    }
+  }
 
-  return results.map((r) => ({
-    ...r,
-    status: r.status as QueueStatus,
-    queueType: r.queueType as QueueType,
-    createdAt: r.createdAt.toISOString(),
-    startTime: r.startTime?.toISOString() ?? null,
-    endTime: r.endTime?.toISOString() ?? null,
+  // Fetch services
+  const serviceIds = Array.from(new Set(queueRows.map((q) => q.serviceId).filter(Boolean)));
+  const servicesMap = new Map<string, { name: string }>();
+  if (serviceIds.length > 0) {
+    const sQuery = serviceIds.map((id) => `id.eq.${id}`).join(',');
+    const sRes = await fetch(`${url}/rest/v1/Service?select=id,name&or=(${sQuery})`, { headers });
+    if (sRes.ok) {
+      const sRows = (await sRes.json()) as Array<{ id: string; name: string }>;
+      for (const s of sRows) servicesMap.set(s.id, s);
+    }
+  }
+
+  // Fetch admins
+  const adminIds = Array.from(new Set(queueRows.map((q) => q.adminId).filter(Boolean)));
+  const adminsMap = new Map<string, { name: string }>();
+  if (adminIds.length > 0) {
+    const aQuery = adminIds.map((id) => `id.eq.${id}`).join(',');
+    const aRes = await fetch(`${url}/rest/v1/User?select=id,name&or=(${aQuery})`, { headers });
+    if (aRes.ok) {
+      const aRows = (await aRes.json()) as Array<{ id: string; name: string }>;
+      for (const a of aRows) adminsMap.set(a.id, a);
+    }
+  }
+
+  return queueRows.map((q) => ({
+    id: q.id as string,
+    queueNumber: q.queueNumber as number,
+    status: (q.status as string) as QueueStatus,
+    queueType: (q.queueType as string) as QueueType,
+    visitorName: visitorsMap.get(q.visitorId as string)?.name ?? '',
+    visitorPhone: visitorsMap.get(q.visitorId as string)?.phone ?? '',
+    visitorInstitution: visitorsMap.get(q.visitorId as string)?.institution ?? null,
+    serviceName: servicesMap.get(q.serviceId as string)?.name ?? '',
+    serviceId: q.serviceId as string,
+    adminId: (q.adminId as string | null) ?? null,
+    adminName: q.adminId ? (adminsMap.get(q.adminId as string)?.name ?? null) : null,
+    trackingLink: (q.trackingLink as string | null) ?? null,
+    tempUuid: (q.tempUuid as string | null) ?? null,
+    filledSKD: Boolean(q.filledSKD),
+    createdAt: parseTimestamp(q.createdAt),
+    startTime: toIso(q.startTime as string | null),
+    endTime: toIso(q.endTime as string | null),
   }));
 }
 
@@ -80,14 +160,19 @@ export async function getAllQueues(): Promise<QueueItem[]> {
 
 export async function serveQueue(queueId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    await db
-      .update(queues)
-      .set({
-        status: 'SERVING',
-        startTime: new Date(),
-      })
-      .where(and(eq(queues.id, queueId), eq(queues.status, 'WAITING')));
+    const url = getAppSupabaseUrl();
+    const headers = restHeaders();
 
+    const now = new Date().toISOString();
+    const res = await fetch(`${url}/rest/v1/Queue?id=eq.${encodeURIComponent(queueId)}&status=eq.WAITING`, {
+      method: 'PATCH',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'SERVING', startTime: now, updatedAt: now }),
+    });
+
+    if (!res.ok) {
+      return { success: false, error: 'Gagal melayani antrean' };
+    }
     return { success: true };
   } catch (error) {
     return { success: false, error: 'Gagal melayani antrean' };
@@ -96,14 +181,19 @@ export async function serveQueue(queueId: string): Promise<{ success: boolean; e
 
 export async function completeQueue(queueId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    await db
-      .update(queues)
-      .set({
-        status: 'COMPLETED',
-        endTime: new Date(),
-      })
-      .where(and(eq(queues.id, queueId), eq(queues.status, 'SERVING')));
+    const url = getAppSupabaseUrl();
+    const headers = restHeaders();
 
+    const now = new Date().toISOString();
+    const res = await fetch(`${url}/rest/v1/Queue?id=eq.${encodeURIComponent(queueId)}&status=eq.SERVING`, {
+      method: 'PATCH',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'COMPLETED', endTime: now, updatedAt: now }),
+    });
+
+    if (!res.ok) {
+      return { success: false, error: 'Gagal menyelesaikan antrean' };
+    }
     return { success: true };
   } catch (error) {
     return { success: false, error: 'Gagal menyelesaikan antrean' };
@@ -112,14 +202,19 @@ export async function completeQueue(queueId: string): Promise<{ success: boolean
 
 export async function cancelQueue(queueId: string, _reason?: string): Promise<{ success: boolean; error?: string }> {
   try {
-    await db
-      .update(queues)
-      .set({
-        status: 'CANCELED',
-        endTime: new Date(),
-      })
-      .where(eq(queues.id, queueId));
+    const url = getAppSupabaseUrl();
+    const headers = restHeaders();
 
+    const now = new Date().toISOString();
+    const res = await fetch(`${url}/rest/v1/Queue?id=eq.${encodeURIComponent(queueId)}`, {
+      method: 'PATCH',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'CANCELED', endTime: now, updatedAt: now }),
+    });
+
+    if (!res.ok) {
+      return { success: false, error: 'Gagal membatalkan antrean' };
+    }
     return { success: true };
   } catch (error) {
     return { success: false, error: 'Gagal membatalkan antrean' };
@@ -132,10 +227,27 @@ export interface ServiceOption {
 }
 
 export async function getServiceOptions(): Promise<ServiceOption[]> {
-  const results = await db
-    .select({ id: services.id, name: services.name })
-    .from(services)
-    .where(eq(services.status, 'ACTIVE'));
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
 
-  return results;
+  const res = await fetch(`${url}/rest/v1/Service?select=id,name&status=eq.ACTIVE`, { headers });
+  if (!res.ok) return [];
+  return (await res.json()) as ServiceOption[];
+}
+
+export interface QueueDisplayAdmin {
+  id: string;
+  name: string;
+  role: 'ADMIN' | 'SUPERADMIN';
+}
+
+export async function getQueueDisplayAdmins(): Promise<QueueDisplayAdmin[]> {
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
+  const res = await fetch(
+    `${url}/rest/v1/User?select=id,name,role&or=(role.eq.ADMIN,role.eq.SUPERADMIN)&order=role.asc,name.asc`,
+    { headers }
+  );
+  if (!res.ok) return [];
+  return (await res.json()) as QueueDisplayAdmin[];
 }

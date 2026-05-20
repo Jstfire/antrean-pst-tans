@@ -1,8 +1,5 @@
 'use server';
 
-import { eq, and, desc, isNull } from 'drizzle-orm';
-import { db } from '~/db/index';
-import { notifications } from '~/db/schema';
 import { createApiSuccess, createApiError, createHashedResponse, ERROR_CODES, type ApiResponse, type HashedResponse } from '~/lib/api-utils';
 import { getAuthenticatedUser } from './auth';
 
@@ -13,8 +10,34 @@ interface NotificationRow {
   message: string;
   isRead: boolean;
   userId: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
+}
+
+function getRuntimeEnv(): Record<string, string | undefined> {
+  if (typeof process !== 'undefined' && process.env) return process.env as Record<string, string | undefined>;
+  return {};
+}
+
+function getAppSupabaseUrl(): string {
+  const env = getRuntimeEnv();
+  if (env.NEW_SUPABASE_URL) return env.NEW_SUPABASE_URL;
+  const dbUrl = env.NEW_DATABASE_URL || '';
+  const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
+  if (!match?.[1]) throw new Error('Unable to derive app Supabase URL');
+  return `https://${match[1]}.supabase.co`;
+}
+
+function restHeaders(): Record<string, string> {
+  const key = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error('Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    Prefer: 'return=representation',
+  };
 }
 
 export async function getNotifications(
@@ -26,29 +49,45 @@ export async function getNotifications(
     return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
   }
 
-  const result = await db
-    .select()
-    .from(notifications)
-    .where(
-      // Get notifications for this user OR global notifications (userId is null)
-      and(
-        eq(notifications.userId, userId)
-      )
-    )
-    .orderBy(desc(notifications.createdAt));
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
 
-  // Also get global notifications
-  const globalNotifs = await db
-    .select()
-    .from(notifications)
-    .where(isNull(notifications.userId))
-    .orderBy(desc(notifications.createdAt));
+  // Get user-specific notifications
+  const userNotifsRes = await fetch(
+    `${url}/rest/v1/Notification?userId=eq.${encodeURIComponent(userId)}&order=createdAt.desc`,
+    { headers }
+  );
+  if (!userNotifsRes.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil notifikasi');
+  }
+  const userNotifs = await userNotifsRes.json();
 
-  const allNotifications = [...result, ...globalNotifs].sort(
-    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+  // Get global notifications (userId is null)
+  const globalNotifsRes = await fetch(
+    `${url}/rest/v1/Notification?userId=is.null&order=createdAt.desc`,
+    { headers: { ...headers, Accept: 'application/json' } }
+  );
+  if (!globalNotifsRes.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil notifikasi global');
+  }
+  const globalNotifs = await globalNotifsRes.json();
+
+  const allNotifications = [...userNotifs, ...globalNotifs].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 
-  const hashed = await createHashedResponse(allNotifications as NotificationRow[], hash);
+  const typed: NotificationRow[] = allNotifications.map((n: Record<string, unknown>) => ({
+    id: n.id as string,
+    type: n.type as string,
+    title: n.title as string,
+    message: n.message as string,
+    isRead: n.isRead as boolean,
+    userId: n.userId as string | null,
+    createdAt: n.createdAt as string,
+    updatedAt: n.updatedAt as string,
+  }));
+
+  const hashed = await createHashedResponse(typed, hash);
   return createApiSuccess(hashed);
 }
 
@@ -60,20 +99,30 @@ export async function markAsRead(
     return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
   }
 
-  const [existing] = await db
-    .select()
-    .from(notifications)
-    .where(eq(notifications.id, notificationId))
-    .limit(1);
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
+  const now = new Date().toISOString();
 
-  if (!existing) {
+  const checkRes = await fetch(
+    `${url}/rest/v1/Notification?id=eq.${encodeURIComponent(notificationId)}&select=id`,
+    { headers }
+  );
+  if (!checkRes.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal memeriksa notifikasi');
+  }
+  const existing = await checkRes.json();
+  if (!existing || existing.length === 0) {
     return createApiError(ERROR_CODES.NOT_FOUND, 'Notifikasi tidak ditemukan');
   }
 
-  await db
-    .update(notifications)
-    .set({ isRead: true })
-    .where(eq(notifications.id, notificationId));
+  await fetch(
+    `${url}/rest/v1/Notification?id=eq.${encodeURIComponent(notificationId)}`,
+    {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ isRead: true, updatedAt: now }),
+    }
+  );
 
   return createApiSuccess({ id: notificationId });
 }
@@ -86,18 +135,25 @@ export async function markAllAsRead(
     return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
   }
 
-  const result = await db
-    .update(notifications)
-    .set({ isRead: true })
-    .where(
-      and(
-        eq(notifications.userId, userId),
-        eq(notifications.isRead, false)
-      )
-    )
-    .returning();
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
+  const now = new Date().toISOString();
 
-  return createApiSuccess({ count: result.length });
+  const res = await fetch(
+    `${url}/rest/v1/Notification?userId=eq.${encodeURIComponent(userId)}&isRead=eq.false`,
+    {
+      method: 'PATCH',
+      headers: { ...headers, Prefer: 'return=representation' },
+      body: JSON.stringify({ isRead: true, updatedAt: now }),
+    }
+  );
+
+  if (!res.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal menandai notifikasi');
+  }
+
+  const updated = await res.json();
+  return createApiSuccess({ count: Array.isArray(updated) ? updated.length : 0 });
 }
 
 export async function createNotification(data: {
@@ -111,15 +167,36 @@ export async function createNotification(data: {
     return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
   }
 
-  const [created] = await db
-    .insert(notifications)
-    .values({
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
+
+  const res = await fetch(`${url}/rest/v1/Notification`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
       type: data.type,
       title: data.title,
       message: data.message,
       userId: data.userId ?? null,
-    })
-    .returning();
+      updatedAt: new Date().toISOString(),
+    }),
+  });
 
-  return createApiSuccess(created as NotificationRow);
+  if (!res.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal membuat notifikasi');
+  }
+
+  const created = await res.json();
+  const row = Array.isArray(created) ? created[0] : created;
+
+  return createApiSuccess({
+    id: row.id,
+    type: row.type,
+    title: row.title,
+    message: row.message,
+    isRead: row.isRead,
+    userId: row.userId,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  });
 }

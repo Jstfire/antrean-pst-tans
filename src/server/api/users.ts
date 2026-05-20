@@ -1,22 +1,13 @@
 'use server';
 
-import { eq } from 'drizzle-orm';
-import { db } from '~/db/index';
-import { users } from '~/db/schema';
-import { hashPassword } from '~/lib/auth';
-import { createApiSuccess, createApiError, ERROR_CODES, type ApiResponse } from '~/lib/api-utils';
-import { validateInput, CreateUserSchema, UpdateUserSchema } from '~/lib/validators';
+import { createApiError, createApiSuccess, ERROR_CODES, type ApiResponse } from '~/lib/api-utils';
 import { getAuthenticatedUser } from './auth';
-
-type Role = 'SUPERADMIN' | 'ADMIN';
+import { resolveRolesForUsername, getAvailableRoles, updateRoleAccess } from './role-access';
+import type { Role } from '~/lib/auth';
 
 interface UserRow {
-  id: string;
   username: string;
-  name: string;
-  role: Role;
-  createdAt: Date;
-  updatedAt: Date;
+  roles: Role[];
 }
 
 async function requireSuperAdmin(): Promise<ApiResponse<never> | null> {
@@ -34,129 +25,80 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
   const authError = await requireSuperAdmin();
   if (authError) return authError;
 
-  const result = await db
-    .select({
-      id: users.id,
-      username: users.username,
-      name: users.name,
-      role: users.role,
-      createdAt: users.createdAt,
-      updatedAt: users.updatedAt,
-    })
-    .from(users);
+  const env = (function getRuntimeEnv() {
+    if (typeof process !== 'undefined' && process.env) return process.env as Record<string, string | undefined>;
+    return {};
+  })();
+  const supabaseUrl = (function () {
+    if (env.NEW_SUPABASE_URL) return env.NEW_SUPABASE_URL;
+    const dbUrl = env.NEW_DATABASE_URL || '';
+    const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
+    if (!match?.[1]) throw new Error('Unable to derive NEW_SUPABASE_URL');
+    return `https://${match[1]}.supabase.co`;
+  })();
+  const key = env.NEW_SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error('Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
 
-  return createApiSuccess(result as UserRow[]);
+  const headers = {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    Accept: 'application/json',
+  };
+
+  // Get all unique usernames from UserRoleAccess
+  const res = await fetch(`${supabaseUrl}/rest/v1/UserRoleAccess?select=username`, { headers });
+  if (!res.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil data pengguna');
+  }
+  const rows = (await res.json()) as Array<{ username: string }>;
+
+  const uniqueUsernames = Array.from(new Set(rows.map((r) => r.username)));
+
+  const userRows: UserRow[] = await Promise.all(
+    uniqueUsernames.map(async (username) => ({
+      username,
+      roles: await resolveRolesForUsername(username),
+    }))
+  );
+
+  return createApiSuccess(userRows);
 }
 
-export async function createUser(data: {
-  username: string;
-  password: string;
-  name: string;
-  role: Role;
-}): Promise<ApiResponse<UserRow>> {
+// Map alias for UI backwards compatibility
+export const getUserRoles = getUsers;
+export const updateRoleAccessProxy = updateRoleAccess;
+export const getAvailableRolesProxy = getAvailableRoles;
+
+export async function deleteUserAccess(username: string): Promise<ApiResponse<{ username: string }>> {
   const authError = await requireSuperAdmin();
   if (authError) return authError;
 
-  const validation = validateInput(CreateUserSchema, data);
-  if (!validation.success) {
-    return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Input tidak valid', validation.errors);
+  const normalized = username.trim();
+  if (!normalized) {
+    return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Username wajib diisi');
   }
 
-  // Check username uniqueness
-  const [existing] = await db
-    .select()
-    .from(users)
-    .where(eq(users.username, validation.data.username))
-    .limit(1);
+  const env = (function getRuntimeEnv() {
+    if (typeof process !== 'undefined' && process.env) return process.env as Record<string, string | undefined>;
+    return {};
+  })();
+  const supabaseUrl = (function () {
+    if (env.NEW_SUPABASE_URL) return env.NEW_SUPABASE_URL;
+    const dbUrl = env.NEW_DATABASE_URL || '';
+    const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
+    if (!match?.[1]) throw new Error('Unable to derive NEW_SUPABASE_URL');
+    return `https://${match[1]}.supabase.co`;
+  })();
+  const key = env.NEW_SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error('Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
 
-  if (existing) {
-    return createApiError(ERROR_CODES.CONFLICT, 'Username sudah digunakan');
+  const res = await fetch(
+    `${supabaseUrl}/rest/v1/UserRoleAccess?username=eq.${encodeURIComponent(normalized)}`,
+    { method: 'DELETE', headers: { apikey: key, Authorization: `Bearer ${key}` } }
+  );
+  if (!res.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal menghapus akses pengguna');
   }
 
-  const hashedPassword = hashPassword(validation.data.password);
-
-  const [created] = await db
-    .insert(users)
-    .values({
-      username: validation.data.username,
-      password: hashedPassword,
-      name: validation.data.name,
-      role: validation.data.role,
-    })
-    .returning({
-      id: users.id,
-      username: users.username,
-      name: users.name,
-      role: users.role,
-      createdAt: users.createdAt,
-      updatedAt: users.updatedAt,
-    });
-
-  return createApiSuccess(created as UserRow);
-}
-
-export async function updateUser(
-  id: string,
-  data: { name?: string; username?: string; password?: string; role?: Role }
-): Promise<ApiResponse<UserRow>> {
-  const authError = await requireSuperAdmin();
-  if (authError) return authError;
-
-  const validation = validateInput(UpdateUserSchema, data);
-  if (!validation.success) {
-    return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Input tidak valid', validation.errors);
-  }
-
-  const [existing] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  if (!existing) {
-    return createApiError(ERROR_CODES.NOT_FOUND, 'User tidak ditemukan');
-  }
-
-  // Check username uniqueness if changing
-  if (validation.data.username && validation.data.username !== existing.username) {
-    const [duplicate] = await db
-      .select()
-      .from(users)
-      .where(eq(users.username, validation.data.username))
-      .limit(1);
-
-    if (duplicate) {
-      return createApiError(ERROR_CODES.CONFLICT, 'Username sudah digunakan');
-    }
-  }
-
-  const updateData: Record<string, string> = {};
-  if (validation.data.name !== undefined) updateData.name = validation.data.name;
-  if (validation.data.username !== undefined) updateData.username = validation.data.username;
-  if (validation.data.password !== undefined) updateData.password = hashPassword(validation.data.password);
-  if (validation.data.role !== undefined) updateData.role = validation.data.role;
-
-  const [updated] = await db
-    .update(users)
-    .set(updateData)
-    .where(eq(users.id, id))
-    .returning({
-      id: users.id,
-      username: users.username,
-      name: users.name,
-      role: users.role,
-      createdAt: users.createdAt,
-      updatedAt: users.updatedAt,
-    });
-
-  return createApiSuccess(updated as UserRow);
-}
-
-export async function deleteUser(id: string): Promise<ApiResponse<{ id: string }>> {
-  const authError = await requireSuperAdmin();
-  if (authError) return authError;
-
-  const [existing] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  if (!existing) {
-    return createApiError(ERROR_CODES.NOT_FOUND, 'User tidak ditemukan');
-  }
-
-  await db.delete(users).where(eq(users.id, id));
-
-  return createApiSuccess({ id });
+  return createApiSuccess({ username: normalized });
 }

@@ -1,5 +1,6 @@
 import { createContext, useContext, createSignal, onMount, type ParentComponent } from 'solid-js';
 import type { User, AuthState } from '~/lib/auth';
+import { loginAction, logoutAction, getSessionAction } from '~/server/api/auth';
 
 interface AuthContextValue extends AuthState {
   login: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
@@ -16,13 +17,13 @@ export const AuthProvider: ParentComponent = (props) => {
   // Fetch session on mount
   onMount(async () => {
     try {
-      const response = await fetch('/api/auth/session', {
-        credentials: 'same-origin',
-      });
-      if (response.ok) {
-        const data = (await response.json()) as { user: User | null; isAuthenticated: boolean };
-        setUser(data.user);
-        setIsAuthenticated(data.isAuthenticated);
+      const result = await getSessionAction();
+      if (result.success && result.data?.user) {
+        setUser(result.data.user);
+        setIsAuthenticated(true);
+      } else {
+        setUser(null);
+        setIsAuthenticated(false);
       }
     } catch {
       setUser(null);
@@ -37,26 +38,37 @@ export const AuthProvider: ParentComponent = (props) => {
     password: string
   ): Promise<{ success: boolean; error?: string }> => {
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ username, password }),
-      });
+      const result = await loginAction(username, password);
 
-      const data = (await response.json()) as {
-        success: boolean;
-        user?: User;
-        error?: string;
-      };
+      if (result.success && result.data?.user) {
+        if ('accessToken' in result.data && typeof result.data.accessToken === 'string') {
+          document.cookie = `access_token=${result.data.accessToken}; Path=/; Secure; SameSite=Lax`;
+        }
+        if ('refreshToken' in result.data && typeof result.data.refreshToken === 'string') {
+          document.cookie = `refresh_token=${result.data.refreshToken}; Path=/; Secure; SameSite=Lax`;
+        }
 
-      if (data.success && data.user) {
-        setUser(data.user);
-        setIsAuthenticated(true);
+        try {
+          const sessionResult = await getSessionAction();
+          if (sessionResult.success && sessionResult.data?.user) {
+            setUser(sessionResult.data.user);
+            setIsAuthenticated(true);
+          } else {
+            setUser(result.data.user);
+            setIsAuthenticated(true);
+          }
+        } catch {
+          setUser(result.data.user);
+          setIsAuthenticated(true);
+        }
+
         return { success: true };
       }
 
-      return { success: false, error: data.error || 'Login failed' };
+      const errorMsg = !result.success
+        ? result.error.message
+        : 'Login failed';
+      return { success: false, error: errorMsg };
     } catch {
       return { success: false, error: 'Network error' };
     }
@@ -64,10 +76,7 @@ export const AuthProvider: ParentComponent = (props) => {
 
   const logout = async (): Promise<void> => {
     try {
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'same-origin',
-      });
+      await logoutAction();
     } finally {
       setUser(null);
       setIsAuthenticated(false);

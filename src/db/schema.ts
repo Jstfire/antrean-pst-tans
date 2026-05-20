@@ -8,6 +8,7 @@ import {
   boolean,
   uniqueIndex,
   index,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 
 // Enums
@@ -21,7 +22,7 @@ export const queueStatusEnum = pgEnum("QueueStatus", [
 ]);
 export const queueTypeEnum = pgEnum("QueueType", ["ONLINE", "OFFLINE"]);
 
-// User table
+// User table (system/app DB users)
 export const users = pgTable("User", {
   id: uuid("id").primaryKey().defaultRandom(),
   username: text("username").notNull().unique(),
@@ -35,6 +36,48 @@ export const users = pgTable("User", {
     .notNull()
     .$onUpdate(() => new Date()),
 });
+
+// App role catalog
+export const appRoles = pgTable(
+  "AppRole",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: roleEnum("code").notNull(),
+    name: text("name").notNull(),
+    description: text("description"),
+    createdAt: timestamp("createdAt", { precision: 3, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updatedAt", { precision: 3, mode: "date" })
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => ({
+    codeUnique: uniqueIndex("AppRole_code_key").on(table.code),
+  })
+);
+
+// Mapping legacy/auth username to app roles in system DB
+export const userRoleAccess = pgTable(
+  "UserRoleAccess",
+  {
+    username: text("username").notNull(),
+    roleId: uuid("roleId")
+      .notNull()
+      .references(() => appRoles.id, { onDelete: 'cascade' }),
+    createdAt: timestamp("createdAt", { precision: 3, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updatedAt", { precision: 3, mode: "date" })
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.username, table.roleId], name: "UserRoleAccess_pkey" }),
+    usernameIdx: index("UserRoleAccess_username_idx").on(table.username),
+    roleIdx: index("UserRoleAccess_roleId_idx").on(table.roleId),
+  })
+);
 
 // Service table
 export const services = pgTable("Service", {
@@ -146,3 +189,22 @@ export const notifications = pgTable(
     userIdIdx: index("Notification_userId_idx").on(table.userId),
   })
 );
+
+// External WhatsApp Bot API configuration (bot implementation lives outside this repo)
+export const waBotConfigs = pgTable("WaBotConfig", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  apiBaseUrl: text("apiBaseUrl").notNull(),
+  encryptedApiKey: text("encryptedApiKey").notNull(),
+  apiKeyPreview: text("apiKeyPreview").notNull(),
+  isEnabled: boolean("isEnabled").notNull().default(false),
+  status: text("status").notNull().default("DISCONNECTED"),
+  lastTestedAt: timestamp("lastTestedAt", { precision: 3, mode: "date" }),
+  lastError: text("lastError"),
+  updatedBy: text("updatedBy"),
+  createdAt: timestamp("createdAt", { precision: 3, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updatedAt", { precision: 3, mode: "date" })
+    .notNull()
+    .$onUpdate(() => new Date()),
+});

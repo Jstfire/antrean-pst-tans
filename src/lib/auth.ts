@@ -1,3 +1,4 @@
+import { argon2Verify } from 'hash-wasm';
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
 import { scrypt } from '@noble/hashes/scrypt';
 import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils';
@@ -87,11 +88,22 @@ export function hashPassword(password: string): string {
  * for migration compatibility.
  */
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  // Check if it's a bcrypt hash (from old system)
+  // Legacy bcrypt hashes
   if (hash.startsWith('$2a$') || hash.startsWith('$2b$') || hash.startsWith('$2y$')) {
-    // Dynamic import bcryptjs for legacy hash verification
     const { compare } = await import('bcryptjs');
     return compare(password, hash);
+  }
+
+  // Legacy argon2 PHC string hashes
+  if (hash.startsWith('$argon2')) {
+    try {
+      return await argon2Verify({
+        password,
+        hash,
+      });
+    } catch {
+      return false;
+    }
   }
 
   // Scrypt hash format: salt$hash
@@ -121,6 +133,6 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 export const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: true,
-  sameSite: 'strict' as const,
+  sameSite: 'lax' as const,
   path: '/',
 };

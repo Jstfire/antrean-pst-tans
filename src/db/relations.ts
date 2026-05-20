@@ -1,6 +1,8 @@
 import { relations } from "drizzle-orm";
 import {
   users,
+  appRoles,
+  userRoleAccess,
   services,
   visitors,
   queues,
@@ -11,6 +13,17 @@ import {
 export const usersRelations = relations(users, ({ many }) => ({
   queues: many(queues),
   notifications: many(notifications),
+}));
+
+export const appRolesRelations = relations(appRoles, ({ many }) => ({
+  userAccess: many(userRoleAccess),
+}));
+
+export const userRoleAccessRelations = relations(userRoleAccess, ({ one }) => ({
+  role: one(appRoles, {
+    fields: [userRoleAccess.roleId],
+    references: [appRoles.id],
+  }),
 }));
 
 // Service relations
