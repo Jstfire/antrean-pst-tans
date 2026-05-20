@@ -12,7 +12,11 @@
 - Services page bug: 3 fix attempts, Fix #3 SUCCESSFUL ✅
 - RBAC timing guards: Rolled out to 3 pages (services, users, index)
 - Deployments: #13, #14, #15, #16, #17 (all successful)
-- Git commits: 34 clean commits
+- Git commits: 42 clean commits
+- Security audit: JWT_SECRET hardcoded fallback found (documented)
+- Bundle analysis: Client 1.3M, Server 2.2M (reasonable)
+- Accessibility: Basic semantic HTML good, full WCAG needs manual test
+- Mobile: Poor responsiveness (2/10), documented for user decision
 - Working tree: clean
 
 ---
