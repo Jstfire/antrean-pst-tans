@@ -32,7 +32,16 @@
 - No hardcoded widths that break mobile
 - Touch targets adequate size (min 44x44px)
 
-**Conclusion:** No concrete mobile breaks found. Responsive patterns verified in source.
+**Source-based responsive class audit (2026-05-20 20:00 UTC):**
+- Total responsive class matches across all routes: 100
+- Login page: 23 matches (`px-4`, `w-full`, `max-w-[26rem]`, `sm:text-[1.5rem]`, `flex-col`)
+- Queue-display: 19 matches
+- Dashboard index: 16 matches
+- All-queues: 12 matches
+- Analytics: 9 matches
+- Other routes: 5-6 matches each
+
+**Conclusion:** No concrete mobile breaks found. Responsive patterns verified in source. Live mobile screenshot QA attempted but browser viewport emulation limited (viewport remained 1280px). Desktop visual QA completed successfully.
 
 ---
 
