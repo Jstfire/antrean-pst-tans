@@ -216,6 +216,34 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 
 ---
 
+## Bundle Size Analysis
+
+**Status:** ✅ COMPLETED  
+**Date:** 2026-05-20 22:46 UTC
+
+**Build Output Size:**
+- Client bundle: **1.3M** (.output/public/_build)
+- Server bundle: **2.2M** (.output/server)
+
+**Largest Client Assets:**
+- `analytics-DMyEhxCs.js`: **198K** (Chart.js for analytics page)
+- `all-queues-BSVbrcVQ.js`: 19K
+- `client-LbUk1bKE.js`: 23K
+- Other route chunks: 1-12K each
+
+**Analysis:**
+- Analytics page bundle is 10x larger than other routes (Chart.js dependency)
+- Route-based code splitting working correctly ✅
+- Most routes are small (1-23K)
+
+**Optimization Opportunities:**
+- Consider lazy-loading Chart.js only when analytics page accessed
+- Remove unused dependencies (date-fns-tz, tinymce, @tanstack/solid-query) for ~50KB savings
+
+**Conclusion:** Bundle size reasonable for dashboard app. Analytics page is largest due to Chart.js (expected).
+
+---
+
 ## Live Browser QA
 
 **Status:** ✅ VERIFIED  
