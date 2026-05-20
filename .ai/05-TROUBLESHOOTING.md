@@ -54,6 +54,19 @@ error TS2322: Type 'X' is not assignable to type 'Y'
 
 ---
 
+## Known Production Issues
+
+### Services Page Stuck Loading (2026-05-20 20:44 UTC)
+
+**Symptom:** `/dashboard/services` shows "Memuat data layanan..." indefinitely.
+**Evidence:** Browser fetch `/api/services` returns HTTP 200 but body is HTML (SPA shell), not JSON.
+**Related:** Build warning `"use server" was ignored` (see Build Issues above).
+**Hypothesis:** Server function routing not registered in production; requests fallback to client router.
+**Impact:** CRUD operations for services not functional in production.
+**Status:** Documented — requires deeper investigation of TanStack Start server function boundary.
+
+---
+
 ## Deployment Issues
 
 ### Wrangler Deploy Fails
