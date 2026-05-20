@@ -89,7 +89,12 @@ Nested Show distinguishes:
 
 **Risk:** HIGH - If env var not set, tokens can be forged by anyone with repo access.
 
-**Recommendation:** Verify `JWT_SECRET` set in Cloudflare Workers, remove hardcoded fallback (throw error if missing), rotate exposed secret.
+**Investigation (2026-05-20 22:38 UTC):**
+- `.env.example:4` documents `JWT_SECRET=your-jwt-secret-here` ✅
+- `wrangler.jsonc` has NO `vars` section (env vars set via CF dashboard)
+- Cannot verify from codebase if production has JWT_SECRET set
+
+**Recommendation:** Verify `JWT_SECRET` set in Cloudflare Workers dashboard, remove hardcoded fallback (throw error if missing), rotate exposed secret.
 
 **Status:** DOCUMENTED - Requires user decision (high-risk auth change).
 
