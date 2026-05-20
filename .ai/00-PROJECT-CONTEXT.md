@@ -97,7 +97,33 @@ bunx wrangler rollback <version-id>
 
 ## Non-Negotiable Rules
 
-### Protected Areas (DO NOT MODIFY)
+### Route Inventory & RBAC Matrix
+
+**Public routes (no auth):**
+- `/` - Login page
+- `/queue-display` - Public queue display
+- `/visitor-form/[uuid]` - Visitor form
+- `/visitor-form/preload`, `/visitor-form/preload/[uuid]`, `/visitor-form/track`
+
+**Protected routes (auth required):**
+- `/dashboard` - Dashboard landing (SUPERADMIN sees extra cards)
+- `/dashboard/queue` - Queue management (all authenticated users)
+- `/dashboard/all-queues` - All queues view (all authenticated users)
+- `/dashboard/analytics` - Analytics (all authenticated users)
+- `/dashboard/notifications` - Notifications (all authenticated users)
+- `/dashboard/qrcode` - QR code generator (all authenticated users)
+- `/dashboard/wa-bot` - WA Bot config (all authenticated users)
+- `/dashboard/ui-showcase` - UI showcase (all authenticated users)
+
+**SUPERADMIN-only routes:**
+- `/dashboard/services` - Service CRUD (RBAC: SUPERADMIN only)
+- `/dashboard/users` - User management (RBAC: SUPERADMIN only)
+
+**RBAC Implementation:** Client-side only (Show components). No server-side route guards. See security finding in troubleshooting doc.
+
+---
+
+## Protected Areas (DO NOT MODIFY)
 1. **Authentication logic** - Dual-database pattern is complex and working
 2. **User/Role CRUD** - Current logic must be preserved
 3. **WA Bot configuration** - Intentional feature with config menu
