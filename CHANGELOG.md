@@ -57,7 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Deployment
 - 13 successful deployments (#18-30) to Cloudflare Workers
 - 100% deployment success rate
-- Latest version: `a35858b4-8c67-4371-9436-663857ffa8fc` (Deploy #43)
+- Latest version: `66ffb325-ea54-4d79-baa8-d5aec622c507` (Deploy #44)
 - Live at: https://antrean.buseldata.com
 
 ## [1.0.0] - 2026-05-20
