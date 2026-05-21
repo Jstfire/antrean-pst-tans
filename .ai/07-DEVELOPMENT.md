@@ -72,13 +72,35 @@ bunx wrangler deploy .output/server/index.mjs --assets .output/public
 ```
 src/
 ├── routes/              # File-based routing
-│   ├── login.tsx        # Public login
+│   ├── index.tsx        # Public login page
+│   ├── login.tsx        # Login (alternate)
 │   ├── queue-display.tsx # Public queue display
+│   ├── service-rating.tsx # Public service rating
+│   ├── visitor-form/    # Visitor form flow
 │   └── dashboard/       # Protected routes
+│       ├── index.tsx    # Dashboard landing
+│       ├── queue.tsx    # Queue management
+│       ├── all-queues.tsx
+│       ├── analytics.tsx
+│       ├── services.tsx
+│       ├── users.tsx
+│       ├── notifications.tsx
+│       ├── wa-bot.tsx
+│       ├── qrcode.tsx
+│       ├── videos.tsx
+│       ├── staff-performance.tsx
+│       └── ui-showcase.tsx
 ├── components/
-│   └── ui/              # Reusable components
+│   ├── ui/              # Reusable components
+│   ├── layout/          # Sidebar, topbar, layout
+│   └── queue/           # Queue-specific components
 ├── lib/                 # Utilities
+│   ├── constants.ts     # Centralized branding constants
+│   ├── auth-context.tsx
+│   ├── utils.ts
+│   └── jakarta-date.ts
 └── server/              # Server-side code
+    └── api/             # API handlers
 ```
 
 ---
@@ -223,11 +245,13 @@ See `04-VISUAL-PATTERNS.md` for complete design system.
 ### Create New Route
 ```typescript
 // src/routes/dashboard/new-route.tsx
-import { Component } from "solid-js"
+import { Title } from '@solidjs/meta';
+import { APP_SHORT } from '~/lib/constants';
 
-export default component NewRoute: Component = () => {
+export default function NewRoute() {
   return (
     <div class="space-y-6">
+      <Title>Halaman Baru - {APP_SHORT}</Title>
       <h1 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em]">
         Page Title
       </h1>
