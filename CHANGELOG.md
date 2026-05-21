@@ -45,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Remaining sub-12px text classes replaced with `text-xs` in topbar notification badge, sidebar footer, and visitor-form selected badge; source now has zero `text-[10px]` / `text-[11px]` matches
 - `aria-live="polite"` added to queue-display live update areas (Antrean Berikutnya + Sedang Dilayani)
 - `aria-label` added to icon-only Edit/Delete buttons in videos dashboard
+- `navigator.clipboard.writeText` wrapped in try/catch in queue + all-queues to surface errors via toast instead of silent failure
 
 ## [2.0.0] - 2026-05-21
 
