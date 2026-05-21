@@ -89,7 +89,8 @@
   - Deploy #49 live on production (fix: localize theme toggle title to Indonesian in topbar)
   - Deploy #50 live on production (style: align textarea focus ring with warm brown theme)
   - Deploy #51 live on production (style: replace raw gray classes with theme tokens)
-  - Latest version: `eb916bee-6243-4336-a574-4873647f2980`
+  - Deploy #52 live on production (feat: security headers - HSTS, X-Frame, X-Content-Type, Referrer, Permissions)
+  - Latest version: `7f1b0099-7696-4bac-8e10-929c0119c578`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
