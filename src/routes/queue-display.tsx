@@ -1,4 +1,4 @@
-import { Title } from '@solidjs/meta';
+import { Title, Meta } from '@solidjs/meta';
 import { createSignal, onMount, Show, For, createEffect } from 'solid-js';
 import { ArrowRight, Calendar, ChevronDown, LayoutGrid, RefreshCw, UserCog } from 'lucide-solid';
 import { getQueueDisplayAdmins, getQueues, type QueueDisplayAdmin, type QueueItem } from '~/server/api/queue';
@@ -139,6 +139,7 @@ export default function QueueDisplay() {
   return (
     <>
       <Title>Informasi Antrean - BPS Buton Selatan</Title>
+      <Meta name="description" content="Pantau nomor antrean layanan PST BPS Buton Selatan secara real-time. Lihat antrean aktif, petugas yang bertugas, dan video informasi." />
       <div class="flex min-h-screen flex-col overflow-x-hidden bg-background p-4 md:p-8">
         <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div class="ml-0 flex items-center gap-4 md:ml-5">
