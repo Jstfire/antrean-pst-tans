@@ -122,7 +122,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
         </nav>
 
         {/* Footer */}
-        <div class="border-t border-input/90 px-4 py-3 text-[11px] lg:px-5">
+        <div class="border-t border-input/90 px-4 py-3 text-xs lg:px-5">
           <p class="text-xs text-muted-foreground">
             {ORG_NAME}
           </p>

@@ -92,7 +92,7 @@ const Topbar: Component<TopbarProps> = (props) => {
           <Show when={notificationCount() > 0}>
             <Badge
               variant="destructive"
-              class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full p-0 text-[10px]"
+              class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full p-0 text-xs"
             >
               {notificationCount()}
             </Badge>

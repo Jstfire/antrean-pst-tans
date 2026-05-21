@@ -215,7 +215,7 @@ export default function VisitorFormPage() {
                           <div class="flex items-center justify-between gap-3">
                             <span class="font-medium">{option.label}</span>
                             <Show when={serviceId() === option.value}>
-                              <span class="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-blue-400 dark:text-blue-950">Dipilih</span>
+                              <span class="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white dark:bg-blue-400 dark:text-blue-950">Dipilih</span>
                             </Show>
                           </div>
                         </button>
