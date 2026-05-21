@@ -9,12 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - SEO meta descriptions for `/login` route and all visitor-form routes (track, preload, [uuid])
 - Open Graph meta tags for 3 public pages (index, queue-display, service-rating)
+- Twitter Card meta tags for 3 public pages (index, queue-display, service-rating)
 - `robots.txt` — allows public routes, disallows dashboard/api
-- `sitemap.xml` — 3 public URLs with priority and changefreq
+- `sitemap.xml` — 4 public URLs (/, /login, /queue-display, /service-rating)
 - `APP_SUBTITLE` constant for sidebar subtitle
 - `public/favicon.ico` generated from `icon_pst.png`
-- `public/manifest.webmanifest` — PWA manifest with name, theme color, icons
+- `public/manifest.webmanifest` — PWA manifest with name, theme color, maskable icons
 - `entry-server.tsx`: theme-color meta, apple-touch-icon, manifest link
+- All aria-labels localized to Indonesian (Ganti tema)
 
 ### Changed
 - Documentation compacted from 160 files to 10 files in `.ai/` folder (zero context loss)
