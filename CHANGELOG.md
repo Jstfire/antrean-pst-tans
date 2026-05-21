@@ -6,9 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- SEO meta descriptions for `/login` route and all visitor-form routes (track, preload, [uuid])
+- Open Graph meta tags for 3 public pages (index, queue-display, service-rating)
+- `robots.txt` — allows public routes, disallows dashboard/api
+- `sitemap.xml` — 3 public URLs with priority and changefreq
+- `APP_SUBTITLE` constant for sidebar subtitle
+
 ### Changed
 - Documentation compacted from 160 files to 10 files in `.ai/` folder (zero context loss)
 - All root docs (README, CONTRIBUTING, QUICK-REFERENCE) updated to reference new `.ai/` structure
+- Removed 4 unused dependencies (@tanstack/solid-query, date-fns-tz, rollup-plugin-visualizer, tinymce)
+- Removed dead file `src/routes/__root.tsx`
+- Dashboard index page now has `<Title>` tag
+- `as any` type cast replaced with proper type-safe error return in service-ratings API
+- All `.ai/` documentation synchronized with current state
 
 ## [2.0.0] - 2026-05-21
 
