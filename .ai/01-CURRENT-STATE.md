@@ -69,7 +69,8 @@
   - Deploy #29 live on production (complete Title consistency: all pages use centralized constants)
   - Deploy #30 live on production (chore: remove 4 unused deps - solid-query, date-fns-tz, visualizer, tinymce)
   - Deploy #31 live on production (dashboard index Title tag, remove __root.tsx, CHANGELOG v2.0.0)
-  - Latest version: `7753c782-c8e6-48ee-83a6-623466d7cdcc`
+  - Deploy #32 live on production (APP_SUBTITLE constant in sidebar, README updated to Deploy #31)
+  - Latest version: `25276b9f-411f-40ad-9f6a-411eb0ff6c61`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
