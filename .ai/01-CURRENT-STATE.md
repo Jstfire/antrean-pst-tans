@@ -65,7 +65,8 @@
   - Deploy #25 live on production (security: dev-only logging + type fix)
   - Deploy #26 live on production (SEO meta descriptions for public pages)
   - Deploy #27 live on production (branding refactor: centralized constants)
-  - Latest version: `8a67b76d-e7b4-43d7-a27f-fac2382ca0cd`
+  - Deploy #28 live on production (branding refactor: APP_SHORT/ORG_FULL/APP_NAME in all routes)
+  - Latest version: `7ab4ed5c-e2ea-42aa-82e4-e6145feea789`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
