@@ -86,7 +86,8 @@
   - Deploy #46 live on production (refactor: hardcoded ORG_FULL → constant in visitor-form)
   - Deploy #47 live on production (fix: all remaining TypeScript errors resolved - 0 tsc errors)
   - Deploy #48 live on production (refactor: replace alert() with toast in staff-performance)
-  - Latest version: `d53e2457-b1cd-426a-94ff-b8d5c42a8535`
+  - Deploy #49 live on production (fix: localize theme toggle title to Indonesian in topbar)
+  - Latest version: `64940780-9fb1-4288-a3be-ee00f04a2714`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
