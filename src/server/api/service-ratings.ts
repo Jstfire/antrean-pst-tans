@@ -133,7 +133,7 @@ export async function getAdminRatingStats(
 
   const ratingsResult = await getAdminRatings(adminId, startDate, endDate);
   if (!ratingsResult.success) {
-    return ratingsResult as any;
+    return { success: false, error: ratingsResult.error };
   }
 
   const ratings = ratingsResult.data;
