@@ -1,0 +1,189 @@
+"use server";
+
+import { createApiSuccess, createApiError, ERROR_CODES, type ApiResponse } from '~/lib/api-utils';
+import { getAuthenticatedUser } from './auth';
+
+interface ServiceRatingRow {
+  id: string;
+  queueId: string;
+  adminId: string;
+  rating: number;
+  feedback: string | null;
+  createdAt: string;
+}
+
+interface ServiceRatingWithDetails extends ServiceRatingRow {
+  adminName: string;
+  serviceName: string;
+}
+
+function getRuntimeEnv(): Record<string, string | undefined> {
+  if (typeof process !== 'undefined' && process.env) {
+    return process.env as Record<string, string | undefined>;
+  }
+  return {};
+}
+
+function getAppSupabaseUrl(): string {
+  const env = getRuntimeEnv();
+  if (env.NEW_SUPABASE_URL) return env.NEW_SUPABASE_URL;
+  const dbUrl = env.NEW_DATABASE_URL || '';
+  const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
+  if (!match?.[1]) throw new Error('Unable to derive app Supabase URL');
+  return `https://${match[1]}.supabase.co`;
+}
+
+function getServiceRoleKey(): string {
+  const env = getRuntimeEnv();
+  const key = env.NEW_SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error('Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
+  return key;
+}
+
+function restHeaders() {
+  const key = getServiceRoleKey();
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    Prefer: 'return=representation',
+  };
+}
+
+async function requireAuth(): Promise<ApiResponse<never> | null> {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
+  }
+  return null;
+}
+
+// Public: Submit rating after service completion
+export async function submitServiceRating(data: {
+  queueId: string;
+  adminId: string;
+  rating: number;
+  feedback?: string;
+}): Promise<ApiResponse<ServiceRatingRow>> {
+  // Validate rating range
+  if (data.rating < 1 || data.rating > 5) {
+    return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Rating harus antara 1-5 bintang');
+  }
+
+  const url = `${getAppSupabaseUrl()}/rest/v1/ServiceRating`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: restHeaders(),
+    body: JSON.stringify({
+      queueId: data.queueId,
+      adminId: data.adminId,
+      rating: data.rating,
+      feedback: data.feedback || null,
+    }),
+  });
+
+  if (!res.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal menyimpan rating');
+  }
+
+  const created = (await res.json()) as ServiceRatingRow[];
+  return createApiSuccess(created[0]);
+}
+
+// Admin: Get ratings for specific admin (staff performance)
+export async function getAdminRatings(
+  adminId: string,
+  startDate?: string,
+  endDate?: string
+): Promise<ApiResponse<ServiceRatingRow[]>> {
+  const authError = await requireAuth();
+  if (authError) return authError;
+
+  let url = `${getAppSupabaseUrl()}/rest/v1/ServiceRating?select=*&adminId=eq.${encodeURIComponent(adminId)}&order=createdAt.desc`;
+  
+  if (startDate) {
+    url += `&createdAt=gte.${encodeURIComponent(startDate)}`;
+  }
+  if (endDate) {
+    url += `&createdAt=lte.${encodeURIComponent(endDate)}`;
+  }
+
+  const res = await fetch(url, { headers: restHeaders() });
+  if (!res.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil data rating');
+  }
+
+  const rows = (await res.json()) as ServiceRatingRow[];
+  return createApiSuccess(rows);
+}
+
+// Admin: Get rating statistics for an admin
+export async function getAdminRatingStats(
+  adminId: string,
+  startDate?: string,
+  endDate?: string
+): Promise<ApiResponse<{
+  totalRatings: number;
+  averageRating: number;
+  ratingDistribution: { [key: number]: number };
+}>> {
+  const authError = await requireAuth();
+  if (authError) return authError;
+
+  const ratingsResult = await getAdminRatings(adminId, startDate, endDate);
+  if (!ratingsResult.success) {
+    return ratingsResult as any;
+  }
+
+  const ratings = ratingsResult.data;
+  const totalRatings = ratings.length;
+  
+  if (totalRatings === 0) {
+    return createApiSuccess({
+      totalRatings: 0,
+      averageRating: 0,
+      ratingDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    });
+  }
+
+  const sum = ratings.reduce((acc, r) => acc + r.rating, 0);
+  const averageRating = sum / totalRatings;
+
+  const ratingDistribution: { [key: number]: number } = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  ratings.forEach((r) => {
+    ratingDistribution[r.rating] = (ratingDistribution[r.rating] || 0) + 1;
+  });
+
+  return createApiSuccess({
+    totalRatings,
+    averageRating: Math.round(averageRating * 100) / 100,
+    ratingDistribution,
+  });
+}
+
+// Admin: Get all ratings (for dashboard/reports)
+export async function getAllServiceRatings(
+  startDate?: string,
+  endDate?: string
+): Promise<ApiResponse<ServiceRatingRow[]>> {
+  const authError = await requireAuth();
+  if (authError) return authError;
+
+  let url = `${getAppSupabaseUrl()}/rest/v1/ServiceRating?select=*&order=createdAt.desc`;
+  
+  if (startDate) {
+    url += `&createdAt=gte.${encodeURIComponent(startDate)}`;
+  }
+  if (endDate) {
+    url += `&createdAt=lte.${encodeURIComponent(endDate)}`;
+  }
+
+  const res = await fetch(url, { headers: restHeaders() });
+  if (!res.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil semua data rating');
+  }
+
+  const rows = (await res.json()) as ServiceRatingRow[];
+  return createApiSuccess(rows);
+}
