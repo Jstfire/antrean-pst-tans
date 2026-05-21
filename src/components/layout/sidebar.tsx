@@ -9,6 +9,7 @@ import {
   Users,
   QrCode,
   Bot,
+  Video,
   X,
 } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
@@ -28,6 +29,7 @@ const navItems: NavItem[] = [
   { href: '/dashboard/analytics', label: 'Analisis', icon: BarChart3 },
   { href: '/dashboard/users', label: 'Kelola Admin', icon: Users, superadminOnly: true },
   { href: '/dashboard/services', label: 'Kelola Layanan', icon: Settings, superadminOnly: true },
+  { href: '/dashboard/videos', label: 'Kelola Video', icon: Video, superadminOnly: true },
   { href: '/dashboard/wa-bot', label: 'Sambungkan API WA BOT', icon: Bot, superadminOnly: true },
   { href: '/dashboard/qrcode', label: 'QR Code', icon: QrCode },
 ];
