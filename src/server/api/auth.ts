@@ -33,6 +33,8 @@ function getRuntimeEnv(): Record<string, string | undefined> {
   return {};
 }
 
+const isDev = () => getRuntimeEnv().NODE_ENV === 'development';
+
 async function fetchAuthUserByUsername(username: string): Promise<AuthUserRow | null> {
   const env = getRuntimeEnv();
   const supabaseUrl = env.SUPABASE_URL;
@@ -42,17 +44,19 @@ async function fetchAuthUserByUsername(username: string): Promise<AuthUserRow | 
     throw new Error('Missing legacy Supabase runtime credentials for auth lookup');
   }
 
-  console.log('[loginAction] auth_lookup_env', JSON.stringify({
-    hasSupabaseUrl: Boolean(supabaseUrl),
-    hasServiceRoleKey: Boolean(serviceRoleKey),
-    supabaseHost: (() => {
-      try {
-        return new URL(supabaseUrl).host;
-      } catch {
-        return 'invalid-url';
-      }
-    })(),
-  }));
+  if (isDev()) {
+    console.log('[loginAction] auth_lookup_env', JSON.stringify({
+      hasSupabaseUrl: Boolean(supabaseUrl),
+      hasServiceRoleKey: Boolean(serviceRoleKey),
+      supabaseHost: (() => {
+        try {
+          return new URL(supabaseUrl).host;
+        } catch {
+          return 'invalid-url';
+        }
+      })(),
+    }));
+  }
 
   const normalizedUsername = username.trim();
 
@@ -60,7 +64,9 @@ async function fetchAuthUserByUsername(username: string): Promise<AuthUserRow | 
     return null;
   }
 
-  console.log('[loginAction] auth_lookup_query', JSON.stringify({ username: normalizedUsername }));
+  if (isDev()) {
+    console.log('[loginAction] auth_lookup_query', JSON.stringify({ username: normalizedUsername }));
+  }
 
   const encodedUsername = `eq.${JSON.stringify(normalizedUsername).slice(1, -1)}`;
 
@@ -80,12 +86,16 @@ async function fetchAuthUserByUsername(username: string): Promise<AuthUserRow | 
 
   if (!response.ok) {
     const text = await response.text();
-    console.log('[loginAction] supabase_error', JSON.stringify({ status: response.status, text }));
+    if (isDev()) {
+      console.log('[loginAction] supabase_error', JSON.stringify({ status: response.status, text }));
+    }
     throw new Error(`Supabase auth lookup failed: ${response.status} ${text}`);
   }
 
   const data = (await response.json()) as AuthUserRow[];
-  console.log('[loginAction] supabase_result', JSON.stringify({ count: data.length, hasPassword: data[0]?.password?.length > 0 }));
+  if (isDev()) {
+    console.log('[loginAction] supabase_result', JSON.stringify({ count: data.length, hasPassword: data[0]?.password?.length > 0 }));
+  }
   return data[0] ?? null;
 }
 
@@ -93,15 +103,21 @@ export async function loginAction(
   username: string,
   password: string
 ): Promise<ApiResponse<{ user: User }>> {
-  console.log('[loginAction] start', JSON.stringify({ username, passwordLength: password?.length ?? 0 }));
+  if (isDev()) {
+    console.log('[loginAction] start', JSON.stringify({ username, passwordLength: password?.length ?? 0 }));
+  }
 
   const validation = validateInput(LoginSchema, { username, password });
   if (!validation.success) {
-    console.log('[loginAction] validation_failed');
+    if (isDev()) {
+      console.log('[loginAction] validation_failed');
+    }
     return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Input tidak valid', validation.errors);
   }
 
-  console.log('[loginAction] query_user_begin');
+  if (isDev()) {
+    console.log('[loginAction] query_user_begin');
+  }
   
   // Use Supabase RPC to verify password server-side (argon2 via pgsodium)
   const env = getRuntimeEnv();
@@ -126,12 +142,16 @@ export async function loginAction(
 
   if (!rpcResponse.ok) {
     const text = await rpcResponse.text();
-    console.log('[loginAction] rpc_error', JSON.stringify({ status: rpcResponse.status, text }));
+    if (isDev()) {
+      console.log('[loginAction] rpc_error', JSON.stringify({ status: rpcResponse.status, text }));
+    }
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Auth service error');
   }
 
   const rpcResult = (await rpcResponse.json()) as { success: boolean; id?: number; username?: string; role_ids?: number[]; error?: string };
-  console.log('[loginAction] rpc_result', JSON.stringify({ success: rpcResult.success, error: rpcResult.error }));
+  if (isDev()) {
+    console.log('[loginAction] rpc_result', JSON.stringify({ success: rpcResult.success, error: rpcResult.error }));
+  }
 
   if (!rpcResult.success) {
     return createApiError(ERROR_CODES.UNAUTHORIZED, 'Username atau password salah');
@@ -141,10 +161,12 @@ export async function loginAction(
   try {
     resolvedRole = await resolvePrimaryRoleForUsername(rpcResult.username ?? username.trim());
   } catch (error) {
-    console.log('[loginAction] role_lookup_failed', JSON.stringify({
-      username: rpcResult.username ?? username.trim(),
-      message: error instanceof Error ? error.message : String(error),
-    }));
+    if (isDev()) {
+      console.log('[loginAction] role_lookup_failed', JSON.stringify({
+        username: rpcResult.username ?? username.trim(),
+        message: error instanceof Error ? error.message : String(error),
+      }));
+    }
   }
 
   const normalizedUser: User = {
@@ -154,7 +176,9 @@ export async function loginAction(
     role: resolvedRole,
   };
 
-  console.log('[loginAction] user_verified', JSON.stringify({ id: normalizedUser.id, role: normalizedUser.role }));
+  if (isDev()) {
+    console.log('[loginAction] user_verified', JSON.stringify({ id: normalizedUser.id, role: normalizedUser.role }));
+  }
 
   const tokenPayload = {
     sub: normalizedUser.id,
