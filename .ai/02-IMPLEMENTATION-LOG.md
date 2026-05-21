@@ -274,11 +274,14 @@
 - `as any` replaced with type-safe error return in service-ratings API
 - `APP_SUBTITLE` constant added for sidebar subtitle
 
-### SEO Improvements (Deploy #34-37)
+### SEO/PWA Improvements (Deploy #34-39)
 - Meta descriptions: all public routes (index, login, queue-display, service-rating, visitor-form/*)
 - Open Graph tags: index, queue-display, service-rating
 - `public/robots.txt`: allows public routes, disallows /dashboard/ and /api/
 - `public/sitemap.xml`: 3 public URLs with priority and changefreq
+- `public/favicon.ico`: generated from `icon_pst.png`
+- `public/manifest.webmanifest`: app name, theme color, icon links
+- `entry-server.tsx`: theme-color, apple-touch-icon, manifest link
 
 ### Lessons Learned
 9. **Centralized constants pay off** — One file change rebrand the entire app
