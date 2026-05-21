@@ -1,4 +1,4 @@
-import { Title } from '@solidjs/meta';
+import { Title, Meta } from '@solidjs/meta';
 import { createSignal, Show } from 'solid-js';
 import { useAuth } from '~/lib/auth-context';
 import { useTheme } from '~/components/theme-provider';
@@ -38,6 +38,7 @@ export default function LoginPage() {
   return (
     <>
       <Title>Login - {APP_NAME}</Title>
+      <Meta name="description" content={`Login ke ${APP_NAME} ${ORG_FULL}. Sistem manajemen antrean layanan PST.`} />
       <div class="relative flex h-screen w-full items-center justify-center bg-background px-4">
         <button
           type="button"
