@@ -76,7 +76,8 @@
   - Deploy #36 live on production (robots.txt + sitemap.xml for public routes)
   - Deploy #37 live on production (Open Graph meta tags for 3 public pages)
   - Deploy #38 live on production (favicon.ico generated from icon_pst.png)
-  - Latest version: `2f3ed776-7214-4e20-b10f-58b629048221`
+  - Deploy #39 live on production (PWA manifest, apple-touch-icon, theme-color meta)
+  - Latest version: `1adadb00-1ad3-49e6-9b86-3597ec09ac6b`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
