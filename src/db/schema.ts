@@ -208,3 +208,49 @@ export const waBotConfigs = pgTable("WaBotConfig", {
     .notNull()
     .$onUpdate(() => new Date()),
 });
+
+// Display videos for queue-display page (YouTube/Google Drive playlist)
+export const displayVideos = pgTable(
+  "DisplayVideo",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    videoUrl: text("videoUrl").notNull(),
+    videoType: text("videoType").notNull(), // 'youtube' or 'google_drive'
+    isActive: boolean("isActive").notNull().default(true),
+    displayOrder: integer("displayOrder").notNull(),
+    createdAt: timestamp("createdAt", { precision: 3, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updatedAt", { precision: 3, mode: "date" })
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => ({
+    displayOrderIdx: index("DisplayVideo_displayOrder_idx").on(table.displayOrder),
+  })
+);
+
+// Service ratings from visitors (post-service feedback)
+export const serviceRatings = pgTable(
+  "ServiceRating",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    queueId: uuid("queueId")
+      .notNull()
+      .references(() => queues.id, { onDelete: 'cascade' }),
+    adminId: uuid("adminId")
+      .notNull()
+      .references(() => users.id),
+    rating: integer("rating").notNull(), // 1-5 stars
+    feedback: text("feedback"),
+    createdAt: timestamp("createdAt", { precision: 3, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => ({
+    queueIdIdx: index("ServiceRating_queueId_idx").on(table.queueId),
+    adminIdIdx: index("ServiceRating_adminId_idx").on(table.adminId),
+    createdAtIdx: index("ServiceRating_createdAt_idx").on(table.createdAt),
+  })
+);
