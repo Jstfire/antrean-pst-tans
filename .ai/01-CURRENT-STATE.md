@@ -23,9 +23,10 @@
 - **Phase 5 (Frontend WCAG overhaul): IN PROGRESS**
   - Foundation batch: Badge theme fix (blue→orange) ✅
   - High-traffic routes batch: Login (ARIA alert), Queue-display (badge dark mode + menu role), Dashboard (already compliant) ✅
+  - Dashboard routes batch: Services (status indicators + toast dark mode + ARIA alert) ✅
   - Build: 1 timeout (WSL I/O, not write operation), commits successful ✅
-  - Next: Remaining dashboard routes or mobile responsive audit
-- Git commits: 64 total (22 new this session)
+  - Next: Remaining dashboard routes (users, analytics, queue, all-queues, notifications, wa-bot, qrcode, videos, staff-performance)
+- Git commits: 66 total (24 new this session)
 - Documentation: REQUIREMENTS.md + BEST_STAFF_MECHANISM.md created
 - Implementation plan: .hermes/plans/2026-05-21-major-feature-expansion.md
 - `.ai/` folder: 10 files (compliant, 2,784 lines total)
