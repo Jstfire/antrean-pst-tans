@@ -93,7 +93,8 @@
   - Deploy #53 live on production (feat: accessible Suspense fallback in app.tsx)
   - Deploy #54 live on production (fix: ARIA role=menu/menuitem in queue-display + topbar dropdowns)
   - Deploy #55 live on production (fix: role=dialog aria-modal on custom modals in queue + all-queues)
-  - Latest version: `9e8b5acf-e6ec-40d9-a9ea-79b8691b226b`
+  - Deploy #56 live on production (feat: skip-to-content link + sidebar WCAG text-xs + nav aria-label)
+  - Latest version: `e6b8e492-d42f-4d11-9f25-b7aaec3b4c75`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
