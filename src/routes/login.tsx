@@ -79,7 +79,7 @@ export default function LoginPage() {
                 />
 
                 <Show when={error()}>
-                  <div class="rounded-md bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/30 dark:text-red-400">
+                  <div role="alert" class="rounded-md bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/30 dark:text-red-400">
                     {error()}
                   </div>
                 </Show>
