@@ -60,11 +60,12 @@
   - Deploy #20 live on production (DOCX/PDF export)
   - Deploy #21 live on production (print-friendly PDF polish)
   - Deploy #22 live on production (print CSS for analytics + QR code)
-  - Latest version: `dcda5fc9-85bc-4a47-bd20-6906dd34d837`
+  - Deploy #23 live on production (dashboard-wide print CSS rollout)
+  - Latest version: `d08408e2-b649-450e-82b2-557f428dcb99`
   - Domain: `antrean.buseldata.com/*`
-  - Worker startup: 23ms
-  - Production verified: HTTP 200 on `/` and `/dashboard/analytics`
-  - **All features now live: WCAG + CSV + DOCX/PDF export + print polish (3 pages)**
+  - Worker startup: 27ms
+  - Production verified: HTTP 200 on `/dashboard/services` and `/dashboard/users`
+  - **All features now live: WCAG + CSV + DOCX/PDF export + print polish (10 dashboard pages)**
 - **Live QA attempt: TOOL LIMITATION DISCOVERED**
   - Dev server started successfully (HTTP 200 on localhost:3000)
   - Browser DOM snapshot confirms all elements present (login page: heading, inputs, buttons, theme toggle)
