@@ -12,8 +12,11 @@ export const ORG_FULL = 'Badan Pusat Statistik Kabupaten Buton Selatan';
 /** Application name */
 export const APP_NAME = 'Sistem Antrean PST';
 
-/** Full application title */
-export const APP_TITLE = `${APP_NAME} - ${ORG_NAME}`;
+/** Short application title */
+export const APP_TITLE = 'Antrean PST';
 
-/** Short app identifier */
-export const APP_SHORT = 'Antrean PST';
+/** Abbreviated application name */
+export const APP_SHORT = 'PST';
+
+/** Application subtitle shown in sidebar */
+export const APP_SUBTITLE = 'Pelayanan Statistik Terpadu';

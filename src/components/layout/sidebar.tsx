@@ -15,7 +15,7 @@ import {
 } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { cn } from '~/lib/utils';
-import { ORG_NAME, APP_SHORT } from '~/lib/constants';
+import { ORG_NAME, APP_SHORT, APP_SUBTITLE } from '~/lib/constants';
 
 interface NavItem {
   href: string;
@@ -85,7 +85,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
               <img src="/antrean_light.png" alt="Logo Antrean" class="mx-auto mb-2 h-11 w-auto object-contain dark:hidden" />
               <img src="/antrean_dark.png" alt="Logo Antrean" class="mx-auto mb-2 hidden h-11 w-auto object-contain dark:block" />
               <h1 class="text-sm font-semibold tracking-[0.01em] text-foreground">{APP_SHORT}</h1>
-              <p class="mt-1 text-[11px] leading-4 text-muted-foreground">Pelayanan Statistik Terpadu</p>
+              <p class="mt-1 text-[11px] leading-4 text-muted-foreground">{APP_SUBTITLE}</p>
               <p class="text-[11px] leading-4 text-muted-foreground">{ORG_NAME}</p>
             </div>
             <button
