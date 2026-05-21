@@ -1,0 +1,262 @@
+import { Title } from '@solidjs/meta';
+import { createSignal, onMount, Show, For } from 'solid-js';
+import { BarChart3, Download, Star, TrendingUp, Award, Calendar } from 'lucide-solid';
+import { getAdminRatingStats, getAllServiceRatings } from '~/server/api/service-ratings';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
+import { Button } from '~/components/ui/button';
+import { Badge } from '~/components/ui/badge';
+import { useAuth } from '~/lib/auth-context';
+
+interface AdminStats {
+  adminId: string;
+  adminName: string;
+  totalRatings: number;
+  averageRating: number;
+  ratingDistribution: { rating: number; count: number }[];
+  recentFeedback: string[];
+}
+
+interface BestStaffQuarterly {
+  adminId: string;
+  adminName: string;
+  quarter: string;
+  year: number;
+  score: number;
+  totalRatings: number;
+  averageRating: number;
+}
+
+export default function StaffPerformance() {
+  const auth = useAuth();
+  const [loading, setLoading] = createSignal(true);
+  const [stats, setStats] = createSignal<AdminStats[]>([]);
+  const [selectedPeriod, setSelectedPeriod] = createSignal<'month' | 'quarter' | 'year'>('month');
+  const [exporting, setExporting] = createSignal(false);
+
+  const fetchStats = async () => {
+    setLoading(true);
+    try {
+      const result = await getAdminRatingStats();
+      if (result.success) {
+        setStats(result.data);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  onMount(() => {
+    void fetchStats();
+  });
+
+  const calculateQuarterlyBest = (): BestStaffQuarterly | null => {
+    const now = new Date();
+    const currentQuarter = Math.floor(now.getMonth() / 3) + 1;
+    const currentYear = now.getFullYear();
+
+    const qualified = stats().filter((s) => s.totalRatings >= 10);
+    if (qualified.length === 0) return null;
+
+    const best = qualified.reduce((prev, current) => {
+      const prevScore = prev.averageRating * Math.log(prev.totalRatings + 1);
+      const currentScore = current.averageRating * Math.log(current.totalRatings + 1);
+      return currentScore > prevScore ? current : prev;
+    });
+
+    return {
+      adminId: best.adminId,
+      adminName: best.adminName,
+      quarter: `Q${currentQuarter}`,
+      year: currentYear,
+      score: best.averageRating * Math.log(best.totalRatings + 1),
+      totalRatings: best.totalRatings,
+      averageRating: best.averageRating,
+    };
+  };
+
+  const handleExport = async (format: 'docx' | 'pdf') => {
+    setExporting(true);
+    try {
+      // TODO: Implement export functionality
+      alert(`Export ${format.toUpperCase()} akan segera tersedia`);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const bestStaff = calculateQuarterlyBest();
+
+  const isSuperadmin = () => auth.user?.role === 'SUPERADMIN';
+
+  return (
+    <>
+      <Title>Kinerja Petugas - Dashboard</Title>
+      <div class="space-y-6">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <BarChart3 class="h-6 w-6 text-primary" />
+            <div>
+              <h1 class="text-2xl font-semibold">Kinerja Petugas</h1>
+              <p class="text-sm text-muted-foreground">
+                Pantau performa dan rating layanan petugas
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <Button variant="outline" onClick={() => handleExport('docx')} disabled={exporting()}>
+              <Download class="mr-2 h-4 w-4" />
+              Export DOCX
+            </Button>
+            <Button variant="outline" onClick={() => handleExport('pdf')} disabled={exporting()}>
+              <Download class="mr-2 h-4 w-4" />
+              Export PDF
+            </Button>
+          </div>
+        </div>
+
+        <Show when={!isSuperadmin()}>
+          <Card>
+            <CardContent class="py-12 text-center">
+              <p class="text-muted-foreground">
+                Hanya SUPERADMIN yang dapat melihat kinerja petugas
+              </p>
+            </CardContent>
+          </Card>
+        </Show>
+
+        <Show when={isSuperadmin() && bestStaff}>
+          {(staff) => (
+            <Card class="border-2 border-primary/50 bg-primary/5">
+              <CardHeader>
+                <div class="flex items-center gap-2">
+                  <Award class="h-5 w-5 text-primary" />
+                  <CardTitle>Petugas PST Terbaik {staff().quarter} {staff().year}</CardTitle>
+                </div>
+                <CardDescription>
+                  Berdasarkan rating rata-rata dan jumlah layanan
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-2xl font-bold text-primary">{staff().adminName}</h3>
+                    <div class="mt-2 flex items-center gap-4 text-sm text-muted-foreground">
+                      <div class="flex items-center gap-1">
+                        <Star class="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                        <span class="font-medium">{staff().averageRating.toFixed(2)}</span>
+                      </div>
+                      <div>{staff().totalRatings} rating</div>
+                      <div>Skor: {staff().score.toFixed(2)}</div>
+                    </div>
+                  </div>
+                  <TrendingUp class="h-12 w-12 text-primary opacity-50" />
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </Show>
+
+        <Show when={isSuperadmin()}>
+          <div class="flex gap-4">
+            <Button
+              variant={selectedPeriod() === 'month' ? 'default' : 'outline'}
+              onClick={() => setSelectedPeriod('month')}
+            >
+              <Calendar class="mr-2 h-4 w-4" />
+              Bulanan
+            </Button>
+            <Button
+              variant={selectedPeriod() === 'quarter' ? 'default' : 'outline'}
+              onClick={() => setSelectedPeriod('quarter')}
+            >
+              <Calendar class="mr-2 h-4 w-4" />
+              Triwulan
+            </Button>
+            <Button
+              variant={selectedPeriod() === 'year' ? 'default' : 'outline'}
+              onClick={() => setSelectedPeriod('year')}
+            >
+              <Calendar class="mr-2 h-4 w-4" />
+              Tahunan
+            </Button>
+          </div>
+        </Show>
+
+        <Show when={isSuperadmin()}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Statistik Petugas</CardTitle>
+              <CardDescription>
+                Rating dan performa per petugas (periode: {selectedPeriod()})
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Show
+                when={!loading() && stats().length > 0}
+                fallback={
+                  <div class="py-12 text-center text-muted-foreground">
+                    {loading() ? 'Memuat data...' : 'Belum ada data rating'}
+                  </div>
+                }
+              >
+                <div class="space-y-4">
+                  <For each={stats()}>
+                    {(admin) => (
+                      <div class="rounded-lg border p-4">
+                        <div class="flex items-start justify-between">
+                          <div class="flex-1">
+                            <h3 class="font-semibold">{admin.adminName}</h3>
+                            <div class="mt-2 flex items-center gap-4 text-sm">
+                              <div class="flex items-center gap-1">
+                                <Star class="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                                <span class="font-medium">{admin.averageRating.toFixed(2)}</span>
+                              </div>
+                              <Badge variant="secondary">{admin.totalRatings} rating</Badge>
+                            </div>
+                            <div class="mt-3 flex gap-1">
+                              <For each={[1, 2, 3, 4, 5]}>
+                                {(rating) => {
+                                  const dist = admin.ratingDistribution.find((d) => d.rating === rating);
+                                  const count = dist?.count || 0;
+                                  const percentage = admin.totalRatings > 0 ? (count / admin.totalRatings) * 100 : 0;
+                                  return (
+                                    <div class="flex-1">
+                                      <div class="mb-1 text-xs text-muted-foreground">{rating}★</div>
+                                      <div class="h-2 overflow-hidden rounded-full bg-muted">
+                                        <div
+                                          class="h-full bg-primary"
+                                          style={{ width: `${percentage}%` }}
+                                        />
+                                      </div>
+                                      <div class="mt-1 text-xs text-muted-foreground">{count}</div>
+                                    </div>
+                                  );
+                                }}
+                              </For>
+                            </div>
+                            <Show when={admin.recentFeedback.length > 0}>
+                              <div class="mt-3">
+                                <p class="text-xs font-medium text-muted-foreground">Feedback Terbaru:</p>
+                                <For each={admin.recentFeedback.slice(0, 2)}>
+                                  {(feedback) => (
+                                    <p class="mt-1 text-xs italic text-muted-foreground">
+                                      "{feedback}"
+                                    </p>
+                                  )}
+                                </For>
+                              </div>
+                            </Show>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </For>
+                </div>
+              </Show>
+            </CardContent>
+          </Card>
+        </Show>
+      </div>
+    </>
+  );
+}
