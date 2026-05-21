@@ -6,6 +6,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
+import { ORG_NAME } from '~/lib/constants';
 
 interface TrackingData {
   id: string;
@@ -133,7 +134,7 @@ export default function TrackQueuePage() {
 
   return (
     <>
-      <Title>Status Antrean - PST BPS Buton Selatan</Title>
+      <Title>Status Antrean - PST {ORG_NAME}</Title>
       <div class="relative flex min-h-screen items-center justify-center bg-background px-4 py-8">
         {/* Theme toggle */}
         <button
