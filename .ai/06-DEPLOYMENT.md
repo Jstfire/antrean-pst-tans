@@ -172,17 +172,17 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 45  
+**Total deployments:** 46  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `130cdb1f-4fe3-4665-adc3-ba22675c57b9` (Deploy #45)
+- Version: `47121daa-a93a-4d47-9082-38696bf8dc79` (Deploy #46)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: PWA manifest maskable icon purpose
+- Changes: refactor hardcoded ORG_FULL → constant in visitor-form
 
-**See `08-FILES-CHANGED.md` for full deployment log (#1-45).**
+**See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 
 ---
 
