@@ -172,17 +172,17 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 39  
+**Total deployments:** 40  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `1adadb00-1ad3-49e6-9b86-3597ec09ac6b` (Deploy #39)
+- Version: `302c5192-1924-475f-bcae-98401c04a6a5` (Deploy #40)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: PWA manifest, apple-touch-icon, theme-color meta
+- Changes: a11y localize aria-label 'Toggle theme' → 'Ganti tema'
 
-**See `08-FILES-CHANGED.md` for full deployment log (#1-39).**
+**See `08-FILES-CHANGED.md` for full deployment log (#1-40).**
 
 ---
 
