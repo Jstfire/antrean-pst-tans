@@ -178,7 +178,7 @@ export default function StaffPerformance() {
               </p>
             </div>
           </div>
-          <div class="flex gap-2">
+          <div class="flex gap-2 no-print">
             <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting()}>
               <Download class="mr-2 h-4 w-4" />
               Export CSV
