@@ -43,6 +43,9 @@ export default function LoginPage() {
       <Meta property="og:description" content="Sistem manajemen antrean layanan PST untuk pelayanan publik yang lebih tertib dan terukur." />
       <Meta property="og:type" content="website" />
       <Meta property="og:url" content="https://antrean.buseldata.com/" />
+      <Meta name="twitter:card" content="summary" />
+      <Meta name="twitter:title" content={`${APP_NAME} ${ORG_FULL}`} />
+      <Meta name="twitter:description" content="Sistem manajemen antrean layanan PST untuk pelayanan publik yang lebih tertib dan terukur." />
       <div class="relative flex h-screen w-full items-center justify-center bg-background px-4">
         <button
           type="button"

@@ -76,6 +76,9 @@ export default function ServiceRating() {
       <Meta property="og:description" content={`Berikan penilaian untuk layanan PST ${ORG_NAME}. Rating bintang 1-5.`} />
       <Meta property="og:type" content="website" />
       <Meta property="og:url" content="https://antrean.buseldata.com/service-rating" />
+      <Meta name="twitter:card" content="summary" />
+      <Meta name="twitter:title" content={`Nilai Layanan - ${ORG_NAME}`} />
+      <Meta name="twitter:description" content={`Berikan penilaian untuk layanan PST ${ORG_NAME}. Rating bintang 1-5.`} />
       <div class="flex min-h-screen items-center justify-center bg-background p-4">
         <Card class="w-full max-w-md">
           <Show
