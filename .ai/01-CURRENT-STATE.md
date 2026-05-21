@@ -88,7 +88,8 @@
   - Deploy #48 live on production (refactor: replace alert() with toast in staff-performance)
   - Deploy #49 live on production (fix: localize theme toggle title to Indonesian in topbar)
   - Deploy #50 live on production (style: align textarea focus ring with warm brown theme)
-  - Latest version: `dd38fdf9-4299-4ac6-a8d2-52eda86f4b35`
+  - Deploy #51 live on production (style: replace raw gray classes with theme tokens)
+  - Latest version: `eb916bee-6243-4336-a574-4873647f2980`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`

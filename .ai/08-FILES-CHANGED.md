@@ -89,7 +89,8 @@
 || 47 | fix: all remaining TypeScript errors (analytics, service-rating, videos, staff-performance, queue-display) | `5c14dc7f` | ✅ |
 || 48 | refactor: replace alert() with toast notification in staff-performance | `d53e2457` | ✅ |
 || 49 | fix: localize theme toggle title to Indonesian in topbar | `64940780` | ✅ |
-|| 50 | style: align textarea focus ring with warm brown theme (#C96B2C) | `dd38fdf9` | ✅ CURRENT |
+|| 50 | style: align textarea focus ring with warm brown theme (#C96B2C) | `dd38fdf9` | ✅ |
+|| 51 | style: replace raw gray classes with theme tokens in topbar/data-table/notifications | `eb916bee` | ✅ CURRENT |
 
 ---
 
