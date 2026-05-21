@@ -79,25 +79,14 @@
   - Deploy #39 live on production (PWA manifest, apple-touch-icon, theme-color meta)
   - Deploy #40 live on production (a11y: localize aria-label 'Toggle theme' → 'Ganti tema')
   - Deploy #41 live on production (fix: service-rating.tsx type error + docs sync)
-  - Deploy #42 live on production (fix: staff-performance-export invalid serviceId join + Date filters)
-  - Deploy #43 live on production (feat: Twitter Card meta tags for 3 public routes)
-  - Deploy #44 live on production (feat: sitemap.xml add /login - 4 URLs total)
-  - Deploy #45 live on production (feat: PWA manifest maskable icon purpose)
-  - Deploy #46 live on production (refactor: hardcoded ORG_FULL → constant in visitor-form)
-  - Deploy #47 live on production (fix: all remaining TypeScript errors resolved - 0 tsc errors)
-  - Deploy #48 live on production (refactor: replace alert() with toast in staff-performance)
-  - Deploy #49 live on production (fix: localize theme toggle title to Indonesian in topbar)
-  - Deploy #50 live on production (style: align textarea focus ring with warm brown theme)
-  - Deploy #51 live on production (style: replace raw gray classes with theme tokens)
-  - Deploy #52 live on production (feat: security headers - HSTS, X-Frame, X-Content-Type, Referrer, Permissions)
-  - Deploy #53 live on production (feat: accessible Suspense fallback in app.tsx)
-  - Deploy #54 live on production (fix: ARIA role=menu/menuitem in queue-display + topbar dropdowns)
-  - Deploy #55 live on production (fix: role=dialog aria-modal on custom modals in queue + all-queues)
+  - Deploy #42-#49: TypeScript fixes, toast refactor, localization, theme polish, sitemap, PWA manifest
+  - Deploy #50-#55: Gray token sweep, security headers (HSTS/X-Frame/X-Content-Type/Referrer/Permissions), Suspense fallback, ARIA menu/dialog roles
   - Deploy #56 live on production (feat: skip-to-content link + sidebar WCAG text-xs + nav aria-label)
   - Deploy #57 live on production (fix: replace sub-12px text classes with text-xs WCAG)
   - Deploy #58 live on production (feat: aria-live polite + icon button aria-labels)
   - Deploy #59 live on production (fix: clipboard write failure handling for tracking links)
-  - Latest version: `3d7e28b8-1191-4c2c-b698-b778e40939f7`
+  - Deploy #60 live on production (security: remove sensitive console.log from auth.ts)
+  - Latest version: `a57ac633-bb92-4a39-8a55-f7c04673929f`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
