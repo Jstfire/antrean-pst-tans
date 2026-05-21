@@ -225,6 +225,15 @@ export default function QueuePage() {
   return (
     <>
       <Title>Manajemen Antrean - Antrean PST</Title>
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+          .bg-card { background: white !important; }
+          .border { border-color: #e5e7eb !important; }
+          .shadow-sm { box-shadow: none !important; }
+        }
+      `}</style>
       <div class="space-y-3 p-4">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
