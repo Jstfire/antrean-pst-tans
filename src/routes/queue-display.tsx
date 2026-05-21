@@ -8,6 +8,7 @@ import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
 import { useTheme } from '~/components/theme-provider';
 import { getJakartaDayBounds } from '~/lib/jakarta-date';
+import { ORG_NAME } from '~/lib/constants';
 
 function todayBounds() {
   return getJakartaDayBounds();
@@ -138,8 +139,8 @@ export default function QueueDisplay() {
 
   return (
     <>
-      <Title>Informasi Antrean - BPS Buton Selatan</Title>
-      <Meta name="description" content="Pantau nomor antrean layanan PST BPS Buton Selatan secara real-time. Lihat antrean aktif, petugas yang bertugas, dan video informasi." />
+      <Title>Informasi Antrean - {ORG_NAME}</Title>
+      <Meta name="description" content={`Pantau nomor antrean layanan PST ${ORG_NAME} secara real-time. Lihat antrean aktif, petugas yang bertugas, dan video informasi.`} />
       <div class="flex min-h-screen flex-col overflow-x-hidden bg-background p-4 md:p-8">
         <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div class="ml-0 flex items-center gap-4 md:ml-5">

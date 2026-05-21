@@ -5,6 +5,7 @@ import { Star, Send, CheckCircle } from 'lucide-solid';
 import { submitServiceRating } from '~/server/api/service-ratings';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
+import { ORG_NAME } from '~/lib/constants';
 
 export default function ServiceRating() {
   const navigate = useNavigate();
@@ -69,8 +70,8 @@ export default function ServiceRating() {
 
   return (
     <>
-      <Title>Nilai Layanan - BPS Buton Selatan</Title>
-      <Meta name="description" content="Berikan penilaian dan feedback untuk layanan PST BPS Buton Selatan. Rating bintang 1-5 dan komentar untuk meningkatkan kualitas pelayanan." />
+      <Title>Nilai Layanan - {ORG_NAME}</Title>
+      <Meta name="description" content={`Berikan penilaian dan feedback untuk layanan PST ${ORG_NAME}. Rating bintang 1-5 dan komentar untuk meningkatkan kualitas pelayanan.`} />
       <div class="flex min-h-screen items-center justify-center bg-background p-4">
         <Card class="w-full max-w-md">
           <Show
