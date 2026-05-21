@@ -106,8 +106,8 @@
 - Git commits: 42 clean commits (now 50 total)
 - Security audit: JWT_SECRET hardcoded fallback found (documented)
 - Bundle analysis: Client 1.3M, Server 2.2M (reasonable)
-- Accessibility: Basic semantic HTML good, full WCAG needs manual test
-- Mobile: Poor responsiveness (2/10), documented for user decision
+- Accessibility: Full WCAG pass completed (2026-05-21, Deploy #18)
+- Mobile: Fully responsive — previous "2/10" was based on old codebase; overhaul fixed all issues
 - Working tree: clean
 
 ---
