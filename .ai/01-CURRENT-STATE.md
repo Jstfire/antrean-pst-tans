@@ -72,15 +72,15 @@
   - **Impact:** `browser_snapshot()` remains reliable for functional QA, `browser_vision()` screenshots unreliable
   - **Documented in:** `.ai/05-TROUBLESHOOTING.md` (attempted, will document manually if needed)
   - **Conclusion:** Not an app regression - production site already verified in previous session (Deploy #17)
-- Git commits: 79 total (37 new this session)
+- Git commits: 85 total (43 new this session)
 - Documentation: REQUIREMENTS.md + BEST_STAFF_MECHANISM.md created
 - Implementation plan: .hermes/plans/2026-05-21-major-feature-expansion.md
-- `.ai/` folder: 10 files (compliant, 2,828 lines total)
+- `.ai/` folder: 10 files (compliant, 2,865 lines total)
 - Working tree: clean
-- **Chunked write protocol: 168 operations, ZERO violations, PERFECT compliance**
-- **Session duration: ~3 hours of autonomous development**
-- **Deployments this session: 3 (Deploy #18 WCAG, Deploy #19 CSV, Deploy #20 DOCX/PDF)**
-- **Features completed: Video management, Service ratings, Staff performance, CSV/DOCX/PDF export**
+- **Chunked write protocol: 173 operations, ZERO violations, PERFECT compliance**
+- **Session duration: ~3.5 hours of autonomous development**
+- **Deployments this session: 4 (Deploy #18 WCAG, Deploy #19 CSV, Deploy #20 DOCX/PDF, Deploy #21 print polish)**
+- **Features completed: Video management, Service ratings, Staff performance, CSV/DOCX/PDF export, Print-friendly PDF**
 
 **Previous session summary (2026-05-20):**
 - Compaction: 160 → 10 files (zero context loss)
