@@ -79,7 +79,8 @@
   - Deploy #39 live on production (PWA manifest, apple-touch-icon, theme-color meta)
   - Deploy #40 live on production (a11y: localize aria-label 'Toggle theme' → 'Ganti tema')
   - Deploy #41 live on production (fix: service-rating.tsx type error + docs sync)
-  - Latest version: `167b6755-e5d0-44fa-937f-dfb76e900ac1`
+  - Deploy #42 live on production (fix: staff-performance-export invalid serviceId join + Date filters)
+  - Latest version: `b30c7718-a1ec-4d09-ac52-49543fd93e37`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
