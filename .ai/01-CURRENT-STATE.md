@@ -124,10 +124,10 @@
 
 **Status:** ✅ PRODUCTION-READY AND VERIFIED
 
-**Current version:** `c9f119b7-ea72-4cfa-a07a-e6652775ecf3` (Deploy #17)
+**Current version:** `302c5192-1924-475f-bcae-98401c04a6a5` (Deploy #40)
 **Domain:** https://antrean.buseldata.com  
-**Deployment date:** 2026-05-20  
-**Deployment count:** 17 (100% success rate)
+**Deployment date:** 2026-05-21  
+**Deployment count:** 40 (100% success rate)
 
 **Verification:**
 - ✅ Light mode verified with screenshot
