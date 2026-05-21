@@ -172,8 +172,15 @@ These differences are intentional and approved:
 ```
 src/
 ├── routes/              # File-based routing
-│   ├── login.tsx        # Public login page
+│   ├── index.tsx        # Public login page
+│   ├── login.tsx        # Login (alternate)
 │   ├── queue-display.tsx # Public queue display
+│   ├── service-rating.tsx # Public service rating form
+│   ├── visitor-form/    # Visitor form flow
+│   │   ├── [uuid].tsx
+│   │   ├── preload.tsx
+│   │   ├── preload/[uuid].tsx
+│   │   └── track.tsx
 │   └── dashboard/       # Protected dashboard routes
 │       ├── index.tsx    # Dashboard landing
 │       ├── queue.tsx    # Queue management
@@ -183,11 +190,21 @@ src/
 │       ├── users.tsx
 │       ├── notifications.tsx
 │       ├── wa-bot.tsx
-│       └── qrcode.tsx
+│       ├── qrcode.tsx
+│       ├── videos.tsx   # Video management (NEW)
+│       ├── staff-performance.tsx # Staff metrics (NEW)
+│       └── ui-showcase.tsx
 ├── components/
-│   └── ui/              # Reusable UI components
+│   ├── ui/              # Reusable UI components
+│   ├── layout/          # Sidebar, topbar, dashboard layout
+│   └── queue/           # Queue-specific components
 ├── lib/                 # Utilities and helpers
+│   ├── constants.ts     # Centralized branding constants (NEW)
+│   ├── auth-context.tsx
+│   ├── utils.ts
+│   └── jakarta-date.ts
 └── server/              # Server-side code
+    └── api/             # API handlers
 ```
 
 ---
