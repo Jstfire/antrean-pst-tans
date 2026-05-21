@@ -6,6 +6,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
+import { APP_SHORT } from '~/lib/constants';
 type SelectOption = { value: string; label: string };
 
 interface SubmitSuccess {
@@ -91,7 +92,7 @@ export default function VisitorFormPage() {
 
   return (
     <>
-      <Title>Form Pengunjung PST - Antrean PST</Title>
+      <Title>Form Pengunjung PST - {APP_SHORT}</Title>
       <div class="relative flex min-h-screen items-center justify-center bg-background px-4 py-8">
         <button
           type="button"

@@ -86,7 +86,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
               <img src="/antrean_dark.png" alt="Logo Antrean" class="mx-auto mb-2 hidden h-11 w-auto object-contain dark:block" />
               <h1 class="text-sm font-semibold tracking-[0.01em] text-foreground">{APP_SHORT}</h1>
               <p class="mt-1 text-[11px] leading-4 text-muted-foreground">Pelayanan Statistik Terpadu</p>
-              <p class="text-[11px] leading-4 text-muted-foreground">BPS Kabupaten Buton Selatan</p>
+              <p class="text-[11px] leading-4 text-muted-foreground">{ORG_NAME}</p>
             </div>
             <button
               class="rounded-md p-1 hover:bg-muted lg:hidden"

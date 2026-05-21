@@ -6,7 +6,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
-import { ORG_NAME } from '~/lib/constants';
+import { ORG_NAME, APP_SHORT } from '~/lib/constants';
 
 interface TrackingData {
   id: string;
@@ -162,7 +162,7 @@ export default function TrackQueuePage() {
           <Card>
             <CardHeader class="text-center">
               <CardTitle class="text-xl text-primary">Status Antrean</CardTitle>
-              <CardDescription>BPS Kabupaten Buton Selatan</CardDescription>
+              <CardDescription>{ORG_NAME}</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} class="space-y-4">
