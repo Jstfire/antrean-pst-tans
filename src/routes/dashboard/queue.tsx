@@ -325,7 +325,7 @@ export default function QueuePage() {
         </div>
 
         <Show when={continueCandidate()}>
-          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]">
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]" role="dialog" aria-modal="true" aria-label="Lanjut ke pengunjung berikutnya">
             <div class="w-full max-w-md rounded-md border border-input/90 bg-background p-6 shadow-[0_18px_40px_-24px_rgba(36,24,16,0.6)]">
               <h3 class="text-base font-medium leading-snug">Lanjut ke Pengunjung Berikutnya?</h3>
               <div class="space-y-2 py-4">
@@ -342,7 +342,7 @@ export default function QueuePage() {
         </Show>
 
         <Show when={remindQueue()}>
-          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]">
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]" role="dialog" aria-modal="true" aria-label="Kirim pengingat SKD">
             <div class="w-full max-w-lg rounded-md border border-input/90 bg-background p-6 shadow-[0_18px_40px_-24px_rgba(36,24,16,0.6)]">
               <h3 class="text-base font-medium leading-snug">Kirim Pengingat SKD</h3>
               <div class="space-y-4 py-4">
