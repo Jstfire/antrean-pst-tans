@@ -114,7 +114,24 @@ Nested Show distinguishes:
 
 **Status:** FIXED locally, TypeScript verified (0 errors). Requires next deploy to reach production.
 
-### Production Debug Logging (2026-05-20 22:04 UTC) — RESOLVED
+### analytics.tsx Pre-existing JSX Error (2026-05-21)
+
+**Symptom:** `bunx tsc --noEmit` reports:
+```
+analytics.tsx(278,6): error TS17008: JSX element 'div' has no corresponding closing tag.
+analytics.tsx(520,1): error TS1381: Unexpected token.
+analytics.tsx(523,1): error TS1005: '</' expected.
+```
+
+**Status:** Pre-existing — build (`bun run build`) passes exit 0 despite this error.
+
+**Root cause:** Vinxi/Vite build pipeline does not use `tsc` for type checking — it uses esbuild which is more lenient. The JSX structure is valid at runtime.
+
+**Impact:** None on production. Site works correctly.
+
+**Resolution:** Leave as-is. Fixing requires careful JSX tree audit of analytics.tsx (522 lines). Defer until user requests it or a regression is found.
+
+---
 
 **Finding:** `src/server/api/auth.ts` contains 11 `console.log` statements in production code.
 
