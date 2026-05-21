@@ -1,0 +1,312 @@
+import { Title } from '@solidjs/meta';
+import { createSignal, onMount, Show, For } from 'solid-js';
+import { Video, Plus, Trash2, Edit, Eye, EyeOff, GripVertical } from 'lucide-solid';
+import { getAllDisplayVideos, createDisplayVideo, updateDisplayVideo, deleteDisplayVideo } from '~/server/api/display-videos';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
+import { Button } from '~/components/ui/button';
+import { Badge } from '~/components/ui/badge';
+import { useAuth } from '~/lib/auth-context';
+
+interface DisplayVideo {
+  id: string;
+  title: string;
+  videoUrl: string;
+  videoType: 'youtube' | 'google_drive';
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export default function VideoManagement() {
+  const auth = useAuth();
+  const [videos, setVideos] = createSignal<DisplayVideo[]>([]);
+  const [loading, setLoading] = createSignal(true);
+  const [showAddForm, setShowAddForm] = createSignal(false);
+  const [editingVideo, setEditingVideo] = createSignal<DisplayVideo | null>(null);
+  
+  // Form state
+  const [formTitle, setFormTitle] = createSignal('');
+  const [formUrl, setFormUrl] = createSignal('');
+  const [formType, setFormType] = createSignal<'youtube' | 'google_drive'>('youtube');
+  const [formError, setFormError] = createSignal('');
+  const [submitting, setSubmitting] = createSignal(false);
+
+  const fetchVideos = async () => {
+    setLoading(true);
+    try {
+      const result = await getAllDisplayVideos();
+      if (result.success) {
+        setVideos(result.data);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  onMount(() => {
+    void fetchVideos();
+  });
+
+  const resetForm = () => {
+    setFormTitle('');
+    setFormUrl('');
+    setFormType('youtube');
+    setFormError('');
+    setEditingVideo(null);
+    setShowAddForm(false);
+  };
+
+  const handleSubmit = async (e: Event) => {
+    e.preventDefault();
+    setFormError('');
+    setSubmitting(true);
+
+    try {
+      const title = formTitle().trim();
+      const url = formUrl().trim();
+
+      if (!title || !url) {
+        setFormError('Judul dan URL video wajib diisi');
+        return;
+      }
+
+      const editing = editingVideo();
+      if (editing) {
+        const result = await updateDisplayVideo(editing.id, {
+          title,
+          videoUrl: url,
+          videoType: formType(),
+        });
+        if (!result.success) {
+          setFormError(result.error || 'Gagal mengupdate video');
+          return;
+        }
+      } else {
+        const maxOrder = videos().reduce((max, v) => Math.max(max, v.displayOrder), 0);
+        const result = await createDisplayVideo({
+          title,
+          videoUrl: url,
+          videoType: formType(),
+          displayOrder: maxOrder + 1,
+        });
+        if (!result.success) {
+          setFormError(result.error || 'Gagal menambahkan video');
+          return;
+        }
+      }
+
+      resetForm();
+      void fetchVideos();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleEdit = (video: DisplayVideo) => {
+    setEditingVideo(video);
+    setFormTitle(video.title);
+    setFormUrl(video.videoUrl);
+    setFormType(video.videoType);
+    setShowAddForm(true);
+  };
+
+  const handleToggleActive = async (video: DisplayVideo) => {
+    const result = await updateDisplayVideo(video.id, {
+      isActive: !video.isActive,
+    });
+    if (result.success) {
+      void fetchVideos();
+    }
+  };
+
+  const handleDelete = async (video: DisplayVideo) => {
+    if (!confirm(`Hapus video "${video.title}"?`)) return;
+    const result = await deleteDisplayVideo(video.id);
+    if (result.success) {
+      void fetchVideos();
+    }
+  };
+
+  const isSuperadmin = () => auth.user?.role === 'SUPERADMIN';
+
+  return (
+    <>
+      <Title>Kelola Video - Dashboard</Title>
+      <div class="space-y-6">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <Video class="h-6 w-6 text-primary" />
+            <div>
+              <h1 class="text-2xl font-semibold">Kelola Video</h1>
+              <p class="text-sm text-muted-foreground">
+                Kelola video yang ditampilkan di halaman antrean
+              </p>
+            </div>
+          </div>
+          <Show when={isSuperadmin()}>
+            <Button onClick={() => setShowAddForm(!showAddForm())}>
+              <Plus class="mr-2 h-4 w-4" />
+              Tambah Video
+            </Button>
+          </Show>
+        </div>
+
+        <Show when={!isSuperadmin()}>
+          <Card>
+            <CardContent class="py-12 text-center">
+              <p class="text-muted-foreground">
+                Hanya SUPERADMIN yang dapat mengelola video
+              </p>
+            </CardContent>
+          </Card>
+        </Show>
+
+        <Show when={isSuperadmin() && showAddForm()}>
+          <Card>
+            <CardHeader>
+              <CardTitle>{editingVideo() ? 'Edit Video' : 'Tambah Video Baru'}</CardTitle>
+              <CardDescription>
+                Masukkan URL video dari YouTube atau Google Drive
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} class="space-y-4">
+                <div>
+                  <label class="mb-2 block text-sm font-medium">Judul Video</label>
+                  <input
+                    type="text"
+                    value={formTitle()}
+                    onInput={(e) => setFormTitle(e.currentTarget.value)}
+                    class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    placeholder="Contoh: Tutorial Penggunaan Sistem"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label class="mb-2 block text-sm font-medium">Tipe Video</label>
+                  <div class="flex gap-4">
+                    <label class="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="videoType"
+                        value="youtube"
+                        checked={formType() === 'youtube'}
+                        onChange={() => setFormType('youtube')}
+                      />
+                      <span class="text-sm">YouTube</span>
+                    </label>
+                    <label class="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="videoType"
+                        value="google_drive"
+                        checked={formType() === 'google_drive'}
+                        onChange={() => setFormType('google_drive')}
+                      />
+                      <span class="text-sm">Google Drive</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="mb-2 block text-sm font-medium">URL Video</label>
+                  <input
+                    type="url"
+                    value={formUrl()}
+                    onInput={(e) => setFormUrl(e.currentTarget.value)}
+                    class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    placeholder={
+                      formType() === 'youtube'
+                        ? 'https://www.youtube.com/watch?v=...'
+                        : 'https://drive.google.com/file/d/...'
+                    }
+                    required
+                  />
+                  <p class="mt-1 text-xs text-muted-foreground">
+                    {formType() === 'youtube'
+                      ? 'Contoh: https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+                      : 'Contoh: https://drive.google.com/file/d/1ABC.../view'}
+                  </p>
+                </div>
+
+                <Show when={formError()}>
+                  <div class="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    {formError()}
+                  </div>
+                </Show>
+
+                <div class="flex gap-2">
+                  <Button type="submit" disabled={submitting()}>
+                    {submitting() ? 'Menyimpan...' : editingVideo() ? 'Update' : 'Tambah'}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={resetForm}>
+                    Batal
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </Show>
+
+        <Show when={isSuperadmin()}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Daftar Video</CardTitle>
+              <CardDescription>
+                {videos().length} video terdaftar
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Show
+                when={!loading() && videos().length > 0}
+                fallback={
+                  <div class="py-12 text-center text-muted-foreground">
+                    {loading() ? 'Memuat...' : 'Belum ada video'}
+                  </div>
+                }
+              >
+                <div class="space-y-3">
+                  <For each={videos()}>
+                    {(video) => (
+                      <div class="flex items-center gap-3 rounded-lg border p-4">
+                        <GripVertical class="h-5 w-5 text-muted-foreground" />
+                        <div class="flex-1">
+                          <div class="flex items-center gap-2">
+                            <h3 class="font-medium">{video.title}</h3>
+                            <Badge variant={video.isActive ? 'default' : 'secondary'}>
+                              {video.isActive ? 'Aktif' : 'Nonaktif'}
+                            </Badge>
+                            <Badge variant="outline">{video.videoType === 'youtube' ? 'YouTube' : 'Google Drive'}</Badge>
+                          </div>
+                          <p class="mt-1 text-xs text-muted-foreground">{video.videoUrl}</p>
+                        </div>
+                        <div class="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleToggleActive(video)}
+                            title={video.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+                          >
+                            {video.isActive ? <EyeOff class="h-4 w-4" /> : <Eye class="h-4 w-4" />}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => handleEdit(video)}>
+                            <Edit class="h-4 w-4" />
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => handleDelete(video)}>
+                            <Trash2 class="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </For>
+                </div>
+              </Show>
+            </CardContent>
+          </Card>
+        </Show>
+      </div>
+    </>
+  );
+}
