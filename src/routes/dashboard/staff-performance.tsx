@@ -3,6 +3,7 @@ import { createSignal, onMount, Show, For } from 'solid-js';
 import { BarChart3, Download, Star, TrendingUp, Award, Calendar } from 'lucide-solid';
 import { getAdminRatingStats, getAllServiceRatings } from '~/server/api/service-ratings';
 import { exportStaffPerformanceCSV } from '~/server/api/staff-performance-export';
+import { APP_SHORT } from '~/lib/constants';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
@@ -159,7 +160,7 @@ export default function StaffPerformance() {
 
   return (
     <>
-      <Title>Kinerja Petugas - Dashboard</Title>
+      <Title>Kinerja Petugas - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }

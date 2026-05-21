@@ -3,6 +3,7 @@ import { createSignal, onMount, Show, For } from 'solid-js';
 import { Video, Plus, Trash2, Edit, Eye, EyeOff, GripVertical } from 'lucide-solid';
 import { getAllDisplayVideos, createDisplayVideo, updateDisplayVideo, deleteDisplayVideo } from '~/server/api/display-videos';
 import { detectVideoMetadata } from '~/server/api/video-metadata';
+import { APP_SHORT } from '~/lib/constants';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
@@ -160,7 +161,7 @@ export default function VideoManagement() {
 
   return (
     <>
-      <Title>Kelola Video - Dashboard</Title>
+      <Title>Kelola Video - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }
