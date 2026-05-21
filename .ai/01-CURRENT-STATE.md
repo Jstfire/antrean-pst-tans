@@ -85,7 +85,8 @@
   - Deploy #45 live on production (feat: PWA manifest maskable icon purpose)
   - Deploy #46 live on production (refactor: hardcoded ORG_FULL → constant in visitor-form)
   - Deploy #47 live on production (fix: all remaining TypeScript errors resolved - 0 tsc errors)
-  - Latest version: `5c14dc7f-b4da-4618-b00c-9db13af04424`
+  - Deploy #48 live on production (refactor: replace alert() with toast in staff-performance)
+  - Latest version: `d53e2457-b1cd-426a-94ff-b8d5c42a8535`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`

@@ -86,7 +86,8 @@
 || 43 | Twitter Card meta tags for 3 public routes | `a35858b4` | ✅ |
 || 44 | sitemap.xml: add /login (4 URLs total) | `66ffb325` | ✅ |
 || 45 | PWA manifest: add maskable icon purpose | `130cdb1f` | ✅ |
-|| 47 | fix: all remaining TypeScript errors (analytics, service-rating, videos, staff-performance, queue-display) | `5c14dc7f` | ✅ CURRENT |
+|| 47 | fix: all remaining TypeScript errors (analytics, service-rating, videos, staff-performance, queue-display) | `5c14dc7f` | ✅ |
+|| 48 | refactor: replace alert() with toast notification in staff-performance | `d53e2457` | ✅ CURRENT |
 
 ---
 
