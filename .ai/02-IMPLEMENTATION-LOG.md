@@ -269,8 +269,16 @@
 - Removed 4 unused deps: `@tanstack/solid-query`, `date-fns-tz`, `rollup-plugin-visualizer`, `tinymce`
 - Removed dead file: `src/routes/__root.tsx`
 - README.md updated to current deploy version
-- CHANGELOG.md updated with v2.0.0 entry
-- `08-FILES-CHANGED.md` deployment log updated to Deploy #32
+- CHANGELOG.md updated with v2.0.0 entry + [Unreleased] section
+- `08-FILES-CHANGED.md` deployment log updated to Deploy #37
+- `as any` replaced with type-safe error return in service-ratings API
+- `APP_SUBTITLE` constant added for sidebar subtitle
+
+### SEO Improvements (Deploy #34-37)
+- Meta descriptions: all public routes (index, login, queue-display, service-rating, visitor-form/*)
+- Open Graph tags: index, queue-display, service-rating
+- `public/robots.txt`: allows public routes, disallows /dashboard/ and /api/
+- `public/sitemap.xml`: 3 public URLs with priority and changefreq
 
 ### Lessons Learned
 9. **Centralized constants pay off** — One file change rebrand the entire app
