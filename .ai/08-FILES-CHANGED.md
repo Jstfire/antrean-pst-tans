@@ -80,7 +80,8 @@
 || 37 | Open Graph meta tags (3 public pages) | `7bb63cd1` | ✅ |
 || 38 | favicon.ico from icon_pst.png | `2f3ed776` | ✅ |
 || 39 | PWA manifest + theme-color meta | `1adadb00` | ✅ |
-|| 40 | a11y: localize aria-label Ganti tema | `302c5192` | ✅ CURRENT |
+|| 40 | a11y: localize aria-label Ganti tema | `302c5192` | ✅ |
+|| 41 | service-rating.tsx type fix + docs sync | `167b6755` | ✅ CURRENT |
 
 ---
 

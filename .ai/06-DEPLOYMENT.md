@@ -172,17 +172,17 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 40  
+**Total deployments:** 41  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `302c5192-1924-475f-bcae-98401c04a6a5` (Deploy #40)
+- Version: `167b6755-e5d0-44fa-937f-dfb76e900ac1` (Deploy #41)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: a11y localize aria-label 'Toggle theme' → 'Ganti tema'
+- Changes: service-rating.tsx type fix + docs sync
 
-**See `08-FILES-CHANGED.md` for full deployment log (#1-40).**
+**See `08-FILES-CHANGED.md` for full deployment log (#1-41).**
 
 ---
 
