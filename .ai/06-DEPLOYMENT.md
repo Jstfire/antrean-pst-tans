@@ -172,29 +172,17 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 12  
+**Total deployments:** 37  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `eae4f20a-64af-4ccd-951b-1c45cc77adee`
-- Date: 2026-05-20
+- Version: `7bb63cd1-ee18-4c52-8e97-f923c4751c9c` (Deploy #37)
+- Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: Accessibility fix (aria-label on toggle)
+- Changes: Open Graph meta tags for 3 public pages
 
-**Previous deployments:**
-1. Batch 1: Foundation components
-2. Batch 2: Public routes + dashboard landing
-3. Batch 3: Queue management
-4. Batch 4: All queues
-5. Batch 5: Analytics
-6. Batch 6: Services
-7. Batch 7: Users
-8. Batch 8: Notifications
-9. Batch 9: WA Bot
-10. Batch 10: QR Code
-11. Batch 11: Consistency sweep
-12. Accessibility fix (current)
+**See `08-FILES-CHANGED.md` for full deployment log (#1-37).**
 
 ---
 
