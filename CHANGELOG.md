@@ -46,6 +46,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `aria-live="polite"` added to queue-display live update areas (Antrean Berikutnya + Sedang Dilayani)
 - `aria-label` added to icon-only Edit/Delete buttons in videos dashboard
 - `navigator.clipboard.writeText` wrapped in try/catch in queue + all-queues to surface errors via toast instead of silent failure
+- Sensitive `console.log` statements removed from `auth.ts` (were logging username + password length even in dev mode)
 
 ## [2.0.0] - 2026-05-21
 
