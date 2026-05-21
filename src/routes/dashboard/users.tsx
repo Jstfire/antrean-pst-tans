@@ -115,6 +115,15 @@ const UsersPage: Component = () => {
   return (
     <>
       <Title>Kelola Admin - Antrean PST</Title>
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+          .bg-card { background: white !important; }
+          .border { border-color: #e5e7eb !important; }
+          .shadow-sm { box-shadow: none !important; }
+        }
+      `}</style>
       <div class="space-y-5">
       <div class="flex flex-col gap-2">
         <h2 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">Kelola Admin</h2>
