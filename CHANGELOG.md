@@ -38,6 +38,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Security headers added and live-verified: HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
 - Raw gray Tailwind classes replaced with design tokens in topbar, DataTable, and notifications
 - Textarea focus ring aligned with warm brown theme token (`#C96B2C`)
+- Accessible Suspense fallback added to root app shell
+- Dropdown menu semantics improved with `role="menu"` / `role="menuitem"` in queue-display and topbar user menu
 
 ## [2.0.0] - 2026-05-21
 
