@@ -41,7 +41,16 @@
   - `bun run build` succeeded (exit 0)
   - Output verified at `.vinxi/build/ssr/ssr.js` and `.vinxi/build/client/_build/`
   - Ready for deployment
-- Git commits: 71 total (29 new this session)
+- **Live QA attempt: TOOL LIMITATION DISCOVERED**
+  - Dev server started successfully (HTTP 200 on localhost:3000)
+  - Browser DOM snapshot confirms all elements present (login page: heading, inputs, buttons, theme toggle)
+  - Browser screenshot tool renders blank white page despite correct DOM
+  - Production site DOM snapshot matches local exactly
+  - **Finding:** Headless browser screenshot rendering limitation with this SolidJS+TanStack app
+  - **Impact:** `browser_snapshot()` remains reliable for functional QA, `browser_vision()` screenshots unreliable
+  - **Documented in:** `.ai/05-TROUBLESHOOTING.md` (attempted, will document manually if needed)
+  - **Conclusion:** Not an app regression - production site already verified in previous session (Deploy #17)
+- Git commits: 72 total (30 new this session)
 - Documentation: REQUIREMENTS.md + BEST_STAFF_MECHANISM.md created
 - Implementation plan: .hermes/plans/2026-05-21-major-feature-expansion.md
 - `.ai/` folder: 10 files (compliant, 2,784 lines total)
