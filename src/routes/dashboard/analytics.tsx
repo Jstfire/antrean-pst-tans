@@ -300,10 +300,10 @@ const AnalyticsPage: Component = () => {
               onChange={(v) => handleRangeChange(v as TimeRange)}
               placeholder="Pilih rentang waktu"
             />
-          </div>
-          <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+          <div class="flex flex-wrap gap-2 no-print">
             <Button
-              onClick={() => loadAnalytics()}
+              variant="outline"
+              onClick={handleRefresh}
               disabled={analyticsLoading()}
               class="flex h-9 shrink-0 items-center gap-2 px-3"
             >
