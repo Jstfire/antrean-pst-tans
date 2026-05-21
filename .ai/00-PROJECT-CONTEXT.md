@@ -102,6 +102,7 @@ bunx wrangler rollback <version-id>
 **Public routes (no auth):**
 - `/` - Login page
 - `/queue-display` - Public queue display
+- `/service-rating` - Public service rating form
 - `/visitor-form/[uuid]` - Visitor form
 - `/visitor-form/preload`, `/visitor-form/preload/[uuid]`, `/visitor-form/track`
 
@@ -113,6 +114,8 @@ bunx wrangler rollback <version-id>
 - `/dashboard/notifications` - Notifications (all authenticated users)
 - `/dashboard/qrcode` - QR code generator (all authenticated users)
 - `/dashboard/wa-bot` - WA Bot config (all authenticated users)
+- `/dashboard/videos` - Video management (all authenticated users)
+- `/dashboard/staff-performance` - Staff performance metrics (all authenticated users)
 - `/dashboard/ui-showcase` - UI showcase (all authenticated users)
 
 **SUPERADMIN-only routes:**
