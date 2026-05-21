@@ -84,7 +84,46 @@
 
 ---
 
-## Change Categories
+## New Files Added (Session 2026-05-21)
+
+### Routes (3 new)
+| File | Purpose |
+|------|---------|
+| `src/routes/service-rating.tsx` | Public service rating form (1-5 stars) |
+| `src/routes/dashboard/videos.tsx` | Video management admin page |
+| `src/routes/dashboard/staff-performance.tsx` | Staff performance metrics + export |
+
+### Server API (4 new)
+| File | Purpose |
+|------|---------|
+| `src/server/api/display-videos.ts` | Video CRUD API (169 lines) |
+| `src/server/api/service-ratings.ts` | Rating submission + retrieval API |
+| `src/server/api/staff-performance-export.ts` | CSV export API (SUPERADMIN only) |
+| `src/server/api/video-metadata.ts` | YouTube/GDrive auto-title detection |
+
+### Library (1 new)
+| File | Purpose |
+|------|---------|
+| `src/lib/constants.ts` | Centralized branding constants (ORG_NAME, APP_NAME, etc.) |
+
+### Public Assets (4 new)
+| File | Purpose |
+|------|---------|
+| `public/robots.txt` | SEO: allow public, disallow /dashboard/ /api/ |
+| `public/sitemap.xml` | SEO: 3 public URLs with priority |
+| `public/favicon.ico` | Browser tab icon (generated from icon_pst.png) |
+| `public/manifest.webmanifest` | PWA manifest: name, theme color, icons |
+
+### Modified (Session 2026-05-21)
+| File | Changes |
+|------|---------|
+| `src/entry-server.tsx` | theme-color meta, apple-touch-icon, manifest link |
+| `src/server/api/auth.ts` | All debug logs gated behind `isDev()` |
+| `src/components/layout/sidebar.tsx` | Uses `APP_SUBTITLE` constant |
+| `README.md` | Updated to current deploy version |
+| `CHANGELOG.md` | v2.0.0 entry + [Unreleased] section |
+
+---
 
 ### Typography Changes
 - All page titles: `text-2xl font-bold` → `text-[1.75rem] font-semibold leading-tight tracking-[-0.01em]`
