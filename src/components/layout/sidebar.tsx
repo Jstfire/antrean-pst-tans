@@ -15,6 +15,7 @@ import {
 } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { cn } from '~/lib/utils';
+import { ORG_NAME } from '~/lib/constants';
 
 interface NavItem {
   href: string;
@@ -121,7 +122,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
         {/* Footer */}
         <div class="border-t border-input/90 px-4 py-3 text-[11px] lg:px-5">
           <p class="text-xs text-muted-foreground">
-            BPS Buton Selatan
+            {ORG_NAME}
           </p>
         </div>
       </aside>
