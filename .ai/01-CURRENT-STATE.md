@@ -94,7 +94,8 @@
   - Deploy #54 live on production (fix: ARIA role=menu/menuitem in queue-display + topbar dropdowns)
   - Deploy #55 live on production (fix: role=dialog aria-modal on custom modals in queue + all-queues)
   - Deploy #56 live on production (feat: skip-to-content link + sidebar WCAG text-xs + nav aria-label)
-  - Latest version: `e6b8e492-d42f-4d11-9f25-b7aaec3b4c75`
+  - Deploy #57 live on production (fix: replace sub-12px text classes with text-xs WCAG)
+  - Latest version: `3a42cdda-45ad-49b0-9391-d853fd3f9544`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
