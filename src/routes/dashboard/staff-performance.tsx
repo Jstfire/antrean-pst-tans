@@ -87,8 +87,8 @@ export default function StaffPerformance() {
         const quarter = Math.ceil(month / 3);
 
         const params: any = { period, year };
-        if (period === 'monthly') params.month = month;
-        if (period === 'quarterly') params.quarter = quarter;
+        if (period === 'month') params.month = month;
+        if (period === 'quarter') params.quarter = quarter;
 
         const result = await exportStaffPerformanceCSV(params);
         
