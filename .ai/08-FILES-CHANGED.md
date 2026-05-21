@@ -93,7 +93,8 @@
 || 51 | style: replace raw gray classes with theme tokens in topbar/data-table/notifications | `eb916bee` | ✅ |
 || 52 | feat: security headers (HSTS, X-Frame, X-Content-Type, Referrer, Permissions) | `7f1b0099` | ✅ |
 || 53 | feat: accessible Suspense fallback in app.tsx | `991ed833` | ✅ |
-|| 54 | fix: ARIA role=menu/menuitem in queue-display + topbar dropdowns | `15f85aeb` | ✅ CURRENT |
+|| 54 | fix: ARIA role=menu/menuitem in queue-display + topbar dropdowns | `15f85aeb` | ✅ |
+|| 55 | fix: role=dialog aria-modal on custom modals in queue + all-queues | `9e8b5acf` | ✅ CURRENT |
 
 ---
 
