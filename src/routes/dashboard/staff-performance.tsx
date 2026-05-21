@@ -144,7 +144,9 @@ export default function StaffPerformance() {
         URL.revokeObjectURL(url);
       }
     } catch (error) {
-      console.error('Export error:', error);
+      if (import.meta.env.DEV) {
+        console.error('Export error:', error);
+      }
       alert('Gagal mengekspor data');
     } finally {
       setExporting(false);
