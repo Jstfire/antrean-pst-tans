@@ -184,19 +184,22 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 - `tailwindcss`: Core CSS framework, used via config (not direct import)
 - `qrcode`: Used in QR code generation page
 
-**POTENTIALLY UNUSED (requires verification):**
-- `@tanstack/solid-query`: May be unused (no query hooks found in codebase)
-- `date-fns-tz`: Timezone utilities (date-fns used, but not tz variant)
-- `rollup-plugin-visualizer`: Bundle analyzer (dev tool, may be unused)
-- `tinymce`: Rich text editor (no TinyMCE components found)
+**REMOVED AFTER MANUAL VERIFICATION (2026-05-21):**
+- `@tanstack/solid-query`: no `createQuery`, `useQuery`, or `useMutation` usage found
+- `date-fns-tz`: no `formatInTimeZone`, `utcToZonedTime`, or `zonedTimeToUtc` usage found
+- `rollup-plugin-visualizer`: no `visualizer()` usage found
+- `tinymce`: no TinyMCE imports/components found
 
-**Recommendation:**
-- Keep all build-related deps (autoprefixer, postcss, tailwindcss)
+**Retained false positives:**
+- Keep build-related deps (autoprefixer, postcss, tailwindcss)
 - Keep Supabase and qrcode (verified usage)
-- Review: @tanstack/solid-query, date-fns-tz, tinymce, rollup-plugin-visualizer
-- Safe to remove if verified unused: ~50KB bundle size reduction
 
-**Conclusion:** Most flagged deps are false positives. Manual review needed for 4 packages.
+**Verification:**
+- `bun remove @tanstack/solid-query date-fns-tz rollup-plugin-visualizer tinymce`
+- `bun run build` passed (exit 0)
+- Deployed in Deploy #30 (`7c12fb72-a13b-422b-b344-7adafaa435f8`)
+
+**Conclusion:** Dependency audit resolved. Four verified-unused deps removed safely.
 
 ---
 
