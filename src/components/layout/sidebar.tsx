@@ -85,10 +85,12 @@ const Sidebar: Component<SidebarProps> = (props) => {
               <img src="/antrean_light.png" alt="Logo Antrean" class="mx-auto mb-2 h-11 w-auto object-contain dark:hidden" />
               <img src="/antrean_dark.png" alt="Logo Antrean" class="mx-auto mb-2 hidden h-11 w-auto object-contain dark:block" />
               <h1 class="text-sm font-semibold tracking-[0.01em] text-foreground">{APP_SHORT}</h1>
-              <p class="mt-1 text-[11px] leading-4 text-muted-foreground">{APP_SUBTITLE}</p>
-              <p class="text-[11px] leading-4 text-muted-foreground">{ORG_NAME}</p>
+              <p class="mt-1 text-xs leading-4 text-muted-foreground">{APP_SUBTITLE}</p>
+              <p class="text-xs leading-4 text-muted-foreground">{ORG_NAME}</p>
             </div>
             <button
+              type="button"
+              aria-label="Tutup menu navigasi"
               class="rounded-md p-1 hover:bg-muted lg:hidden"
               onClick={() => props.onClose()}
             >
@@ -98,7 +100,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
         </div>
 
         {/* Navigation */}
-        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 lg:px-4">
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 lg:px-4" aria-label="Navigasi dashboard">
           <For each={filteredItems()}>
             {(item) => (
               <A
