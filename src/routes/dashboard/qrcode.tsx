@@ -60,7 +60,7 @@ const QRCodePage: Component = () => {
               />
             </div>
 
-            <Button onClick={handleDownload}>
+            <Button onClick={handleDownload} class="no-print">
               <Download class="mr-2 h-5 w-5" />
               Download QR Code
             </Button>
