@@ -10,7 +10,8 @@
     {
       "src": "/icon_pst.png",
       "sizes": "any",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "maskable any"
     },
     {
       "src": "/favicon.ico",
