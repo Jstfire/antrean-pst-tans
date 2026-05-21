@@ -31,6 +31,7 @@
     - Client-side generation (Cloudflare Workers compatible)
     - Print-friendly CSS added for clean PDF output
     - Export buttons hidden in print output
+    - Print polish extended to analytics + QR code + services + users + all-queues + queue + videos
     - Build: Passed (42s, exit 0)
 - **Phase 4 (Admin Management): BLOCKED ⏸️**
   - Requirement: "Add all users as admin"
