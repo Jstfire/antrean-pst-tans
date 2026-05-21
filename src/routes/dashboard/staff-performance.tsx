@@ -102,9 +102,46 @@ export default function StaffPerformance() {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+      } else if (format === 'pdf') {
+        // PDF via browser print dialog
+        window.print();
       } else {
-        // DOCX/PDF placeholder
-        alert(`Export ${format.toUpperCase()} akan segera tersedia`);
+        // DOCX: generate HTML table and download as .doc (MS Word compatible)
+        const data = stats();
+        if (!data.length) {
+          alert('Tidak ada data untuk diekspor');
+          return;
+        }
+        const period = selectedPeriod();
+        const now = new Date();
+        const periodLabel = period === 'month' 
+          ? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+          : period === 'quarter' 
+            ? `${now.getFullYear()}-Q${Math.ceil((now.getMonth() + 1) / 3)}`
+            : `${now.getFullYear()}`;
+
+        const html = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+          <head><meta charset="utf-8"><title>Kinerja Petugas ${periodLabel}</title></head>
+          <body>
+            <h1>Laporan Kinerja Petugas PST</h1>
+            <p>Periode: ${periodLabel}</p>
+            <table border="1" cellpadding="4" cellspacing="0">
+              <tr><th>Nama Petugas</th><th>Total Rating</th><th>Rata-rata</th><th>Distribusi (1-5)</th></tr>
+              ${data.map(s => `<tr><td>${s.adminName}</td><td>${s.totalRatings}</td><td>${s.averageRating.toFixed(2)}</td><td>${s.ratingDistribution.map(d => `${d.rating}★:${d.count}`).join(', ')}</td></tr>`).join('')}
+            </table>
+            <p><em>Diekspor pada: ${new Date().toLocaleString('id-ID')}</em></p>
+          </body></html>`;
+
+        const blob = new Blob([html], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kinerja-petugas-${periodLabel}.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
       }
     } catch (error) {
       console.error('Export error:', error);
