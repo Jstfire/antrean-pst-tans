@@ -339,10 +339,10 @@ export default function VideoManagement() {
                           >
                             {video.isActive ? <EyeOff class="h-4 w-4" /> : <Eye class="h-4 w-4" />}
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => handleEdit(video)}>
+                          <Button size="sm" variant="ghost" onClick={() => handleEdit(video)} aria-label="Edit video">
                             <Edit class="h-4 w-4" />
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => handleDelete(video)}>
+                          <Button size="sm" variant="ghost" onClick={() => handleDelete(video)} aria-label="Hapus video">
                             <Trash2 class="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
