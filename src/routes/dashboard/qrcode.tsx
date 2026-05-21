@@ -23,6 +23,15 @@ const QRCodePage: Component = () => {
   return (
     <>
       <Title>QR Code PST BPS Buton Selatan - Antrean PST</Title>
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+          .bg-card { background: white !important; }
+          .border { border-color: #e5e7eb !important; }
+          .shadow-sm { box-shadow: none !important; }
+        }
+      `}</style>
       <Show
         when={!isLoading()}
         fallback={
