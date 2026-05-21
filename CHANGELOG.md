@@ -27,6 +27,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `as any` type cast replaced with proper type-safe error return in service-ratings API
 - All `.ai/` documentation synchronized with current state
 
+### Fixed
+- `analytics.tsx`: missing `handleRefresh` function + unclosed Select wrapper div
+- `service-rating.tsx`: `useSearchParams` returns `string | string[]` — normalize all params
+- `videos.tsx`: `result.error?.message` instead of `result.error` (object not string)
+- `staff-performance.tsx`: use new `getAllAdminRatingStats()` + remove `import.meta.env.DEV`
+- `queue-display.tsx`: SolidJS `Show` typing — `when={!videoError() ? currentVideo() : null}`
+- `service-ratings.ts`: add `getAllAdminRatingStats()` for staff performance dashboard
+- TypeScript: 0 errors (`bunx tsc --noEmit` fully clean)
+
 ## [2.0.0] - 2026-05-21
 
 ### Added
