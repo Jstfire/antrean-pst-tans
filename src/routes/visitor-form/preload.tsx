@@ -1,4 +1,4 @@
-import { Title } from '@solidjs/meta';
+import { Title, Meta } from '@solidjs/meta';
 import { useNavigate, useSearchParams } from '@solidjs/router';
 import { onCleanup, onMount } from 'solid-js';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
@@ -28,6 +28,7 @@ export default function VisitorFormPreloadPage() {
   return (
     <>
       <Title>Memuat Data Antrean - PST {ORG_NAME}</Title>
+      <Meta name="description" content={`Memuat data antrean layanan PST ${ORG_NAME}. Mohon tunggu sebentar.`} />
       <div class="flex min-h-screen items-center justify-center bg-background px-4">
         <Card class="w-full max-w-md">
           <CardHeader class="text-center">

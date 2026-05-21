@@ -1,4 +1,4 @@
-import { Title } from '@solidjs/meta';
+import { Title, Meta } from '@solidjs/meta';
 import { createSignal, createEffect, Show } from 'solid-js';
 import { useSearchParams } from '@solidjs/router';
 import { trackQueue, updateSkdStatus } from '~/server/api/visitor';
@@ -135,6 +135,7 @@ export default function TrackQueuePage() {
   return (
     <>
       <Title>Status Antrean - PST {ORG_NAME}</Title>
+      <Meta name="description" content={`Cek status nomor antrean layanan PST ${ORG_NAME}. Pantau posisi antrean Anda secara real-time.`} />
       <div class="relative flex min-h-screen items-center justify-center bg-background px-4 py-8">
         {/* Theme toggle */}
         <button

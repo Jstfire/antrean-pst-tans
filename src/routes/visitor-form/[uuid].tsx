@@ -1,4 +1,4 @@
-import { Title } from '@solidjs/meta';
+import { Title, Meta } from '@solidjs/meta';
 import { createSignal, Show, onMount } from 'solid-js';
 import { useParams } from '@solidjs/router';
 import { validateQrUuid, getActiveServices, submitVisitorForm } from '~/server/api/visitor';
@@ -6,7 +6,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
-import { APP_SHORT } from '~/lib/constants';
+import { APP_SHORT, ORG_NAME } from '~/lib/constants';
 type SelectOption = { value: string; label: string };
 
 interface SubmitSuccess {
@@ -93,6 +93,7 @@ export default function VisitorFormPage() {
   return (
     <>
       <Title>Form Pengunjung PST - {APP_SHORT}</Title>
+      <Meta name="description" content={`Isi form pengunjung layanan PST ${ORG_NAME}. Daftarkan kunjungan Anda untuk mendapatkan nomor antrean.`} />
       <div class="relative flex min-h-screen items-center justify-center bg-background px-4 py-8">
         <button
           type="button"
