@@ -71,7 +71,8 @@
   - Deploy #31 live on production (dashboard index Title tag, remove __root.tsx, CHANGELOG v2.0.0)
   - Deploy #32 live on production (APP_SUBTITLE constant in sidebar, README updated to Deploy #31)
   - Deploy #33 live on production (type-safety fix, docs updates, route inventory, project structure)
-  - Latest version: `80a81ab3-c4fc-4a92-8102-011ee550aedd`
+  - Deploy #34 live on production (SEO meta description for `/login` route)
+  - Latest version: `6a57c94d-4bc3-4669-bbaa-7dabbbed4bbd`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
