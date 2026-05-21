@@ -1,4 +1,4 @@
-import { Title } from '@solidjs/meta';
+import { Title, Meta } from '@solidjs/meta';
 import { createSignal, Show, For } from 'solid-js';
 import { useNavigate, useSearchParams } from '@solidjs/router';
 import { Star, Send, CheckCircle } from 'lucide-solid';
@@ -70,6 +70,7 @@ export default function ServiceRating() {
   return (
     <>
       <Title>Nilai Layanan - BPS Buton Selatan</Title>
+      <Meta name="description" content="Berikan penilaian dan feedback untuk layanan PST BPS Buton Selatan. Rating bintang 1-5 dan komentar untuk meningkatkan kualitas pelayanan." />
       <div class="flex min-h-screen items-center justify-center bg-background p-4">
         <Card class="w-full max-w-md">
           <Show
