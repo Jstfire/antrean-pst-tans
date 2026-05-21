@@ -90,7 +90,8 @@
   - Deploy #50 live on production (style: align textarea focus ring with warm brown theme)
   - Deploy #51 live on production (style: replace raw gray classes with theme tokens)
   - Deploy #52 live on production (feat: security headers - HSTS, X-Frame, X-Content-Type, Referrer, Permissions)
-  - Latest version: `7f1b0099-7696-4bac-8e10-929c0119c578`
+  - Deploy #53 live on production (feat: accessible Suspense fallback in app.tsx)
+  - Latest version: `991ed833-2ff5-46e5-a7eb-171d61d02518`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
