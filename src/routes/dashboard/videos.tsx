@@ -161,6 +161,15 @@ export default function VideoManagement() {
   return (
     <>
       <Title>Kelola Video - Dashboard</Title>
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+          .bg-card { background: white !important; }
+          .border { border-color: #e5e7eb !important; }
+          .shadow-sm { box-shadow: none !important; }
+        }
+      `}</style>
       <div class="space-y-6">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
