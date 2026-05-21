@@ -75,15 +75,15 @@
   - **Impact:** `browser_snapshot()` remains reliable for functional QA, `browser_vision()` screenshots unreliable
   - **Documented in:** `.ai/05-TROUBLESHOOTING.md` (attempted, will document manually if needed)
   - **Conclusion:** Not an app regression - production site already verified in previous session (Deploy #17)
-- Git commits: 91 total (49 new this session)
+- Git commits: 99 total (57 new this session)
 - Documentation: REQUIREMENTS.md + BEST_STAFF_MECHANISM.md created
 - Implementation plan: .hermes/plans/2026-05-21-major-feature-expansion.md
-- `.ai/` folder: 10 files (compliant, 2,866 lines total)
+- `.ai/` folder: 10 files (compliant, 2,868 lines total)
 - Working tree: clean
-- **Chunked write protocol: 179 operations, ZERO violations, PERFECT compliance**
-- **Session duration: ~4 hours of autonomous development**
-- **Deployments this session: 5 (Deploy #18 WCAG, Deploy #19 CSV, Deploy #20 DOCX/PDF, Deploy #21 print polish, Deploy #22 analytics+QR print)**
-- **Features completed: Video management, Service ratings, Staff performance, CSV/DOCX/PDF export, Print-friendly PDF (3 pages)**
+- **Chunked write protocol: 186 operations, ZERO violations, PERFECT compliance**
+- **Session duration: ~4.5 hours of autonomous development**
+- **Deployments this session: 6 (Deploy #18 WCAG, Deploy #19 CSV, Deploy #20 DOCX/PDF, Deploy #21 print polish, Deploy #22 analytics+QR print, Deploy #23 dashboard-wide print)**
+- **Features completed: Video management, Service ratings, Staff performance, CSV/DOCX/PDF export, Dashboard-wide print polish (10 pages)**
 
 **Previous session summary (2026-05-20):**
 - Compaction: 160 → 10 files (zero context loss)
