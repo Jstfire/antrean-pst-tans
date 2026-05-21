@@ -230,8 +230,9 @@ const UsersPage: Component = () => {
       <Show when={toast()}>
         {(currentToast) => (
           <div
-            class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium text-white shadow-lg ${
-              currentToast().type === 'success' ? 'bg-green-600' : 'bg-red-600'
+            role="alert"
+            class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium shadow-lg ${
+              currentToast().type === 'success' ? 'bg-green-600 text-white dark:bg-green-500' : 'bg-red-600 text-white dark:bg-red-500'
             }`}
           >
             {currentToast().message}
