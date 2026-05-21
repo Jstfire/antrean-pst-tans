@@ -57,7 +57,7 @@ export default function ServiceRating() {
           navigate('/queue-display');
         }, 3000);
       } else {
-        setError(result.error || 'Gagal mengirim rating');
+        setError(result.error?.message || 'Gagal mengirim rating');
       }
     } catch (err) {
       setError('Terjadi kesalahan saat mengirim rating');
