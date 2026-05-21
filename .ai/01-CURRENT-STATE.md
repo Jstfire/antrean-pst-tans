@@ -86,7 +86,8 @@
   - Deploy #58 live on production (feat: aria-live polite + icon button aria-labels)
   - Deploy #59 live on production (fix: clipboard write failure handling for tracking links)
   - Deploy #60 live on production (security: remove sensitive console.log from auth.ts)
-  - Latest version: `a57ac633-bb92-4a39-8a55-f7c04673929f`
+  - Deploy #61 live on production (security: remove username from auth debug logs)
+  - Latest version: `619de40f-80a7-400a-a4a2-cd0d4f7477c5`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
