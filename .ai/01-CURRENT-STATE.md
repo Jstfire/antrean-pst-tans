@@ -47,13 +47,14 @@
   - Output verified at `.vinxi/build/ssr/ssr.js` and `.vinxi/build/client/_build/`
   - Ready for deployment
 - **Deployment: COMPLETE ✅**
-  - Deploy #18 live on production
-  - Version: `48dad90b-12ec-48ac-afaf-22dc2d0a97cc`
+  - Deploy #18 live on production (WCAG fixes)
+  - Deploy #19 live on production (CSV export feature)
+  - Latest version: `823eebc1-f234-4115-bd7d-8d939c6d9afd`
   - Domain: `antrean.buseldata.com/*`
-  - 122 assets uploaded (2.64 sec)
-  - Worker startup: 34ms
-  - Production verified: HTTP 200 on `/` and `/queue-display`
-  - **All WCAG fixes now live in production**
+  - 9 new assets + 143 existing (1.82 sec)
+  - Worker startup: 26ms
+  - Production verified: HTTP 200 on `/` and `/dashboard/staff-performance`
+  - **All WCAG fixes + CSV export now live in production**
 - **Live QA attempt: TOOL LIMITATION DISCOVERED**
   - Dev server started successfully (HTTP 200 on localhost:3000)
   - Browser DOM snapshot confirms all elements present (login page: heading, inputs, buttons, theme toggle)
