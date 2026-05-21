@@ -64,10 +64,6 @@ async function fetchAuthUserByUsername(username: string): Promise<AuthUserRow | 
     return null;
   }
 
-  if (isDev()) {
-    console.log('[loginAction] auth_lookup_query', JSON.stringify({ username: normalizedUsername }));
-  }
-
   const encodedUsername = `eq.${JSON.stringify(normalizedUsername).slice(1, -1)}`;
 
   
@@ -153,13 +149,8 @@ export async function loginAction(
   let resolvedRole: User['role'] = 'ADMIN';
   try {
     resolvedRole = await resolvePrimaryRoleForUsername(rpcResult.username ?? username.trim());
-  } catch (error) {
-    if (isDev()) {
-      console.log('[loginAction] role_lookup_failed', JSON.stringify({
-        username: rpcResult.username ?? username.trim(),
-        message: error instanceof Error ? error.message : String(error),
-      }));
-    }
+  } catch {
+    // role lookup failed — default to ADMIN
   }
 
   const normalizedUser: User = {
