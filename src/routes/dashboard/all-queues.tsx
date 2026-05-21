@@ -161,6 +161,15 @@ export default function AllQueuesPage() {
   return (
     <>
       <Title>Semua Antrean - Antrean PST</Title>
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+          .bg-card { background: white !important; }
+          .border { border-color: #e5e7eb !important; }
+          .shadow-sm { box-shadow: none !important; }
+        }
+      `}</style>
       <div class="space-y-3 p-4">
           <div>
             <h1 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">Semua Antrean</h1>
