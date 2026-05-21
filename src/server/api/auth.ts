@@ -93,9 +93,6 @@ async function fetchAuthUserByUsername(username: string): Promise<AuthUserRow | 
   }
 
   const data = (await response.json()) as AuthUserRow[];
-  if (isDev()) {
-    console.log('[loginAction] supabase_result', JSON.stringify({ count: data.length, hasPassword: data[0]?.password?.length > 0 }));
-  }
   return data[0] ?? null;
 }
 
@@ -103,10 +100,6 @@ export async function loginAction(
   username: string,
   password: string
 ): Promise<ApiResponse<{ user: User }>> {
-  if (isDev()) {
-    console.log('[loginAction] start', JSON.stringify({ username, passwordLength: password?.length ?? 0 }));
-  }
-
   const validation = validateInput(LoginSchema, { username, password });
   if (!validation.success) {
     if (isDev()) {
