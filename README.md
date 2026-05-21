@@ -53,8 +53,11 @@ Comprehensive documentation is available in the `.ai/` folder (10 files).
 ```
 src/
 ├── routes/              # File-based routing
-│   ├── login.tsx        # Public login page
+│   ├── index.tsx        # Public login page
+│   ├── login.tsx        # Login (alternate route)
 │   ├── queue-display.tsx # Public queue display
+│   ├── service-rating.tsx # Public service rating
+│   ├── visitor-form/    # Visitor form flow
 │   └── dashboard/       # Protected dashboard routes
 ├── components/
 │   └── ui/              # Reusable UI components
