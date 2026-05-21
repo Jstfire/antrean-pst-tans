@@ -75,7 +75,9 @@
 || 32 | APP_SUBTITLE constant + README | `25276b9f` | ✅ |
 || 33 | Type-safety fix + docs sync | `80a81ab3` | ✅ |
 || 34 | SEO meta for /login route | `6a57c94d` | ✅ |
-|| 35 | SEO meta for visitor-form routes | `34570da5` | ✅ CURRENT |
+|| 35 | SEO meta for visitor-form routes | `34570da5` | ✅ |
+|| 36 | robots.txt + sitemap.xml | `be5b44dc` | ✅ |
+|| 37 | Open Graph meta tags (3 public pages) | `7bb63cd1` | ✅ CURRENT |
 
 ---
 
