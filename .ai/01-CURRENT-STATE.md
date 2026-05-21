@@ -41,6 +41,14 @@
   - `bun run build` succeeded (exit 0)
   - Output verified at `.vinxi/build/ssr/ssr.js` and `.vinxi/build/client/_build/`
   - Ready for deployment
+- **Deployment: COMPLETE ✅**
+  - Deploy #18 live on production
+  - Version: `48dad90b-12ec-48ac-afaf-22dc2d0a97cc`
+  - Domain: `antrean.buseldata.com/*`
+  - 122 assets uploaded (2.64 sec)
+  - Worker startup: 34ms
+  - Production verified: HTTP 200 on `/` and `/queue-display`
+  - **All WCAG fixes now live in production**
 - **Live QA attempt: TOOL LIMITATION DISCOVERED**
   - Dev server started successfully (HTTP 200 on localhost:3000)
   - Browser DOM snapshot confirms all elements present (login page: heading, inputs, buttons, theme toggle)
