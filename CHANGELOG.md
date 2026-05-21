@@ -35,6 +35,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `queue-display.tsx`: SolidJS `Show` typing — `when={!videoError() ? currentVideo() : null}`
 - `service-ratings.ts`: add `getAllAdminRatingStats()` for staff performance dashboard
 - TypeScript: 0 errors (`bunx tsc --noEmit` fully clean)
+- Security headers added and live-verified: HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
+- Raw gray Tailwind classes replaced with design tokens in topbar, DataTable, and notifications
+- Textarea focus ring aligned with warm brown theme token (`#C96B2C`)
 
 ## [2.0.0] - 2026-05-21
 
