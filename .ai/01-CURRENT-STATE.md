@@ -96,7 +96,8 @@
   - Deploy #56 live on production (feat: skip-to-content link + sidebar WCAG text-xs + nav aria-label)
   - Deploy #57 live on production (fix: replace sub-12px text classes with text-xs WCAG)
   - Deploy #58 live on production (feat: aria-live polite + icon button aria-labels)
-  - Latest version: `c0e0395b-0944-4d29-bb94-613de2d7725c`
+  - Deploy #59 live on production (fix: clipboard write failure handling for tracking links)
+  - Latest version: `3d7e28b8-1191-4c2c-b698-b778e40939f7`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
