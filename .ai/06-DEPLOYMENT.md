@@ -172,17 +172,17 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 42  
+**Total deployments:** 43  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `b30c7718-a1ec-4d09-ac52-49543fd93e37` (Deploy #42)
+- Version: `a35858b4-8c67-4371-9436-663857ffa8fc` (Deploy #43)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: staff-performance-export fix serviceId join + Date filters
+- Changes: Twitter Card meta tags for 3 public routes
 
-**See `08-FILES-CHANGED.md` for full deployment log (#1-42).**
+**See `08-FILES-CHANGED.md` for full deployment log (#1-43).**
 
 ---
 
