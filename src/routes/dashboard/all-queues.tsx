@@ -314,7 +314,7 @@ export default function AllQueuesPage() {
         </Show>
 
         <Show when={toast()}>
-          <div class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium text-white shadow-lg ${toast()!.type === 'success' ? 'bg-green-600' : toast()!.type === 'error' ? 'bg-red-600' : 'bg-orange-600'}`}>{toast()!.message}</div>
+          <div role="alert" class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium shadow-lg ${toast()!.type === 'success' ? 'bg-green-600 text-white dark:bg-green-500' : toast()!.type === 'error' ? 'bg-red-600 text-white dark:bg-red-500' : 'bg-orange-600 text-white dark:bg-orange-500'}`}>{toast()!.message}</div>
         </Show>
       </div>
     </>
