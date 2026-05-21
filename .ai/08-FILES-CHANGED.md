@@ -85,7 +85,8 @@
 || 42 | staff-performance-export: fix serviceId join + Date filters | `b30c7718` | ✅ |
 || 43 | Twitter Card meta tags for 3 public routes | `a35858b4` | ✅ |
 || 44 | sitemap.xml: add /login (4 URLs total) | `66ffb325` | ✅ |
-|| 45 | PWA manifest: add maskable icon purpose | `130cdb1f` | ✅ CURRENT |
+|| 45 | PWA manifest: add maskable icon purpose | `130cdb1f` | ✅ |
+|| 46 | refactor: hardcoded ORG_FULL → constant in visitor-form | `47121daa` | ✅ CURRENT |
 
 ---
 

@@ -83,7 +83,8 @@
   - Deploy #43 live on production (feat: Twitter Card meta tags for 3 public routes)
   - Deploy #44 live on production (feat: sitemap.xml add /login - 4 URLs total)
   - Deploy #45 live on production (feat: PWA manifest maskable icon purpose)
-  - Latest version: `130cdb1f-4fe3-4665-adc3-ba22675c57b9`
+  - Deploy #46 live on production (refactor: hardcoded ORG_FULL → constant in visitor-form)
+  - Latest version: `47121daa-a93a-4d47-9082-38696bf8dc79`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
