@@ -246,6 +246,40 @@
 
 ---
 
+## Session 2026-05-21 — Major Feature Expansion
+
+**Total new commits:** 103 (42 → 145)
+**Total deployments:** 20 (Deploy #13 → #32)
+**Success rate:** 100%
+
+### Features Added
+- **Video management** — YouTube/GDrive playlist on queue-display, admin CRUD page
+- **Service ratings** — Public 1-5 star form, staff performance dashboard
+- **CSV/DOCX/PDF export** — Staff performance data, client-side generation
+- **Print-friendly CSS** — All 11 dashboard pages, `.no-print` pattern
+- **SEO meta descriptions** — 3 public pages (login, queue-display, service-rating)
+- **Centralized branding constants** — `src/lib/constants.ts`:
+  - `ORG_NAME`, `ORG_FULL`, `APP_NAME`, `APP_TITLE`, `APP_SHORT`, `APP_SUBTITLE`
+  - All hardcoded strings replaced — app fully rebrandable from one file
+- **Title consistency** — All routes use `APP_SHORT` suffix via `<Title>`
+- **WCAG compliance pass** — 9 routes patched (ARIA alerts, dark mode badges, menu roles)
+
+### Improvements
+- Security: server auth debug logs gated behind `isDev()` helper
+- Removed 4 unused deps: `@tanstack/solid-query`, `date-fns-tz`, `rollup-plugin-visualizer`, `tinymce`
+- Removed dead file: `src/routes/__root.tsx`
+- README.md updated to current deploy version
+- CHANGELOG.md updated with v2.0.0 entry
+- `08-FILES-CHANGED.md` deployment log updated to Deploy #32
+
+### Lessons Learned
+9. **Centralized constants pay off** — One file change rebrand the entire app
+10. **Unused deps accumulate** — Regular audit keeps bundle lean
+11. **Title tags matter** — Consistent `<Title>` improves browser tab UX and SEO
+12. **Build passes ≠ TS clean** — Some pre-existing TS errors don't block production build
+
+---
+
 ## Lessons Learned
 
 1. **Surgical edits work best** - Small, focused changes are safer than large refactors
