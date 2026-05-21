@@ -153,8 +153,12 @@ export default function QueuePage() {
   const copyTracking = async (queue: QueueItem) => {
     const key = queue.trackingLink || queue.tempUuid;
     if (!key) return showToast('Link tracking tidak tersedia', 'error');
-    await navigator.clipboard.writeText(`${window.location.origin}/visitor-form/track?tracking=${key}`);
-    showToast('Link tracking disalin ke clipboard', 'success');
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/visitor-form/track?tracking=${key}`);
+      showToast('Link tracking disalin ke clipboard', 'success');
+    } catch {
+      showToast('Gagal menyalin link tracking', 'error');
+    }
   };
 
   const openRemindDialog = (queue: QueueItem) => {

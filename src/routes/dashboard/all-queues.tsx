@@ -266,8 +266,12 @@ export default function AllQueuesPage() {
                             <Show when={queue.tempUuid || queue.trackingLink}>
                               <button type="button" onClick={async () => {
                                 const key = queue.trackingLink || queue.tempUuid;
-                                await navigator.clipboard.writeText(`${window.location.origin}/visitor-form/track?tracking=${key}`);
-                                showToast('Link tracking disalin ke clipboard', 'success');
+                                try {
+                                  await navigator.clipboard.writeText(`${window.location.origin}/visitor-form/track?tracking=${key}`);
+                                  showToast('Link tracking disalin ke clipboard', 'success');
+                                } catch {
+                                  showToast('Gagal menyalin link tracking', 'error');
+                                }
                               }} class="whitespace-nowrap rounded-md border border-input px-3 py-1.5 text-xs text-foreground hover:bg-muted">Salin Link</button>
                             </Show>
                             <Show when={queue.status === 'WAITING'}>
