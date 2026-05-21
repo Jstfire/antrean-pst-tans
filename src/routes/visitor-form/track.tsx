@@ -142,7 +142,7 @@ export default function TrackQueuePage() {
           type="button"
           onClick={toggleTheme}
           class="absolute right-4 top-4 rounded-md border border-input p-2 text-muted-foreground hover:bg-muted"
-          aria-label="Toggle theme"
+          aria-label="Ganti tema"
         >
           <Show
             when={theme() === 'dark'}

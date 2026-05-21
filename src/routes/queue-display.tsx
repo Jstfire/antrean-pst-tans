@@ -219,7 +219,7 @@ export default function QueueDisplay() {
                 <RefreshCw class={`mr-2 h-4 w-4 ${loading() ? 'animate-spin' : ''}`} />
                 <span class="hidden md:inline">Perbarui</span>
               </Button>
-              <Button variant="outline" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
+              <Button variant="outline" size="icon" onClick={toggleTheme} aria-label="Ganti tema">
                 <Show
                   when={theme() === 'dark'}
                   fallback={
