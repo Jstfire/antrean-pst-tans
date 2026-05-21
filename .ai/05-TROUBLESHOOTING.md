@@ -313,6 +313,32 @@ class="border-input/80"
 
 ---
 
+## Tool Limitations
+
+### Browser Screenshot Shows Blank White Page (2026-05-21)
+
+**Symptom:**
+- `browser_vision()` returns blank white screenshot
+- `browser_snapshot()` shows all DOM elements present and correct
+- Dev server responds HTTP 200
+- Production site works normally in real browser
+
+**Root Cause:** Headless browser rendering limitation with SolidJS + TanStack Start SSR apps. DOM hydrates correctly but visual rendering isn't captured in screenshot timing window.
+
+**Impact:**
+- `browser_snapshot()` remains reliable for functional QA (DOM inspection, element presence)
+- `browser_vision()` screenshots unreliable for this specific app
+- NOT an app regression
+
+**Workaround:**
+- Use `browser_snapshot()` for functional verification
+- Use production site for visual QA when needed
+- Manual visual testing for critical UI changes
+
+**Status:** DOCUMENTED - Known tool limitation, not a code issue.
+
+---
+
 ## Quick Diagnostics
 
 ```bash
