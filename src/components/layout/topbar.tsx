@@ -127,6 +127,7 @@ const Topbar: Component<TopbarProps> = (props) => {
           {/* Dropdown menu */}
           <Show when={userMenuOpen()}>
             <div
+              role="menu"
               class="absolute right-0 top-full mt-1 w-48 rounded-md border border-input bg-card text-card-foreground py-1 shadow-lg"
               onClick={() => setUserMenuOpen(false)}
             >
@@ -145,6 +146,8 @@ const Topbar: Component<TopbarProps> = (props) => {
                 </Show>
               </div>
               <button
+                type="button"
+                role="menuitem"
                 class="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-muted dark:text-red-400"
                 onClick={handleLogout}
               >
