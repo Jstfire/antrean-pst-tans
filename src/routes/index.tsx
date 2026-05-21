@@ -1,4 +1,4 @@
-import { Title } from '@solidjs/meta';
+import { Title, Meta } from '@solidjs/meta';
 import { createSignal, Show } from 'solid-js';
 import { useAuth } from '~/lib/auth-context';
 import { useTheme } from '~/components/theme-provider';
@@ -37,6 +37,7 @@ export default function LoginPage() {
   return (
     <>
       <Title>Login - Sistem Antrean PST</Title>
+      <Meta name="description" content="Sistem Manajemen Antrean PST - Login untuk mengakses dashboard admin, kelola layanan, pantau antrean, dan tingkatkan pelayanan publik." />
       <div class="relative flex h-screen w-full items-center justify-center bg-background px-4">
         <button
           type="button"
