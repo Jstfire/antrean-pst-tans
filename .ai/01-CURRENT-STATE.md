@@ -64,11 +64,12 @@
   - Deploy #24 live on production (notifications + index + wa-bot print CSS)
   - Deploy #25 live on production (security: dev-only logging + type fix)
   - Deploy #26 live on production (SEO meta descriptions for public pages)
-  - Latest version: `437820a3-4673-4be8-9df9-6ba43d94ba3c`
+  - Deploy #27 live on production (branding refactor: centralized constants)
+  - Latest version: `8a67b76d-e7b4-43d7-a27f-fac2382ca0cd`
   - Domain: `antrean.buseldata.com/*`
-  - Worker startup: 26ms
-  - Production verified: HTTP 200 on `/` and `/queue-display`
-  - **All features now live: WCAG + CSV/DOCX/PDF export + print polish (ALL dashboard pages) + secure logging + SEO meta descriptions**
+  - Worker startup: 29ms
+  - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
+  - **All features now live: WCAG + CSV/DOCX/PDF export + print polish (ALL dashboard pages) + secure logging + SEO meta descriptions + centralized branding constants**
 - **Live QA attempt: TOOL LIMITATION DISCOVERED**
   - Dev server started successfully (HTTP 200 on localhost:3000)
   - Browser DOM snapshot confirms all elements present (login page: heading, inputs, buttons, theme toggle)
