@@ -42,6 +42,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Dropdown menu semantics improved with `role="menu"` / `role="menuitem"` in queue-display and topbar user menu
 - Custom queue/all-queues modals now expose `role="dialog"` and `aria-modal="true"` for assistive tech
 - Dashboard skip-to-content link added, `main#main-content` landmark created, sidebar navigation labelled, and 11px sidebar text raised to `text-xs` for WCAG readability
+- Remaining sub-12px text classes replaced with `text-xs` in topbar notification badge, sidebar footer, and visitor-form selected badge; source now has zero `text-[10px]` / `text-[11px]` matches
 
 ## [2.0.0] - 2026-05-21
 
