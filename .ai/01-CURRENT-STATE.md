@@ -29,6 +29,8 @@
     - PDF: Browser native print dialog (window.print) - zero dependencies
     - DOCX: HTML table with MS Word XML namespaces (.doc format)
     - Client-side generation (Cloudflare Workers compatible)
+    - Print-friendly CSS added for clean PDF output
+    - Export buttons hidden in print output
     - Build: Passed (42s, exit 0)
 - **Phase 4 (Admin Management): BLOCKED ⏸️**
   - Requirement: "Add all users as admin"
