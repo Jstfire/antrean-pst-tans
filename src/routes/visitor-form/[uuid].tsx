@@ -6,7 +6,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
-import { APP_SHORT, ORG_NAME } from '~/lib/constants';
+import { APP_SHORT, ORG_NAME, ORG_FULL } from '~/lib/constants';
 type SelectOption = { value: string; label: string };
 
 interface SubmitSuccess {
@@ -183,7 +183,7 @@ export default function VisitorFormPage() {
           <Card class="w-full max-w-md">
             <CardHeader class="text-center">
               <CardTitle class="text-xl text-primary">Form Pengunjung PST</CardTitle>
-              <CardDescription>Badan Pusat Statistik Kabupaten Buton Selatan</CardDescription>
+              <CardDescription>{ORG_FULL}</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} class="space-y-4">
