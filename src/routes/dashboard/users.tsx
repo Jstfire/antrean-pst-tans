@@ -6,6 +6,7 @@ import { Badge } from '~/components/ui/badge';
 import { useAuth } from '~/lib/auth-context';
 import { deleteUserAccess, getUsers, getAvailableRolesProxy, updateRoleAccessProxy } from '~/server/api/users';
 import type { Role } from '~/lib/auth';
+import { APP_SHORT } from '~/lib/constants';
 
 interface UserRoleRow {
   username: string;
@@ -114,7 +115,7 @@ const UsersPage: Component = () => {
 
   return (
     <>
-      <Title>Kelola Admin - Antrean PST</Title>
+      <Title>Kelola Admin - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }

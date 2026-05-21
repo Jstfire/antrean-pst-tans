@@ -8,7 +8,7 @@ import { id } from 'date-fns/locale';
 import { Select, type SelectOption } from '~/components/ui/select';
 import { useAuth } from '~/lib/auth-context';
 import { getJakartaDayBounds } from '~/lib/jakarta-date';
-import { ORG_NAME } from '~/lib/constants';
+import { ORG_NAME, APP_SHORT } from '~/lib/constants';
 
 const STATUSES: Array<{ value: QueueStatus; label: string; title: string; description: string; empty: string }> = [
   { value: 'WAITING', label: 'Menunggu', title: 'Antrean Menunggu', description: 'Daftar pengunjung yang sedang menunggu untuk dilayani.', empty: 'Tidak ada antrean menunggu.' },
@@ -225,7 +225,7 @@ export default function QueuePage() {
 
   return (
     <>
-      <Title>Manajemen Antrean - Antrean PST</Title>
+      <Title>Manajemen Antrean - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }

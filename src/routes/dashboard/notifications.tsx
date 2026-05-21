@@ -7,6 +7,7 @@ import { getNotifications, markAsRead, markAllAsRead } from '~/server/api/notifi
 import { useAuth } from '~/lib/auth-context';
 import { Bell, CheckCheck, Check, Info, AlertTriangle, Users, Clock } from 'lucide-solid';
 import { format } from 'date-fns';
+import { APP_SHORT } from '~/lib/constants';
 
 interface NotificationRow {
   id: string;
@@ -91,7 +92,7 @@ const NotificationsPage: Component = () => {
 
   return (
     <>
-      <Title>Notifikasi - Antrean PST</Title>
+      <Title>Notifikasi - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }

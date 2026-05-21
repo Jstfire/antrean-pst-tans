@@ -5,7 +5,7 @@ import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Input } from '~/components/ui/input';
 import { Badge } from '~/components/ui/badge';
-import { APP_NAME, ORG_NAME } from '~/lib/constants';
+import { APP_NAME, ORG_NAME, APP_SHORT } from '~/lib/constants';
 
 const colorTokens = [
   { name: 'Primary', className: 'bg-primary text-primary-foreground', note: 'Aksi utama dan status aktif' },
@@ -40,7 +40,7 @@ export default function UIShowcasePage() {
 
   return (
     <>
-      <Title>UI Showcase - Antrean PST</Title>
+      <Title>UI Showcase - {APP_SHORT}</Title>
       <div class="space-y-8 p-4">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>

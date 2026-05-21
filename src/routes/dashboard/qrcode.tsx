@@ -2,7 +2,7 @@ import { createSignal, onMount, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { Download } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
-import { ORG_NAME } from '~/lib/constants';
+import { ORG_NAME, APP_SHORT } from '~/lib/constants';
 
 const QRCodePage: Component = () => {
   const [isLoading, setIsLoading] = createSignal(true);
@@ -23,7 +23,7 @@ const QRCodePage: Component = () => {
 
   return (
     <>
-      <Title>QR Code PST {ORG_NAME} - Antrean PST</Title>
+      <Title>QR Code PST {ORG_NAME} - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }

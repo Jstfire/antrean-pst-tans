@@ -1,6 +1,7 @@
 import { createSignal, onMount, Show } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { getWaBotConfig, saveWaBotConfig, testWaBotConnection, type WaBotConfigView } from '~/server/api/wa-bot-config';
+import { APP_SHORT } from '~/lib/constants';
 
 export default function WaBotConfigPage() {
   const [config, setConfig] = createSignal<WaBotConfigView | null>(null);
@@ -66,7 +67,7 @@ export default function WaBotConfigPage() {
 
   return (
     <>
-      <Title>Sambungkan API WA BOT - Antrean PST</Title>
+      <Title>Sambungkan API WA BOT - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }

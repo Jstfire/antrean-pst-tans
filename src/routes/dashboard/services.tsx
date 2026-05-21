@@ -3,6 +3,7 @@ import { Title } from '@solidjs/meta';
 import { format } from 'date-fns';
 import { Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
+import { APP_SHORT } from '~/lib/constants';
 import {
   Card,
   CardContent,
@@ -153,7 +154,7 @@ const ServicesPage: Component = () => {
 
   return (
     <>
-      <Title>Kelola Layanan - Antrean PST</Title>
+      <Title>Kelola Layanan - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }

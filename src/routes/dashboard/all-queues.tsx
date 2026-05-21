@@ -3,6 +3,7 @@ import { Title } from '@solidjs/meta';
 import { getAllQueues, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-solid';
 import { getJakartaDayBounds } from '~/lib/jakarta-date';
+import { APP_SHORT } from '~/lib/constants';
 
 function todayBounds() {
   return getJakartaDayBounds();
@@ -160,7 +161,7 @@ export default function AllQueuesPage() {
 
   return (
     <>
-      <Title>Semua Antrean - Antrean PST</Title>
+      <Title>Semua Antrean - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }
