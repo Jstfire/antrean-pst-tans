@@ -66,7 +66,8 @@
   - Deploy #26 live on production (SEO meta descriptions for public pages)
   - Deploy #27 live on production (branding refactor: centralized constants)
   - Deploy #28 live on production (branding refactor: APP_SHORT/ORG_FULL/APP_NAME in all routes)
-  - Latest version: `7ab4ed5c-e2ea-42aa-82e4-e6145feea789`
+  - Deploy #29 live on production (complete Title consistency: all pages use centralized constants)
+  - Latest version: `356191b7-877c-4996-a3e4-3154bf36528b`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
@@ -80,7 +81,7 @@
   - **Impact:** `browser_snapshot()` remains reliable for functional QA, `browser_vision()` screenshots unreliable
   - **Documented in:** `.ai/05-TROUBLESHOOTING.md` (attempted, will document manually if needed)
   - **Conclusion:** Not an app regression - production site already verified in previous session (Deploy #17)
-- Git commits: 125 total (83 new this session)
+- Git commits: 136 total (94 new this session)
 - Documentation: REQUIREMENTS.md + BEST_STAFF_MECHANISM.md created
 - Implementation plan: .hermes/plans/2026-05-21-major-feature-expansion.md
 - `.ai/` folder: 10 files (compliant, 2,872 lines total)
