@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta';
 import { createSignal, onMount, Show, For } from 'solid-js';
 import { BarChart3, Download, Star, TrendingUp, Award, Calendar } from 'lucide-solid';
 import { getAdminRatingStats, getAllServiceRatings } from '~/server/api/service-ratings';
+import { exportStaffPerformanceCSV } from '~/server/api/staff-performance-export';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
@@ -74,11 +75,40 @@ export default function StaffPerformance() {
     };
   };
 
-  const handleExport = async (format: 'docx' | 'pdf') => {
+  const handleExport = async (format: 'docx' | 'pdf' | 'csv') => {
     setExporting(true);
     try {
-      // TODO: Implement export functionality
-      alert(`Export ${format.toUpperCase()} akan segera tersedia`);
+      if (format === 'csv') {
+        // CSV export via server function
+        const period = selectedPeriod();
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const quarter = Math.ceil(month / 3);
+
+        const params: any = { period, year };
+        if (period === 'monthly') params.month = month;
+        if (period === 'quarterly') params.quarter = quarter;
+
+        const result = await exportStaffPerformanceCSV(params);
+        
+        // Trigger download
+        const blob = new Blob([result.content], { type: result.mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = result.filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } else {
+        // DOCX/PDF placeholder
+        alert(`Export ${format.toUpperCase()} akan segera tersedia`);
+      }
+    } catch (error) {
+      console.error('Export error:', error);
+      alert('Gagal mengekspor data');
     } finally {
       setExporting(false);
     }
@@ -103,6 +133,10 @@ export default function StaffPerformance() {
             </div>
           </div>
           <div class="flex gap-2">
+            <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting()}>
+              <Download class="mr-2 h-4 w-4" />
+              Export CSV
+            </Button>
             <Button variant="outline" onClick={() => handleExport('docx')} disabled={exporting()}>
               <Download class="mr-2 h-4 w-4" />
               Export DOCX
