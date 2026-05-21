@@ -88,7 +88,8 @@
 || 45 | PWA manifest: add maskable icon purpose | `130cdb1f` | ✅ |
 || 47 | fix: all remaining TypeScript errors (analytics, service-rating, videos, staff-performance, queue-display) | `5c14dc7f` | ✅ |
 || 48 | refactor: replace alert() with toast notification in staff-performance | `d53e2457` | ✅ |
-|| 49 | fix: localize theme toggle title to Indonesian in topbar | `64940780` | ✅ CURRENT |
+|| 49 | fix: localize theme toggle title to Indonesian in topbar | `64940780` | ✅ |
+|| 50 | style: align textarea focus ring with warm brown theme (#C96B2C) | `dd38fdf9` | ✅ CURRENT |
 
 ---
 
