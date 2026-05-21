@@ -1,0 +1,21 @@
+{
+  "name": "Sistem Antrean PST BPS Buton Selatan",
+  "short_name": "Antrean PST",
+  "description": "Sistem manajemen antrean layanan PST BPS Kabupaten Buton Selatan",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f97316",
+  "icons": [
+    {
+      "src": "/icon_pst.png",
+      "sizes": "any",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "32x32",
+      "type": "image/x-icon"
+    }
+  ]
+}
