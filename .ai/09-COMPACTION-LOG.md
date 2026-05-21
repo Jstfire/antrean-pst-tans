@@ -265,14 +265,14 @@ After compaction, updated all root documentation files to reference new `.ai/` s
 
 ### Current line counts (`wc -l`, 2026-05-21)
 - `00-PROJECT-CONTEXT.md`: 261 lines
-- `01-CURRENT-STATE.md`: 327 lines
+- `01-CURRENT-STATE.md`: 329 lines
 - `02-IMPLEMENTATION-LOG.md`: 307 lines
 - `03-AUDIT-RESULTS.md`: 323 lines
 - `04-VISUAL-PATTERNS.md`: 309 lines
 - `05-TROUBLESHOOTING.md`: 340 lines
 - `06-DEPLOYMENT.md`: 263 lines
 - `07-DEVELOPMENT.md`: 325 lines
-- `08-FILES-CHANGED.md`: 179 lines
+- `08-FILES-CHANGED.md`: 180 lines
 - `09-COMPACTION-LOG.md`: 329 lines
 
 **Compliance status:**
