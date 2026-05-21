@@ -10,6 +10,41 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Documentation compacted from 160 files to 10 files in `.ai/` folder (zero context loss)
 - All root docs (README, CONTRIBUTING, QUICK-REFERENCE) updated to reference new `.ai/` structure
 
+## [2.0.0] - 2026-05-21
+
+### Added
+- Video management system (YouTube/Google Drive playlist for queue-display)
+- Service rating system (1-5 stars + text feedback from visitors)
+- Staff performance dashboard (metrics, best staff quarterly calculation)
+- CSV/DOCX/PDF export for staff performance data
+- Print-friendly CSS for all 11 dashboard pages
+- SEO meta descriptions for 3 public pages (login, queue-display, service-rating)
+- Centralized branding constants (`src/lib/constants.ts`: ORG_NAME, ORG_FULL, APP_NAME, APP_TITLE, APP_SHORT)
+- MetaTitle added to analytics page
+
+### Changed
+- All hardcoded organization/app strings replaced with centralized constants (fully rebrandable)
+- All page Title tags use consistent APP_SHORT suffix
+- Production debug logging gated behind isDev() helper
+- Period type in staff performance export aligned to 'month' | 'quarter' | 'year'
+
+### Removed
+- 4 unused dependencies: @tanstack/solid-query, date-fns-tz, rollup-plugin-visualizer, tinymce
+
+### Security
+- Server auth debug logs now dev-only (no production log leaks)
+- Client console.error gated behind import.meta.env.DEV
+
+### Accessibility
+- WCAG 2 compliance pass: 9 routes patched (ARIA alerts, dark mode badges, menu roles)
+- All buttons verified to have aria-labels
+
+### Deployment
+- 13 successful deployments (#18-30) to Cloudflare Workers
+- 100% deployment success rate
+- Latest version: `7c12fb72-a13b-422b-b344-7adafaa435f8`
+- Live at: https://antrean.buseldata.com
+
 ## [1.0.0] - 2026-05-20
 
 ### Added
