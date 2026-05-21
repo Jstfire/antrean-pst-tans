@@ -154,6 +154,15 @@ const ServicesPage: Component = () => {
   return (
     <>
       <Title>Kelola Layanan - Antrean PST</Title>
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+          .bg-card { background: white !important; }
+          .border { border-color: #e5e7eb !important; }
+          .shadow-sm { box-shadow: none !important; }
+        }
+      `}</style>
       <Show
         when={!auth.isLoading && isSuperadmin()}
         fallback={
