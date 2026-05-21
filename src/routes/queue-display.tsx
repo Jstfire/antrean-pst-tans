@@ -193,6 +193,7 @@ export default function QueueDisplay() {
                   <div role="menu" class="absolute right-0 z-20 mt-2 w-[220px] overflow-hidden rounded-md border border-input bg-card text-card-foreground shadow-lg">
                     <button
                       type="button"
+                      role="menuitem"
                       class={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${selectedAdmin() === 'all' ? 'bg-muted font-medium text-primary' : 'text-foreground'}`}
                       onClick={() => handleAdminChange('all')}
                     >
@@ -202,6 +203,7 @@ export default function QueueDisplay() {
                       {(admin) => (
                         <button
                           type="button"
+                          role="menuitem"
                           class={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${selectedAdmin() === admin.id ? 'bg-muted font-medium text-primary' : 'text-foreground'}`}
                           onClick={() => handleAdminChange(admin.id)}
                         >
