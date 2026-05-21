@@ -12,7 +12,7 @@ export default function App() {
       <MetaProvider>
         <ThemeProvider>
           <AuthProvider>
-            <Suspense>{props.children}</Suspense>
+            <Suspense fallback={<div class="min-h-screen bg-background text-foreground" aria-label="Memuat halaman" />}>{props.children}</Suspense>
           </AuthProvider>
         </ThemeProvider>
       </MetaProvider>
