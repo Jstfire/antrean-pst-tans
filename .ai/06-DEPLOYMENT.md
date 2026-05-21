@@ -172,17 +172,17 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 41  
+**Total deployments:** 42  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `167b6755-e5d0-44fa-937f-dfb76e900ac1` (Deploy #41)
+- Version: `b30c7718-a1ec-4d09-ac52-49543fd93e37` (Deploy #42)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: service-rating.tsx type fix + docs sync
+- Changes: staff-performance-export fix serviceId join + Date filters
 
-**See `08-FILES-CHANGED.md` for full deployment log (#1-41).**
+**See `08-FILES-CHANGED.md` for full deployment log (#1-42).**
 
 ---
 
