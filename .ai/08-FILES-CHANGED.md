@@ -96,7 +96,8 @@
 || 54 | fix: ARIA role=menu/menuitem in queue-display + topbar dropdowns | `15f85aeb` | ✅ |
 || 55 | fix: role=dialog aria-modal on custom modals in queue + all-queues | `9e8b5acf` | ✅ |
 || 56 | feat: skip-to-content link + sidebar nav aria-label + WCAG text-xs | `e6b8e492` | ✅ |
-|| 57 | fix: replace sub-12px text classes with text-xs (topbar, sidebar, visitor-form) | `3a42cdda` | ✅ CURRENT |
+|| 57 | fix: replace sub-12px text classes with text-xs (topbar, sidebar, visitor-form) | `3a42cdda` | ✅ |
+|| 58 | feat: aria-live polite on queue-display + aria-label on videos icon buttons | `c0e0395b` | ✅ CURRENT |
 
 ---
 
