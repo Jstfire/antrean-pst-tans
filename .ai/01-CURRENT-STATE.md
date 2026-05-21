@@ -25,6 +25,11 @@
     - Frontend: Export CSV button added to staff-performance page
     - Auth: SUPERADMIN-only access
     - Build: Passed (1m 24s, exit 0)
+  - **DOCX/PDF Export: COMPLETE ✅**
+    - PDF: Browser native print dialog (window.print) - zero dependencies
+    - DOCX: HTML table with MS Word XML namespaces (.doc format)
+    - Client-side generation (Cloudflare Workers compatible)
+    - Build: Passed (42s, exit 0)
 - **Phase 4 (Admin Management): BLOCKED ⏸️**
   - Requirement: "Add all users as admin"
   - Blocker: Parent database integration not visible in codebase
@@ -49,12 +54,12 @@
 - **Deployment: COMPLETE ✅**
   - Deploy #18 live on production (WCAG fixes)
   - Deploy #19 live on production (CSV export feature)
-  - Latest version: `823eebc1-f234-4115-bd7d-8d939c6d9afd`
+  - Deploy #20 live on production (DOCX/PDF export)
+  - Latest version: `4abe1ffe-794a-4936-8367-e84af5c28aa1`
   - Domain: `antrean.buseldata.com/*`
-  - 9 new assets + 143 existing (1.82 sec)
   - Worker startup: 26ms
   - Production verified: HTTP 200 on `/` and `/dashboard/staff-performance`
-  - **All WCAG fixes + CSV export now live in production**
+  - **All features now live: WCAG + CSV + DOCX/PDF export**
 - **Live QA attempt: TOOL LIMITATION DISCOVERED**
   - Dev server started successfully (HTTP 200 on localhost:3000)
   - Browser DOM snapshot confirms all elements present (login page: heading, inputs, buttons, theme toggle)
