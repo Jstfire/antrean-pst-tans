@@ -82,7 +82,8 @@
 || 39 | PWA manifest + theme-color meta | `1adadb00` | ✅ |
 || 40 | a11y: localize aria-label Ganti tema | `302c5192` | ✅ |
 || 41 | service-rating.tsx type fix + docs sync | `167b6755` | ✅ |
-|| 42 | staff-performance-export: fix serviceId join + Date filters | `b30c7718` | ✅ CURRENT |
+|| 42 | staff-performance-export: fix serviceId join + Date filters | `b30c7718` | ✅ |
+|| 43 | Twitter Card meta tags for 3 public routes | `a35858b4` | ✅ CURRENT |
 
 ---
 

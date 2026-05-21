@@ -80,7 +80,8 @@
   - Deploy #40 live on production (a11y: localize aria-label 'Toggle theme' → 'Ganti tema')
   - Deploy #41 live on production (fix: service-rating.tsx type error + docs sync)
   - Deploy #42 live on production (fix: staff-performance-export invalid serviceId join + Date filters)
-  - Latest version: `b30c7718-a1ec-4d09-ac52-49543fd93e37`
+  - Deploy #43 live on production (feat: Twitter Card meta tags for 3 public routes)
+  - Latest version: `a35858b4-8c67-4371-9436-663857ffa8fc`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
