@@ -303,7 +303,7 @@ export default function QueueDisplay() {
               <CardTitle class="text-xl font-semibold">Antrean Berikutnya</CardTitle>
               <CardDescription class="text-[0.8125rem]">Antrean yang akan dilayani selanjutnya</CardDescription>
             </CardHeader>
-            <CardContent class="flex flex-grow items-center justify-center p-6">
+            <CardContent class="flex flex-grow items-center justify-center p-6" aria-live="polite" aria-atomic="true">
               <Show
                 when={nextQueue()}
                 fallback={
@@ -339,7 +339,7 @@ export default function QueueDisplay() {
               <CardTitle class="text-xl font-semibold">Sedang Dilayani</CardTitle>
               <CardDescription class="text-[0.8125rem]">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
             </CardHeader>
-            <CardContent class="flex-grow py-6">
+            <CardContent class="flex-grow py-6" aria-live="polite" aria-atomic="true">
               <Show
                 when={servingQueues().length > 0}
                 fallback={
