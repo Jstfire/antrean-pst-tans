@@ -86,7 +86,17 @@ const DashboardIndex: Component = () => {
   ];
 
   return (
-    <div class="container mx-auto space-y-6 px-4 py-6">
+    <>
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+          .bg-card { background: white !important; }
+          .border { border-color: #e5e7eb !important; }
+          .shadow-sm { box-shadow: none !important; }
+        }
+      `}</style>
+      <div class="container mx-auto space-y-6 px-4 py-6">
       <div class="mb-2 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">Dashboard</h1>
@@ -230,6 +240,7 @@ const DashboardIndex: Component = () => {
         </div>
       </Show>
     </div>
+    </>
   );
 };
 
