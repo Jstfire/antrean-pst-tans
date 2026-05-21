@@ -73,7 +73,8 @@
   - Deploy #33 live on production (type-safety fix, docs updates, route inventory, project structure)
   - Deploy #34 live on production (SEO meta description for `/login` route)
   - Deploy #35 live on production (SEO meta descriptions for all visitor-form routes)
-  - Latest version: `34570da5-9ce4-4267-934b-2ff8b698b489`
+  - Deploy #36 live on production (robots.txt + sitemap.xml for public routes)
+  - Latest version: `be5b44dc-093b-43de-9736-63cf92611616`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
