@@ -25,7 +25,7 @@ function queueTypeBadge(queueType: string) {
   return (
     <Badge
       variant="outline"
-      class={`px-3 py-1 text-lg ${online ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}`}
+      class={`px-3 py-1 text-lg ${online ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300' : 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950/30 dark:text-green-300'}`}
     >
       {online ? 'Online' : 'Offline'}
     </Badge>
@@ -181,7 +181,7 @@ export default function QueueDisplay() {
                   <ChevronDown class={`ml-2 h-4 w-4 shrink-0 transition-transform ${adminMenuOpen() ? 'rotate-180' : ''}`} />
                 </button>
                 <Show when={adminMenuOpen()}>
-                  <div class="absolute right-0 z-20 mt-2 w-[220px] overflow-hidden rounded-md border border-input bg-card text-card-foreground shadow-lg">
+                  <div role="menu" class="absolute right-0 z-20 mt-2 w-[220px] overflow-hidden rounded-md border border-input bg-card text-card-foreground shadow-lg">
                     <button
                       type="button"
                       class={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${selectedAdmin() === 'all' ? 'bg-muted font-medium text-primary' : 'text-foreground'}`}
