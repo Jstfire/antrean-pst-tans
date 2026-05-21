@@ -114,37 +114,16 @@ Nested Show distinguishes:
 
 **Status:** FIXED locally, TypeScript verified (0 errors). Requires next deploy to reach production.
 
-### Production Debug Logging (2026-05-20 22:04 UTC)
+### Production Debug Logging (2026-05-20 22:04 UTC) — RESOLVED
 
 **Finding:** `src/server/api/auth.ts` contains 11 `console.log` statements in production code.
 
-**Evidence:**
-- `[loginAction]` prefixed logs throughout auth flow
-- Logs include: env check, query params, Supabase responses, RPC results
-- All logs use JSON.stringify for structured output
+**Fix Applied (2026-05-21, Deploy #25):**
+- All debug logs in `src/server/api/auth.ts` gated behind `isDev()` helper
+- Client `console.error` in staff-performance gated behind `import.meta.env.DEV`
+- No logs leak to production server console
 
-**Current Behavior:**
-- Auth flow logs to server console in production
-- Useful for debugging auth issues
-- May expose sensitive data in logs (usernames, error details)
-
-**Risk Assessment:**
-- **Severity:** Low (logs are server-side only, not exposed to client)
-- **Impact:** Potential log bloat, minor performance overhead
-- **Data Risk:** Low (passwords not logged, only metadata)
-
-**Recommendation:**
-- Gate debug logs behind environment variable (e.g., `DEBUG_AUTH=true`)
-- OR remove logs if no longer needed for production debugging
-- OR keep as-is if intentional for production troubleshooting
-
-**Status:** DOCUMENTED - Requires user decision before implementation.
-
-**Rationale for NOT implementing:**
-- Logs may be intentional for production debugging
-- Removing them could break troubleshooting workflows
-- Memory constraint: preserve current auth logic
-- No evidence of actual issues caused by logging
+**Status:** RESOLVED ✅
 
 ---
 
