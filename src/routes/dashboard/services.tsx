@@ -226,7 +226,7 @@ const ServicesPage: Component = () => {
                             </td>
                             <td class="px-2 py-2 align-middle">
                               <div class="flex items-center space-x-2">
-                                <div class={`h-3 w-3 rounded-full ${service.status === 'ACTIVE' ? 'bg-green-500' : 'bg-red-500'}`} />
+                                <div class={`h-3 w-3 rounded-full ${service.status === 'ACTIVE' ? 'bg-green-500 dark:bg-green-400' : 'bg-red-500 dark:bg-red-400'}`} />
                                 <span>{statusLabel(service.status)}</span>
                               </div>
                             </td>
@@ -318,7 +318,7 @@ const ServicesPage: Component = () => {
 
           <Show when={toast()}>
             {(currentToast) => (
-              <div class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium text-white shadow-lg ${currentToast().type === 'success' ? 'bg-green-600' : 'bg-red-600'}`}>
+              <div role="alert" class={`fixed bottom-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium shadow-lg ${currentToast().type === 'success' ? 'bg-green-600 text-white dark:bg-green-500' : 'bg-red-600 text-white dark:bg-red-500'}`}>
                 {currentToast().message}
               </div>
             )}
