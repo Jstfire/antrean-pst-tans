@@ -10,6 +10,7 @@ import {
   QrCode,
   Bot,
   Video,
+  Award,
   X,
 } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
@@ -27,6 +28,7 @@ const navItems: NavItem[] = [
   { href: '/dashboard/queue', label: 'Antrean', icon: ListOrdered },
   { href: '/dashboard/all-queues', label: 'Semua Antrean', icon: List },
   { href: '/dashboard/analytics', label: 'Analisis', icon: BarChart3 },
+  { href: '/dashboard/staff-performance', label: 'Kinerja Petugas', icon: Award, superadminOnly: true },
   { href: '/dashboard/users', label: 'Kelola Admin', icon: Users, superadminOnly: true },
   { href: '/dashboard/services', label: 'Kelola Layanan', icon: Settings, superadminOnly: true },
   { href: '/dashboard/videos', label: 'Kelola Video', icon: Video, superadminOnly: true },
