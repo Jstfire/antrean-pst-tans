@@ -82,7 +82,8 @@
   - Deploy #42 live on production (fix: staff-performance-export invalid serviceId join + Date filters)
   - Deploy #43 live on production (feat: Twitter Card meta tags for 3 public routes)
   - Deploy #44 live on production (feat: sitemap.xml add /login - 4 URLs total)
-  - Latest version: `66ffb325-ea54-4d79-baa8-d5aec622c507`
+  - Deploy #45 live on production (feat: PWA manifest maskable icon purpose)
+  - Latest version: `130cdb1f-4fe3-4665-adc3-ba22675c57b9`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
