@@ -2,9 +2,11 @@ import { A } from '@solidjs/router';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { For, Show, createSignal, onMount, type Component } from 'solid-js';
+import { Title } from '@solidjs/meta';
 import { CheckCircle, Hourglass, RefreshCcw, Settings, Users, XCircle } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { getDashboardStats } from '~/server/api/analytics';
+import { APP_SHORT } from '~/lib/constants';
 
 interface DashboardStats {
   totalToday: number;
@@ -87,6 +89,7 @@ const DashboardIndex: Component = () => {
 
   return (
     <>
+      <Title>Dashboard - {APP_SHORT}</Title>
       <style>{`
         @media print {
           .no-print { display: none !important; }
