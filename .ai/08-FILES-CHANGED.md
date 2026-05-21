@@ -72,7 +72,10 @@
 | 29 | Title consistency all pages | `356191b7` | ✅ |
 | 30 | Remove 4 unused deps | `7c12fb72` | ✅ |
 | 31 | Dashboard index Title + cleanup | `7753c782` | ✅ |
-| 32 | APP_SUBTITLE constant + README | `25276b9f` | ✅ CURRENT |
+|| 32 | APP_SUBTITLE constant + README | `25276b9f` | ✅ |
+|| 33 | Type-safety fix + docs sync | `80a81ab3` | ✅ |
+|| 34 | SEO meta for /login route | `6a57c94d` | ✅ |
+|| 35 | SEO meta for visitor-form routes | `34570da5` | ✅ CURRENT |
 
 ---
 
