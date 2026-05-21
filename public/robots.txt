@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /queue-display
+Allow: /service-rating
+Allow: /visitor-form/
+
+Disallow: /dashboard/
+Disallow: /api/
+
+Sitemap: https://antrean.buseldata.com/sitemap.xml
