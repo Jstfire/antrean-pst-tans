@@ -5,7 +5,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
-import { APP_NAME, APP_SHORT, ORG_FULL } from '~/lib/constants';
+import { APP_NAME, ORG_FULL } from '~/lib/constants';
 
 export default function LoginPage() {
   const auth = useAuth();

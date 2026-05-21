@@ -1,4 +1,5 @@
 import { createSignal, Show, For, onMount, type Component } from 'solid-js';
+import { Title as MetaTitle } from '@solidjs/meta';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Select } from '~/components/ui/select';
@@ -7,6 +8,7 @@ import { Chart, Title, Tooltip, Legend, Colors, Filler } from 'chart.js';
 import { Bar, Pie, Line } from 'solid-chartjs';
 import { BarChart3, PieChart, TrendingUp, Download, Users, Clock, CheckCircle, Timer } from 'lucide-solid';
 import { format, startOfMonth, startOfToday, startOfWeek, subMonths } from 'date-fns';
+import { APP_SHORT } from '~/lib/constants';
 
 // Register Chart.js components
 import {
@@ -274,6 +276,7 @@ const AnalyticsPage: Component = () => {
 
   return (
     <div class="space-y-5">
+      <MetaTitle>Analitik Antrean - {APP_SHORT}</MetaTitle>
       <style>{`
         @media print {
           .no-print { display: none !important; }
