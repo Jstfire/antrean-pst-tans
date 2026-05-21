@@ -5,6 +5,7 @@ import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Input } from '~/components/ui/input';
 import { Badge } from '~/components/ui/badge';
+import { APP_NAME, ORG_NAME } from '~/lib/constants';
 
 const colorTokens = [
   { name: 'Primary', className: 'bg-primary text-primary-foreground', note: 'Aksi utama dan status aktif' },
@@ -133,7 +134,7 @@ export default function UIShowcasePage() {
         </section>
 
         <footer class="border-t border-input pt-6 text-center text-sm text-muted-foreground">
-          Sistem Antrean PST BPS Buton Selatan © 2025
+          {APP_NAME} {ORG_NAME} © 2025
         </footer>
 
         <Show when={toast()}>
