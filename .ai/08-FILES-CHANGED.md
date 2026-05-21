@@ -53,20 +53,26 @@
 
 ## Deployment Log
 
-| # | Batch | Version | Status |
-|---|-------|---------|--------|
-| 1 | Foundation | (internal) | ✅ Success |
-| 2 | Public routes | (internal) | ✅ Success |
-| 3 | Queue mgmt | (internal) | ✅ Success |
-| 4 | All queues | (internal) | ✅ Success |
-| 5 | Analytics | (internal) | ✅ Success |
-| 6 | Services | (internal) | ✅ Success |
-| 7 | Users | (internal) | ✅ Success |
-| 8 | Notifications | (internal) | ✅ Success |
-| 9 | WA Bot | (internal) | ✅ Success |
-| 10 | QR Code | (internal) | ✅ Success |
-| 11 | Consistency | (internal) | ✅ Success |
-| 12 | A11y fix | `eae4f20a-64af-4ccd-951b-1c45cc77adee` | ✅ CURRENT |
+| # | Description | Version | Status |
+|---|-------------|---------|--------|
+| 1-12 | Frontend overhaul batches 1-11 + a11y fix | `eae4f20a` | ✅ |
+| 13 | TypeScript fixes | (internal) | ✅ |
+| 14-17 | Visual QA + consistency | (internal) | ✅ |
+| 18 | WCAG compliance pass | (internal) | ✅ |
+| 19 | CSV export feature | (internal) | ✅ |
+| 20 | DOCX/PDF export | (internal) | ✅ |
+| 21 | Print CSS polish | (internal) | ✅ |
+| 22 | Analytics + QR print CSS | (internal) | ✅ |
+| 23 | Dashboard-wide print CSS | (internal) | ✅ |
+| 24 | Complete print coverage | (internal) | ✅ |
+| 25 | Security: dev-only logging | (internal) | ✅ |
+| 26 | SEO meta descriptions | `437820a3` | ✅ |
+| 27 | Branding: centralized constants | `8a67b76d` | ✅ |
+| 28 | Branding: APP_SHORT/ORG_FULL all routes | `7ab4ed5c` | ✅ |
+| 29 | Title consistency all pages | `356191b7` | ✅ |
+| 30 | Remove 4 unused deps | `7c12fb72` | ✅ |
+| 31 | Dashboard index Title + cleanup | `7753c782` | ✅ |
+| 32 | APP_SUBTITLE constant + README | `25276b9f` | ✅ CURRENT |
 
 ---
 
