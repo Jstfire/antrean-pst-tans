@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `robots.txt` — allows public routes, disallows dashboard/api
 - `sitemap.xml` — 3 public URLs with priority and changefreq
 - `APP_SUBTITLE` constant for sidebar subtitle
+- `public/favicon.ico` generated from `icon_pst.png`
+- `public/manifest.webmanifest` — PWA manifest with name, theme color, icons
+- `entry-server.tsx`: theme-color meta, apple-touch-icon, manifest link
 
 ### Changed
 - Documentation compacted from 160 files to 10 files in `.ai/` folder (zero context loss)
