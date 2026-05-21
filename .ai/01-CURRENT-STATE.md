@@ -75,7 +75,8 @@
   - Deploy #35 live on production (SEO meta descriptions for all visitor-form routes)
   - Deploy #36 live on production (robots.txt + sitemap.xml for public routes)
   - Deploy #37 live on production (Open Graph meta tags for 3 public pages)
-  - Latest version: `7bb63cd1-ee18-4c52-8e97-f923c4751c9c`
+  - Deploy #38 live on production (favicon.ico generated from icon_pst.png)
+  - Latest version: `2f3ed776-7214-4e20-b10f-58b629048221`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
