@@ -128,6 +128,10 @@ const AnalyticsPage: Component = () => {
     void loadAnalytics(date);
   };
 
+  const handleRefresh = () => {
+    void loadAnalytics(startDate());
+  };
+
   const showToast = (message: string, type: 'success' | 'error') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
@@ -301,9 +305,10 @@ const AnalyticsPage: Component = () => {
               options={TIME_RANGES.map(r => ({ value: r.key, label: r.label }))}
               value={timeRange()}
               onChange={(v) => handleRangeChange(v as TimeRange)}
-              placeholder="Pilih rentang waktu"
-            />
-          <div class="flex flex-wrap gap-2 no-print">
+                placeholder="Pilih rentang waktu"
+              />
+            </div>
+            <div class="flex flex-wrap gap-2 no-print">
             <Button
               variant="outline"
               onClick={handleRefresh}
