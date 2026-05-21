@@ -99,20 +99,11 @@ Nested Show distinguishes:
 **Status:** DOCUMENTED - Requires user decision (high-risk auth change).
 
 
-### Users Page RBAC Timing Guard (2026-05-20 22:12 UTC)
+### Users Page RBAC Timing Guard (2026-05-20) — FIXED
 
-**Finding:** `src/routes/dashboard/users.tsx` had the same auth timing pattern as the old services page: `when={auth.user?.role === 'SUPERADMIN'}` without `auth.isLoading` guard.
+Changed `when={auth.user?.role === 'SUPERADMIN'}` → `when={!auth.isLoading && auth.user?.role === 'SUPERADMIN'}` to prevent premature RBAC fallback during auth hydration. No role logic changed.
 
-**Risk:** During initial auth load, SUPERADMIN users could briefly see the fallback access-denied panel before auth finished resolving.
-
-**Fix Applied:** Changed condition to `when={!auth.isLoading && auth.user?.role === 'SUPERADMIN'}`.
-
-**Impact:**
-- Prevents premature RBAC fallback during auth hydration
-- Aligns users page behavior with services page fix
-- No role logic changed; only timing guard added
-
-**Status:** FIXED locally, TypeScript verified (0 errors). Requires next deploy to reach production.
+### Production Debug Logging (2026-05-20) — RESOLVED
 
 ### analytics.tsx Pre-existing JSX Error (2026-05-21)
 
