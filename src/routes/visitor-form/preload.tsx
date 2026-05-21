@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta';
 import { useNavigate, useSearchParams } from '@solidjs/router';
 import { onCleanup, onMount } from 'solid-js';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
+import { ORG_NAME } from '~/lib/constants';
 
 export default function VisitorFormPreloadPage() {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ export default function VisitorFormPreloadPage() {
 
   return (
     <>
-      <Title>Memuat Data Antrean - PST BPS Buton Selatan</Title>
+      <Title>Memuat Data Antrean - PST {ORG_NAME}</Title>
       <div class="flex min-h-screen items-center justify-center bg-background px-4">
         <Card class="w-full max-w-md">
           <CardHeader class="text-center">
