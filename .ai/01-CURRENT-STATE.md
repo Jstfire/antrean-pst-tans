@@ -72,7 +72,8 @@
   - Deploy #32 live on production (APP_SUBTITLE constant in sidebar, README updated to Deploy #31)
   - Deploy #33 live on production (type-safety fix, docs updates, route inventory, project structure)
   - Deploy #34 live on production (SEO meta description for `/login` route)
-  - Latest version: `6a57c94d-4bc3-4669-bbaa-7dabbbed4bbd`
+  - Deploy #35 live on production (SEO meta descriptions for all visitor-form routes)
+  - Latest version: `34570da5-9ce4-4267-934b-2ff8b698b489`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
