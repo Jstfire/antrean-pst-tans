@@ -56,7 +56,7 @@ const Topbar: Component<TopbarProps> = (props) => {
             {(item, index) => (
               <>
                 <Show when={index() > 0}>
-                  <span class="text-gray-400">/</span>
+                  <span class="text-muted-foreground/50">/</span>
                 </Show>
                 <span
                   class={cn(

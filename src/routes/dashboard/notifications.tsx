@@ -31,7 +31,7 @@ function getNotificationIcon(type: string) {
     case 'info':
       return <Info class="h-5 w-5 text-cyan-500" />;
     default:
-      return <Bell class="h-5 w-5 text-gray-500" />;
+      return <Bell class="h-5 w-5 text-muted-foreground" />;
   }
 }
 

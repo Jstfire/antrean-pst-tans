@@ -111,7 +111,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                           type="checkbox"
                           checked={column.getIsVisible()}
                           onChange={column.getToggleVisibilityHandler()}
-                          class="rounded border-gray-300"
+                          class="rounded border-input"
                         />
                         <span class="text-muted-foreground">
                           {typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id}
@@ -236,7 +236,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                 {table.getFilteredSelectedRowModel().rows.length} dari{' '}
                 {table.getFilteredRowModel().rows.length} baris dipilih
               </span>
-              <span class="text-gray-300 dark:text-gray-600">|</span>
+              <span class="text-muted-foreground/30 dark:text-muted-foreground/20">|</span>
             </Show>
             <span>
               Halaman {table.getState().pagination.pageIndex + 1} dari{' '}
