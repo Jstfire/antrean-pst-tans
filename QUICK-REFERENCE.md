@@ -146,11 +146,13 @@ cat .ai/06-DEPLOYMENT.md
 
 ```typescript
 // src/routes/dashboard/new-route.tsx
-import { Component } from "solid-js"
+import { Title } from '@solidjs/meta';
+import { APP_SHORT } from '~/lib/constants';
 
-export default component NewRoute: Component = () => {
+export default function NewRoute() {
   return (
     <div class="space-y-6">
+      <Title>Halaman Baru - {APP_SHORT}</Title>
       <h1 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em]">
         Page Title
       </h1>
