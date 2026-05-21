@@ -274,6 +274,15 @@ const AnalyticsPage: Component = () => {
 
   return (
     <div class="space-y-5">
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+          .bg-card { background: white !important; }
+          .border { border-color: #e5e7eb !important; }
+          .shadow-sm { box-shadow: none !important; }
+        }
+      `}</style>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">
