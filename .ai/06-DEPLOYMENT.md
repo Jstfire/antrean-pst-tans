@@ -172,17 +172,17 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 37  
+**Total deployments:** 39  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `7bb63cd1-ee18-4c52-8e97-f923c4751c9c` (Deploy #37)
+- Version: `1adadb00-1ad3-49e6-9b86-3597ec09ac6b` (Deploy #39)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: Open Graph meta tags for 3 public pages
+- Changes: PWA manifest, apple-touch-icon, theme-color meta
 
-**See `08-FILES-CHANGED.md` for full deployment log (#1-37).**
+**See `08-FILES-CHANGED.md` for full deployment log (#1-39).**
 
 ---
 

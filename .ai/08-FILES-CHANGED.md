@@ -78,7 +78,8 @@
 || 35 | SEO meta for visitor-form routes | `34570da5` | ✅ |
 || 36 | robots.txt + sitemap.xml | `be5b44dc` | ✅ |
 || 37 | Open Graph meta tags (3 public pages) | `7bb63cd1` | ✅ |
-|| 38 | favicon.ico from icon_pst.png | `2f3ed776` | ✅ CURRENT |
+|| 38 | favicon.ico from icon_pst.png | `2f3ed776` | ✅ |
+|| 39 | PWA manifest + theme-color meta | `1adadb00` | ✅ CURRENT |
 
 ---
 
