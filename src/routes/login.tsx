@@ -5,6 +5,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
+import { APP_NAME, ORG_FULL } from '~/lib/constants';
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -36,7 +37,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <Title>Login - Sistem Antrean PST</Title>
+      <Title>Login - {APP_NAME}</Title>
       <div class="relative flex h-screen w-full items-center justify-center bg-background px-4">
         <button
           type="button"
@@ -50,8 +51,8 @@ export default function LoginPage() {
         <div class="w-full max-w-[26rem]">
           <Card class="shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
             <CardHeader class="space-y-2.5 pb-5 text-center">
-              <CardTitle class="text-[1.4rem] font-semibold leading-snug tracking-[-0.01em] text-primary sm:text-[1.5rem]">Sistem Antrean PST</CardTitle>
-              <CardDescription class="text-[0.8125rem] leading-relaxed">Badan Pusat Statistik Kabupaten Buton Selatan</CardDescription>
+              <CardTitle class="text-[1.4rem] font-semibold leading-snug tracking-[-0.01em] text-primary sm:text-[1.5rem]">{APP_NAME}</CardTitle>
+              <CardDescription class="text-[0.8125rem] leading-relaxed">{ORG_FULL}</CardDescription>
             </CardHeader>
             <CardContent class="pb-5">
               <form onSubmit={handleSubmit} class="space-y-4">
