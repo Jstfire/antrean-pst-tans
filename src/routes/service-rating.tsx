@@ -72,6 +72,10 @@ export default function ServiceRating() {
     <>
       <Title>Nilai Layanan - {ORG_NAME}</Title>
       <Meta name="description" content={`Berikan penilaian dan feedback untuk layanan PST ${ORG_NAME}. Rating bintang 1-5 dan komentar untuk meningkatkan kualitas pelayanan.`} />
+      <Meta property="og:title" content={`Nilai Layanan - ${ORG_NAME}`} />
+      <Meta property="og:description" content={`Berikan penilaian untuk layanan PST ${ORG_NAME}. Rating bintang 1-5.`} />
+      <Meta property="og:type" content="website" />
+      <Meta property="og:url" content="https://antrean.buseldata.com/service-rating" />
       <div class="flex min-h-screen items-center justify-center bg-background p-4">
         <Card class="w-full max-w-md">
           <Show

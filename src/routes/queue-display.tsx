@@ -141,6 +141,10 @@ export default function QueueDisplay() {
     <>
       <Title>Informasi Antrean - {ORG_NAME}</Title>
       <Meta name="description" content={`Pantau nomor antrean layanan PST ${ORG_NAME} secara real-time. Lihat antrean aktif, petugas yang bertugas, dan video informasi.`} />
+      <Meta property="og:title" content={`Informasi Antrean - ${ORG_NAME}`} />
+      <Meta property="og:description" content={`Pantau nomor antrean layanan PST ${ORG_NAME} secara real-time.`} />
+      <Meta property="og:type" content="website" />
+      <Meta property="og:url" content="https://antrean.buseldata.com/queue-display" />
       <div class="flex min-h-screen flex-col overflow-x-hidden bg-background p-4 md:p-8">
         <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div class="ml-0 flex items-center gap-4 md:ml-5">

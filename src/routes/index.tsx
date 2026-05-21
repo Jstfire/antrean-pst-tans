@@ -39,6 +39,10 @@ export default function LoginPage() {
     <>
       <Title>Login - {APP_NAME}</Title>
       <Meta name="description" content={`${APP_NAME} - Login untuk mengakses dashboard admin, kelola layanan, pantau antrean, dan tingkatkan pelayanan publik.`} />
+      <Meta property="og:title" content={`${APP_NAME} ${ORG_FULL}`} />
+      <Meta property="og:description" content="Sistem manajemen antrean layanan PST untuk pelayanan publik yang lebih tertib dan terukur." />
+      <Meta property="og:type" content="website" />
+      <Meta property="og:url" content="https://antrean.buseldata.com/" />
       <div class="relative flex h-screen w-full items-center justify-center bg-background px-4">
         <button
           type="button"
