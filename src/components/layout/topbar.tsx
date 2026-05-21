@@ -79,7 +79,7 @@ const Topbar: Component<TopbarProps> = (props) => {
         <button
           class="rounded-md border border-transparent p-2 text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground"
           onClick={toggleTheme}
-          title={theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme() === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
         >
           <Show when={theme() === 'dark'} fallback={<Moon size={18} class="text-[#7A6251] dark:text-[#D4B39A]" />}>
             <Sun size={18} class="text-[#D38A35] dark:text-[#F0B46D]" />
