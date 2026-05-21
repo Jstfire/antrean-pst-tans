@@ -77,7 +77,8 @@
   - Deploy #37 live on production (Open Graph meta tags for 3 public pages)
   - Deploy #38 live on production (favicon.ico generated from icon_pst.png)
   - Deploy #39 live on production (PWA manifest, apple-touch-icon, theme-color meta)
-  - Latest version: `1adadb00-1ad3-49e6-9b86-3597ec09ac6b`
+  - Deploy #40 live on production (a11y: localize aria-label 'Toggle theme' → 'Ganti tema')
+  - Latest version: `302c5192-1924-475f-bcae-98401c04a6a5`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
