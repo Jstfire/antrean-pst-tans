@@ -263,23 +263,24 @@ After compaction, updated all root documentation files to reference new `.ai/` s
 
 **Date:** 2026-05-20 18:55 UTC
 
-### Actual line counts (`wc -l`)
-- `00-PROJECT-CONTEXT.md`: 215 lines
-- `01-CURRENT-STATE.md`: 146 lines
-- `02-IMPLEMENTATION-LOG.md`: 262 lines
-- `03-AUDIT-RESULTS.md`: 188 lines
+### Current line counts (`wc -l`, 2026-05-21)
+- `00-PROJECT-CONTEXT.md`: 261 lines
+- `01-CURRENT-STATE.md`: 322 lines
+- `02-IMPLEMENTATION-LOG.md`: 304 lines
+- `03-AUDIT-RESULTS.md`: 323 lines
 - `04-VISUAL-PATTERNS.md`: 309 lines
-- `05-TROUBLESHOOTING.md`: 274 lines
-- `06-DEPLOYMENT.md`: 275 lines
-- `07-DEVELOPMENT.md`: 301 lines
-- `08-FILES-CHANGED.md`: 123 lines
-- `09-COMPACTION-LOG.md`: 284 lines
+- `05-TROUBLESHOOTING.md`: 332 lines
+- `06-DEPLOYMENT.md`: 263 lines
+- `07-DEVELOPMENT.md`: 325 lines
+- `08-FILES-CHANGED.md`: 134 lines
+- `09-COMPACTION-LOG.md`: 329 lines
 
 **Compliance status:**
-- Largest file: 309 lines
-- Margin below 350 absolute limit: 41 lines
+- Largest file: 332 lines (`05-TROUBLESHOOTING.md`)
+- Margin below 350 absolute limit: 18 lines
 - All files remain compliant with chunked write protocol
-- Note: two files exceed the recommended 300-line target but remain safely under the mandatory 350-line limit
+- Several files exceed the recommended 300-line target but remain safely below the mandatory 350-line limit
+- Over-limit issue fixed on 2026-05-21: `05-TROUBLESHOOTING.md` compacted from 352 → 332 lines; `03-AUDIT-RESULTS.md` compacted from 350 → 323 lines.
 
 ### Stale reference scan
 - `src/` scan for old `.ai/<old-file>` references: 0 findings

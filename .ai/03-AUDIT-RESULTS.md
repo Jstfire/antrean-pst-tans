@@ -279,36 +279,9 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 
 ## Live Browser QA
 
-**Status:** ✅ VERIFIED  
-**Date:** 2026-05-20
+**Status:** ✅ VERIFIED (2026-05-20)
 
-**Routes tested:**
-1. `/` (Login page)
-   - ✅ Visual rendering correct
-   - ✅ Form functional
-   - ✅ Typography as expected
-   - ✅ Shadows correct
-   - ✅ Dark mode toggle works
-
-2. `/queue-display` (Public queue display)
-   - ✅ Visual rendering correct
-   - ✅ Filter buttons functional
-   - ✅ Card layout correct
-   - ✅ Dark mode works
-
-**Screenshots captured:**
-- Login page (light mode)
-- Login page (dark mode)
-- Queue display (light mode)
-- Queue display (dark mode)
-
-**Theme toggle verification:**
-- ✅ Toggle button present
-- ✅ Switches between light and dark
-- ✅ Persists across page loads
-- ✅ All colors adapt correctly
-
-**Conclusion:** Live deployment verified. All visual changes confirmed live.
+**Routes tested:** `/` (login), `/queue-display` — visual rendering, forms, typography, shadows, dark mode toggle all correct. Screenshots captured (light+dark for both). Theme toggle persists across page loads.
 
 ---
 

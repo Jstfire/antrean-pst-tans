@@ -321,32 +321,12 @@ class="border-input/80"
 ## Quick Diagnostics
 
 ```bash
-# Check auth
-bunx wrangler whoami
-
-# Check build
-bun run build
-
-# Check database
-bun run db:studio
-
-# Check live site
-curl -I https://antrean.buseldata.com
-
-# Check logs
-bunx wrangler tail
-
-# Emergency rollback
-bunx wrangler deployments list
-bunx wrangler rollback <version-id>
+bunx wrangler whoami          # Check auth
+bun run build                 # Check build
+bun run db:studio             # Check database
+curl -I https://antrean.buseldata.com  # Check live site
+bunx wrangler tail            # Check logs
+bunx wrangler deployments list && bunx wrangler rollback <version-id>  # Rollback
 ```
 
----
-
-## Getting Help
-
-**Before asking, gather:** Error message, steps to reproduce, expected vs actual behavior, browser info, recent changes, logs from `bunx wrangler tail`.
-
-**Check first:** This guide, `.ai/` docs, Cloudflare logs, browser console, network tab.
-
-**Most issues resolved by:** Clear caches, check env vars, verify DB connections, read logs, test locally.
+**Before asking for help:** Gather error message, steps to reproduce, expected vs actual, recent changes, logs from `bunx wrangler tail`. Check this guide, `.ai/` docs, Cloudflare logs, browser console. Most issues resolved by: clear caches, check env vars, verify DB connections, read logs, test locally.
