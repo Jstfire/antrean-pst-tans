@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta';
 import { createSignal, onMount, Show, For } from 'solid-js';
 import { Video, Plus, Trash2, Edit, Eye, EyeOff, GripVertical } from 'lucide-solid';
 import { getAllDisplayVideos, createDisplayVideo, updateDisplayVideo, deleteDisplayVideo } from '~/server/api/display-videos';
+import { detectVideoMetadata } from '~/server/api/video-metadata';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
@@ -31,6 +32,7 @@ export default function VideoManagement() {
   const [formType, setFormType] = createSignal<'youtube' | 'google_drive'>('youtube');
   const [formError, setFormError] = createSignal('');
   const [submitting, setSubmitting] = createSignal(false);
+  const [fetchingTitle, setFetchingTitle] = createSignal(false);
 
   const fetchVideos = async () => {
     setLoading(true);
@@ -55,6 +57,32 @@ export default function VideoManagement() {
     setFormError('');
     setEditingVideo(null);
     setShowAddForm(false);
+    setFetchingTitle(false);
+  };
+
+  const handleAutoFetchTitle = async () => {
+    const url = formUrl().trim();
+    if (!url) {
+      setFormError('Masukkan URL video terlebih dahulu');
+      return;
+    }
+
+    setFetchingTitle(true);
+    setFormError('');
+
+    try {
+      const metadata = await detectVideoMetadata(url);
+      if (metadata) {
+        setFormTitle(metadata.title);
+        setFormType(metadata.videoType);
+      } else {
+        setFormError('URL tidak valid atau tidak didukung');
+      }
+    } catch (error) {
+      setFormError('Gagal mendeteksi judul video');
+    } finally {
+      setFetchingTitle(false);
+    }
   };
 
   const handleSubmit = async (e: Event) => {
@@ -229,6 +257,16 @@ export default function VideoManagement() {
                       ? 'Contoh: https://www.youtube.com/watch?v=dQw4w9WgXcQ'
                       : 'Contoh: https://drive.google.com/file/d/1ABC.../view'}
                   </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    class="mt-2"
+                    onClick={handleAutoFetchTitle}
+                    disabled={fetchingTitle() || !formUrl().trim()}
+                  >
+                    {fetchingTitle() ? 'Mendeteksi...' : 'Auto-Deteksi Judul'}
+                  </Button>
                 </div>
 
                 <Show when={formError()}>
