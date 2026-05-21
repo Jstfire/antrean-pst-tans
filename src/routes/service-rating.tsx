@@ -18,9 +18,9 @@ export default function ServiceRating() {
   const [submitted, setSubmitted] = createSignal(false);
   const [error, setError] = createSignal('');
 
-  const queueId = searchParams.queueId;
-  const adminId = searchParams.adminId;
-  const adminName = searchParams.adminName || 'Petugas';
+  const queueId = Array.isArray(searchParams.queueId) ? searchParams.queueId[0] : searchParams.queueId;
+  const adminId = Array.isArray(searchParams.adminId) ? searchParams.adminId[0] : searchParams.adminId;
+  const adminName = (Array.isArray(searchParams.adminName) ? searchParams.adminName[0] : searchParams.adminName) || 'Petugas';
 
   const handleStarClick = (value: number) => {
     setRating(value);

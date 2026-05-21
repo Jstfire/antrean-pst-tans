@@ -162,6 +162,55 @@ export async function getAdminRatingStats(
   });
 }
 
+// Get stats for all admins (for staff performance dashboard)
+export async function getAllAdminRatingStats(): Promise<ApiResponse<{
+  adminId: string;
+  adminName: string;
+  totalRatings: number;
+  averageRating: number;
+  ratingDistribution: { rating: number; count: number }[];
+  recentFeedback: string[];
+}[]>> {
+  const authError = await requireAuth();
+  if (authError) return authError;
+
+  const ratingsResult = await getAllServiceRatings();
+  if (!ratingsResult.success) {
+    return { success: false, error: ratingsResult.error };
+  }
+
+  const ratings = ratingsResult.data;
+  const adminMap = new Map<string, typeof ratings>();
+  for (const r of ratings) {
+    if (!adminMap.has(r.adminId)) adminMap.set(r.adminId, []);
+    adminMap.get(r.adminId)!.push(r);
+  }
+
+  const stats = Array.from(adminMap.entries()).map(([adminId, adminRatings]) => {
+    const totalRatings = adminRatings.length;
+    const averageRating = totalRatings > 0
+      ? adminRatings.reduce((sum, r) => sum + r.rating, 0) / totalRatings
+      : 0;
+    const dist: Record<number, number> = {};
+    adminRatings.forEach(r => { dist[r.rating] = (dist[r.rating] || 0) + 1; });
+    const ratingDistribution = [1, 2, 3, 4, 5].map(n => ({ rating: n, count: dist[n] || 0 }));
+    const recentFeedback = adminRatings
+      .filter(r => r.feedback)
+      .slice(0, 5)
+      .map(r => r.feedback as string);
+    return {
+      adminId,
+      adminName: adminId,
+      totalRatings,
+      averageRating: Math.round(averageRating * 100) / 100,
+      ratingDistribution,
+      recentFeedback,
+    };
+  });
+
+  return createApiSuccess(stats);
+}
+
 // Admin: Get all ratings (for dashboard/reports)
 export async function getAllServiceRatings(
   startDate?: string,

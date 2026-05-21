@@ -108,7 +108,7 @@ export default function VideoManagement() {
           videoType: formType(),
         });
         if (!result.success) {
-          setFormError(result.error || 'Gagal mengupdate video');
+          setFormError(result.error?.message || 'Gagal mengupdate video');
           return;
         }
       } else {
@@ -120,7 +120,7 @@ export default function VideoManagement() {
           displayOrder: maxOrder + 1,
         });
         if (!result.success) {
-          setFormError(result.error || 'Gagal menambahkan video');
+          setFormError(result.error?.message || 'Gagal menambahkan video');
           return;
         }
       }

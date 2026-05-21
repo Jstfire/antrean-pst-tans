@@ -250,7 +250,7 @@ export default function QueueDisplay() {
             </CardHeader>
             <CardContent class="p-0">
               <Show
-                when={currentVideo() && !videoError()}
+                when={!videoError() ? currentVideo() : null}
                 fallback={
                   <div class="flex h-[400px] items-center justify-center bg-muted/30 text-muted-foreground">
                     <p class="text-sm">Video tidak dapat dimuat</p>

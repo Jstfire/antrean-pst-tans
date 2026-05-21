@@ -1,7 +1,7 @@
 import { Title } from '@solidjs/meta';
 import { createSignal, onMount, Show, For } from 'solid-js';
 import { BarChart3, Download, Star, TrendingUp, Award, Calendar } from 'lucide-solid';
-import { getAdminRatingStats, getAllServiceRatings } from '~/server/api/service-ratings';
+import { getAllAdminRatingStats, getAllServiceRatings } from '~/server/api/service-ratings';
 import { exportStaffPerformanceCSV } from '~/server/api/staff-performance-export';
 import { APP_SHORT } from '~/lib/constants';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
@@ -38,7 +38,7 @@ export default function StaffPerformance() {
   const fetchStats = async () => {
     setLoading(true);
     try {
-      const result = await getAdminRatingStats();
+      const result = await getAllAdminRatingStats();
       if (result.success) {
         setStats(result.data);
       }
@@ -144,10 +144,7 @@ export default function StaffPerformance() {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
       }
-    } catch (error) {
-      if (import.meta.env.DEV) {
-        console.error('Export error:', error);
-      }
+    } catch {
       alert('Gagal mengekspor data');
     } finally {
       setExporting(false);
