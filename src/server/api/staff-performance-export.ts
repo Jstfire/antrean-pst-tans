@@ -1,8 +1,8 @@
 "use server";
 
 import { db } from "~/db";
-import { serviceRatings, services, users } from "~/db/schema";
-import { eq, and, gte, lte, sql, desc } from "drizzle-orm";
+import { serviceRatings, users } from "~/db/schema";
+import { eq, and, gte, lte, desc } from "drizzle-orm";
 import { getAuthenticatedUser } from "./auth";
 
 /**
@@ -48,18 +48,15 @@ export async function exportStaffPerformanceCSV(params: {
     .select({
       adminId: serviceRatings.adminId,
       adminName: users.name,
-      serviceName: services.name,
       rating: serviceRatings.rating,
-      feedback: serviceRatings.feedback,
       createdAt: serviceRatings.createdAt,
     })
     .from(serviceRatings)
     .innerJoin(users, eq(serviceRatings.adminId, users.id))
-    .innerJoin(services, eq(serviceRatings.serviceId, services.id))
     .where(
       and(
-        gte(serviceRatings.createdAt, startDate.toISOString()),
-        lte(serviceRatings.createdAt, endDate.toISOString())
+        gte(serviceRatings.createdAt, startDate),
+        lte(serviceRatings.createdAt, endDate)
       )
     )
     .orderBy(desc(serviceRatings.createdAt));
