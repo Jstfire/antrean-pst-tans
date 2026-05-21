@@ -81,7 +81,8 @@
   - Deploy #41 live on production (fix: service-rating.tsx type error + docs sync)
   - Deploy #42 live on production (fix: staff-performance-export invalid serviceId join + Date filters)
   - Deploy #43 live on production (feat: Twitter Card meta tags for 3 public routes)
-  - Latest version: `a35858b4-8c67-4371-9436-663857ffa8fc`
+  - Deploy #44 live on production (feat: sitemap.xml add /login - 4 URLs total)
+  - Latest version: `66ffb325-ea54-4d79-baa8-d5aec622c507`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
