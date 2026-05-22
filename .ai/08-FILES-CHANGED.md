@@ -214,6 +214,15 @@ These files were intentionally NOT touched:
 
 ---
 
+## 2026-05-22 Video Display Hotfix
+
+- `src/routes/queue-display.tsx`: video card now always renders, with glass fallback when playlist is empty and YouTube iframe when active video exists.
+- `src/routes/dashboard/videos.tsx`: waits for auth hydration before access messaging and allows authenticated dashboard admins to manage videos.
+- `src/server/api/display-videos.ts`: video CRUD/list management now accepts `SUPERADMIN` and `ADMIN` dashboard users; unauthenticated users remain blocked.
+- Database: applied `migrations/2026-05-21-add-display-videos.sql` to NEW DB and inserted active YouTube video `L86LTnOeXQE`.
+
+---
+
 ## Known Unimplemented Routes
 
 - `/dashboard/settings` - Not found in source code, not a regression

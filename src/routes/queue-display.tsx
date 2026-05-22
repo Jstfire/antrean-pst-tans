@@ -252,61 +252,74 @@ export default function QueueDisplay() {
           </div>
         </div>
 
-        <Show when={videos().length > 0}>
-          <Card class="mb-6 overflow-hidden border-2 border-input/70">
-            <CardHeader class="bg-muted/50 pb-3">
-              <CardTitle class="text-lg font-semibold">Video Informasi</CardTitle>
-              <CardDescription class="text-xs">
-                {currentVideo()?.title || 'Memuat video...'}
-              </CardDescription>
-            </CardHeader>
-            <CardContent class="p-0">
-              <Show
-                when={!videoError() ? currentVideo() : null}
-                fallback={
-                  <div class="flex h-[400px] items-center justify-center bg-muted/30 text-muted-foreground">
-                    <p class="text-sm">Video tidak dapat dimuat</p>
+        <Card class="mb-6 overflow-hidden border-[#EBC7A8]/80 bg-white/72 shadow-[0_26px_80px_-54px_rgba(92,44,12,0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.045]">
+          <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/76 via-[#FFF5EC]/78 to-[#FFE4CD]/70 pb-3 dark:border-white/10 dark:from-white/[0.06] dark:via-[#2A1A12]/60 dark:to-[#3A2317]/48">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <CardTitle class="text-xl font-black tracking-[-0.035em] text-[#3B2417] dark:text-[#FFF1E6]">Video Informasi</CardTitle>
+                <CardDescription class="text-[0.8125rem]">
+                  {currentVideo()?.title || 'Belum ada video aktif pada playlist display'}
+                </CardDescription>
+              </div>
+              <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">
+                Media PST
+              </span>
+            </div>
+          </CardHeader>
+          <CardContent class="p-0">
+            <Show
+              when={!videoError() ? currentVideo() : null}
+              fallback={
+                <div class="flex min-h-[260px] flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(247,144,57,0.18),transparent_22rem)] px-6 py-10 text-center text-[#765541] dark:text-[#D9B79E] md:min-h-[360px]">
+                  <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-[1.5rem] border border-[#EBC7A8] bg-white/72 text-[#B85D22] shadow-inner dark:border-white/10 dark:bg-white/[0.05] dark:text-[#F6C39C]">
+                    <Radio class="h-8 w-8" />
                   </div>
-                }
-              >
-                {(video) => (
-                  <div class="relative aspect-video w-full">
-                    <iframe
-                      src={getEmbedUrl(video().videoUrl, video().videoType)}
-                      class="h-full w-full"
-                      allow="autoplay; encrypted-media"
-                      allowfullscreen
-                      sandbox="allow-scripts allow-same-origin allow-presentation"
-                      onError={() => setVideoError(true)}
-                      title={video().title}
-                    />
-                  </div>
-                )}
-              </Show>
-              <Show when={videos().length > 1}>
-                <div class="flex items-center justify-center gap-2 bg-muted/30 px-4 py-2">
-                  <For each={videos()}>
-                    {(_, index) => (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCurrentVideoIndex(index());
-                          setVideoError(false);
-                        }}
-                        class={`h-2 w-2 rounded-full transition-all ${
-                          currentVideoIndex() === index()
-                            ? 'w-6 bg-primary'
-                            : 'bg-muted-foreground/40 hover:bg-muted-foreground/60'
-                        }`}
-                        aria-label={`Video ${index() + 1}`}
-                      />
-                    )}
-                  </For>
+                  <p class="text-lg font-black tracking-[-0.03em] text-[#3B2417] dark:text-[#FFF1E6]">
+                    {videoError() ? 'Video tidak dapat dimuat' : 'Playlist video belum aktif'}
+                  </p>
+                  <p class="mt-2 max-w-md text-sm leading-relaxed">
+                    Tambahkan video dari menu dashboard Kelola Video agar media informasi tampil di section ini.
+                  </p>
                 </div>
-              </Show>
-            </CardContent>
-          </Card>
-        </Show>
+              }
+            >
+              {(video) => (
+                <div class="relative aspect-video w-full bg-black">
+                  <iframe
+                    src={getEmbedUrl(video().videoUrl, video().videoType)}
+                    class="h-full w-full"
+                    allow="autoplay; encrypted-media"
+                    allowfullscreen
+                    sandbox="allow-scripts allow-same-origin allow-presentation"
+                    onError={() => setVideoError(true)}
+                    title={video().title}
+                  />
+                </div>
+              )}
+            </Show>
+            <Show when={videos().length > 1}>
+              <div class="flex items-center justify-center gap-2 border-t border-[#F0D5BE]/80 bg-white/60 px-4 py-3 dark:border-white/10 dark:bg-white/[0.04]">
+                <For each={videos()}>
+                  {(_, index) => (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCurrentVideoIndex(index());
+                        setVideoError(false);
+                      }}
+                      class={`h-2 w-2 rounded-full transition-all ${
+                        currentVideoIndex() === index()
+                          ? 'w-6 bg-[#C96B2C]'
+                          : 'bg-[#CDA27E] hover:bg-[#B85D22] dark:bg-white/30 dark:hover:bg-white/55'
+                      }`}
+                      aria-label={`Video ${index() + 1}`}
+                    />
+                  )}
+                </For>
+              </div>
+            </Show>
+          </CardContent>
+        </Card>
 
         <div class="relative grid flex-grow gap-5 md:grid-cols-[0.92fr_1.08fr]">
           <Card class="flex h-full min-h-[24rem] flex-col overflow-hidden border-[#EBC7A8]/80 bg-white/72 dark:border-white/10 dark:bg-white/[0.045]">

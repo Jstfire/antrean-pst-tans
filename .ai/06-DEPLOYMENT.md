@@ -232,6 +232,13 @@ bunx wrangler login
 
 ---
 
+## Latest Deployment Notes
+
+- Deploy #89 (`770e10c9-3c8d-4ce2-8fb5-7f40d8c3ef59`): restored always-visible `Video Informasi` section on `/queue-display`, applied `DisplayVideo` migration to NEW DB, seeded YouTube video `L86LTnOeXQE`, and broadened `/dashboard/videos` management access to authenticated dashboard admins (`SUPERADMIN`/`ADMIN`).
+- Verification: `bunx tsc --noEmit`, `bun run lint`, `bun run build`; live browser vision confirmed YouTube media section appears above queue panels.
+
+---
+
 ## Best Practices
 
 1. **Always test locally first** - Never deploy untested code

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+- Restored the public `Video Informasi` section on `/queue-display` and seeded the requested YouTube video (`L86LTnOeXQE`).
+- Fixed `/dashboard/videos` access so authenticated dashboard admins can add/manage display videos after auth hydration.
+
+
 ### Added
 - SEO meta descriptions for `/login` route and all visitor-form routes (track, preload, [uuid])
 - Open Graph meta tags for 3 public pages (index, queue-display, service-rating)

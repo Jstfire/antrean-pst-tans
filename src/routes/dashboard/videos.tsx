@@ -166,7 +166,8 @@ export default function VideoManagement() {
     }
   };
 
-  const isSuperadmin = () => auth.user?.role === 'SUPERADMIN';
+  const isDashboardAdmin = () => auth.user?.role === 'SUPERADMIN' || auth.user?.role === 'ADMIN';
+  const authReady = () => !auth.isLoading;
 
   return (
     <>
@@ -193,7 +194,7 @@ export default function VideoManagement() {
               </p>
             </div>
           </div>
-          <Show when={isSuperadmin()}>
+          <Show when={authReady() && isDashboardAdmin()}>
             <Button onClick={() => setShowAddForm(!showAddForm())}>
               <Plus class="mr-2 h-4 w-4" />
               Tambah Video
@@ -202,17 +203,17 @@ export default function VideoManagement() {
         </div>
         </section>
 
-        <Show when={!isSuperadmin()}>
+        <Show when={authReady() && !isDashboardAdmin()}>
           <Card>
             <CardContent class="py-12 text-center">
               <p class="text-muted-foreground">
-                Hanya SUPERADMIN yang dapat mengelola video
+                Hanya petugas dashboard yang dapat mengelola video
               </p>
             </CardContent>
           </Card>
         </Show>
 
-        <Show when={isSuperadmin() && showAddForm()}>
+        <Show when={authReady() && isDashboardAdmin() && showAddForm()}>
           <Card>
             <CardHeader>
               <CardTitle>{editingVideo() ? 'Edit Video' : 'Tambah Video Baru'}</CardTitle>
@@ -312,7 +313,7 @@ export default function VideoManagement() {
           </Card>
         </Show>
 
-        <Show when={isSuperadmin()}>
+        <Show when={authReady() && isDashboardAdmin()}>
           <Card>
             <CardHeader>
               <CardTitle>Daftar Video</CardTitle>

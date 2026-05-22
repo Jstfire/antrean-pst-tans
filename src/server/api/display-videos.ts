@@ -48,13 +48,13 @@ function restHeaders() {
   };
 }
 
-async function requireSuperAdmin(): Promise<ApiResponse<never> | null> {
+async function requireDashboardAdmin(): Promise<ApiResponse<never> | null> {
   const user = await getAuthenticatedUser();
   if (!user) {
     return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
   }
-  if (user.role !== 'SUPERADMIN') {
-    return createApiError(ERROR_CODES.FORBIDDEN, 'Hanya SUPERADMIN yang dapat mengakses');
+  if (user.role !== 'SUPERADMIN' && user.role !== 'ADMIN') {
+    return createApiError(ERROR_CODES.FORBIDDEN, 'Hanya petugas dashboard yang dapat mengakses');
   }
   return null;
 }
@@ -72,7 +72,7 @@ export async function getDisplayVideos(): Promise<ApiResponse<DisplayVideoRow[]>
 
 // SUPERADMIN: Get all videos (including inactive)
 export async function getAllDisplayVideos(): Promise<ApiResponse<DisplayVideoRow[]>> {
-  const authError = await requireSuperAdmin();
+  const authError = await requireDashboardAdmin();
   if (authError) return authError;
   const url = `${getAppSupabaseUrl()}/rest/v1/DisplayVideo?select=*&order=displayOrder.asc`;
   const res = await fetch(url, { headers: restHeaders() });
@@ -90,7 +90,7 @@ export async function createDisplayVideo(data: {
   videoType: 'youtube' | 'google_drive';
   displayOrder: number;
 }): Promise<ApiResponse<DisplayVideoRow>> {
-  const authError = await requireSuperAdmin();
+  const authError = await requireDashboardAdmin();
   if (authError) return authError;
   const url = `${getAppSupabaseUrl()}/rest/v1/DisplayVideo`;
   const res = await fetch(url, {
@@ -123,7 +123,7 @@ export async function updateDisplayVideo(
     displayOrder?: number;
   }
 ): Promise<ApiResponse<DisplayVideoRow>> {
-  const authError = await requireSuperAdmin();
+  const authError = await requireDashboardAdmin();
   if (authError) return authError;
   const updateData: Record<string, unknown> = {};
   if (data.title !== undefined) updateData.title = data.title;
@@ -150,7 +150,7 @@ export async function updateDisplayVideo(
 
 // SUPERADMIN: Delete video
 export async function deleteDisplayVideo(id: string): Promise<ApiResponse<{ id: string }>> {
-  const authError = await requireSuperAdmin();
+  const authError = await requireDashboardAdmin();
   if (authError) return authError;
   const url = `${getAppSupabaseUrl()}/rest/v1/DisplayVideo?id=eq.${encodeURIComponent(id)}`;
   const res = await fetch(url, {
