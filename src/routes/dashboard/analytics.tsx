@@ -295,7 +295,7 @@ const AnalyticsPage: Component = () => {
               options={queueYearOptions()}
               value={timeRange()}
               onChange={(v) => handleRangeChange(v as PeriodKey)}
-              placeholder="Pilih tahun"
+              placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean"
             />
             </div>
             <div class="flex flex-wrap gap-2 no-print">
