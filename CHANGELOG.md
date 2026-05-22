@@ -49,6 +49,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Sensitive `console.log` statements removed from `auth.ts` (were logging username + password length even in dev mode)
 - Remaining auth debug logs that exposed username removed from `auth.ts` (auth_lookup_query + role_lookup_failed)
 - Hardcoded JWT secret fallback removed from `src/lib/auth.ts`; replaced with fail-fast `getJWTSecret()` that throws if `JWT_SECRET` env is missing
+- Auth cookies now include `Max-Age` matching JWT expiry: access token 15m (900s), refresh token 7d (604800s)
 
 ## [2.0.0] - 2026-05-21
 
