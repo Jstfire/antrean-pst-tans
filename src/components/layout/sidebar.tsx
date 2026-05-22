@@ -84,8 +84,8 @@ const Sidebar: Component<SidebarProps> = (props) => {
         <div class="border-b border-input/90 px-4 py-3.5 lg:px-5">
           <div class="flex items-start justify-between gap-3">
             <div class="flex-1 text-center">
-              <img src="/antrean_light.png" alt="Logo Antrean" class="mx-auto mb-2 h-11 w-auto object-contain dark:hidden" />
-              <img src="/antrean_dark.png" alt="Logo Antrean" class="mx-auto mb-2 hidden h-11 w-auto object-contain dark:block" />
+              <img src="/antrean_light.png" alt="Logo Antrean" width="176" height="44" loading="eager" decoding="async" class="mx-auto mb-2 h-11 w-auto object-contain dark:hidden" />
+              <img src="/antrean_dark.png" alt="Logo Antrean" width="176" height="44" loading="eager" decoding="async" class="mx-auto mb-2 hidden h-11 w-auto object-contain dark:block" />
               <h1 class="text-sm font-semibold tracking-[0.01em] text-foreground">{APP_SHORT}</h1>
               <p class="mt-1 text-xs leading-4 text-muted-foreground">{APP_SUBTITLE}</p>
               <p class="text-xs leading-4 text-muted-foreground">{ORG_NAME}</p>

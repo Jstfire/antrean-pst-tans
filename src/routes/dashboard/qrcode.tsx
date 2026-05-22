@@ -1,4 +1,4 @@
-import { createSignal, onMount, Show, type Component } from 'solid-js';
+import { createSignal, onCleanup, onMount, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { Download } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
@@ -8,8 +8,14 @@ const QRCodePage: Component = () => {
   const [isLoading, setIsLoading] = createSignal(true);
   const qrCodeUrl = '/qrcodes/pst-qrcode.png';
 
+  let loadingTimer: number | undefined;
+
   onMount(() => {
-    window.setTimeout(() => setIsLoading(false), 350);
+    loadingTimer = window.setTimeout(() => setIsLoading(false), 350);
+  });
+
+  onCleanup(() => {
+    if (loadingTimer !== undefined) window.clearTimeout(loadingTimer);
   });
 
   const handleDownload = () => {
@@ -57,6 +63,8 @@ const QRCodePage: Component = () => {
                 alt={`QR Code PST ${ORG_NAME}`}
                 width="300"
                 height="300"
+                loading="eager"
+                decoding="async"
                 class="h-[300px] w-[300px]"
               />
             </div>
