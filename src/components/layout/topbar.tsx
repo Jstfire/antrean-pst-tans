@@ -38,10 +38,10 @@ const Topbar: Component<TopbarProps> = (props) => {
       queue: 'Antrean',
       'all-queues': 'Semua Antrean',
       analytics: 'Analisis',
-      services: 'Kelola Layanan',
-      users: 'Kelola Admin',
+      services: 'Layanan',
+      users: 'Admin',
       qrcode: 'QR Code',
-      'wa-bot': 'Sambungkan API WA BOT',
+      'wa-bot': 'API WA Bot',
     };
     return segments.map((seg) => labels[seg] || seg);
   };
@@ -135,37 +135,37 @@ const Topbar: Component<TopbarProps> = (props) => {
 
           {/* Dropdown menu */}
           <Show when={userMenuOpen()}>
-            <div
-              role="menu"
-              class="absolute right-0 top-full z-40 mt-2 w-80 rounded-[1.25rem] border border-white/70 bg-white/90 text-card-foreground shadow-[0_24px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611]/92"
-            >
-              <div class="border-b border-[#F0D5BE]/80 px-4 py-3 dark:border-white/10">
-                <p class="text-sm font-semibold text-foreground">{displayName()}</p>
-                <p class="text-xs text-muted-foreground">{auth.user?.username ?? '-'}</p>
+          <div
+            role="menu"
+            class="absolute right-0 top-full z-40 mt-2 w-[19.5rem] rounded-xl border border-[#EED5C2] bg-[#FFFCF8] text-[#3C2517] shadow-[0_22px_60px_-30px_rgba(36,24,16,0.7)] backdrop-blur-xl dark:border-white/10 dark:bg-[#24160F] dark:text-[#FFF1E6]"
+          >
+              <div class="border-b border-[#EED5C2] px-4 py-3 dark:border-white/10">
+                <p class="text-sm font-semibold">{displayName()}</p>
+                <p class="text-xs text-[#7A5C49] dark:text-[#D9B79E]">{auth.user?.username ?? '-'}</p>
               </div>
-              <div class="space-y-3 px-4 py-3 text-sm text-muted-foreground">
+              <div class="space-y-3 px-4 py-3 text-sm text-[#5C3D2A] dark:text-[#D9B79E]">
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Nama Pegawai</span>
-                  <span class="text-foreground">{employeeInfo()?.name ?? '-'}</span>
+                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{employeeInfo()?.name ?? '-'}</span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Jabatan</span>
-                  <span class="text-foreground">{employeeInfo()?.position ?? '-'}</span>
+                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{employeeInfo()?.position ?? '-'}</span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Unit Kerja</span>
-                  <span class="text-foreground">{employeeInfo()?.unit ?? '-'}</span>
+                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{employeeInfo()?.unit ?? '-'}</span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Role</span>
-                  <Badge variant="secondary">{auth.user?.role ?? '-'}</Badge>
+                  <span class="rounded-md bg-[#FDE8D6] px-2 py-0.5 text-xs font-semibold text-[#9A4E1E] dark:bg-white/[0.08] dark:text-[#F6C39C]">{auth.user?.role ?? '-'}</span>
                 </div>
               </div>
-              <div class="border-t border-[#F0D5BE]/80 px-4 py-2 dark:border-white/10">
+              <div class="border-t border-[#EED5C2] px-4 py-2 dark:border-white/10">
                 <button
                   type="button"
                   role="menuitem"
-                  class="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                  class="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/20"
                   onClick={handleLogout}
                 >
                   <LogOut size={16} />

@@ -12,6 +12,7 @@ import {
   Video,
   Award,
   X,
+  Sparkles,
 } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { cn } from '~/lib/utils';
@@ -20,21 +21,30 @@ import { ORG_NAME, APP_SHORT, APP_SUBTITLE } from '~/lib/constants';
 interface NavItem {
   href: string;
   label: string;
+  shortLabel?: string;
   icon: Component<{ size?: number; class?: string }>;
   superadminOnly?: boolean;
+  group: 'utama' | 'analitik' | 'admin' | 'integrasi';
 }
 
 const navItems: NavItem[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/dashboard/queue', label: 'Antrean', icon: ListOrdered },
-  { href: '/dashboard/all-queues', label: 'Semua Antrean', icon: List },
-  { href: '/dashboard/analytics', label: 'Analisis', icon: BarChart3 },
-  { href: '/dashboard/staff-performance', label: 'Kinerja Petugas', icon: Award, superadminOnly: true },
-  { href: '/dashboard/users', label: 'Kelola Admin', icon: Users, superadminOnly: true },
-  { href: '/dashboard/services', label: 'Kelola Layanan', icon: Settings, superadminOnly: true },
-  { href: '/dashboard/videos', label: 'Kelola Video', icon: Video, superadminOnly: true },
-  { href: '/dashboard/wa-bot', label: 'Sambungkan API WA BOT', icon: Bot, superadminOnly: true },
-  { href: '/dashboard/qrcode', label: 'QR Code', icon: QrCode },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, group: 'utama' },
+  { href: '/dashboard/queue', label: 'Antrean Aktif', shortLabel: 'Antrean', icon: ListOrdered, group: 'utama' },
+  { href: '/dashboard/all-queues', label: 'Semua Antrean', icon: List, group: 'utama' },
+  { href: '/dashboard/qrcode', label: 'QR Code', icon: QrCode, group: 'utama' },
+  { href: '/dashboard/analytics', label: 'Analisis', icon: BarChart3, group: 'analitik' },
+  { href: '/dashboard/staff-performance', label: 'Kinerja Petugas', shortLabel: 'Kinerja', icon: Award, superadminOnly: true, group: 'analitik' },
+  { href: '/dashboard/users', label: 'Admin', icon: Users, superadminOnly: true, group: 'admin' },
+  { href: '/dashboard/services', label: 'Layanan', icon: Settings, superadminOnly: true, group: 'admin' },
+  { href: '/dashboard/videos', label: 'Video Display', shortLabel: 'Video', icon: Video, superadminOnly: true, group: 'integrasi' },
+  { href: '/dashboard/wa-bot', label: 'API WA Bot', shortLabel: 'WA Bot', icon: Bot, superadminOnly: true, group: 'integrasi' },
+];
+
+const navGroups: Array<{ key: NavItem['group']; label: string }> = [
+  { key: 'utama', label: 'Operasional' },
+  { key: 'analitik', label: 'Analitik' },
+  { key: 'admin', label: 'Master Data' },
+  { key: 'integrasi', label: 'Media & Integrasi' },
 ];
 
 interface SidebarProps {
@@ -76,19 +86,22 @@ const Sidebar: Component<SidebarProps> = (props) => {
       {/* Sidebar */}
       <aside
         class={cn(
-          'fixed inset-y-0 left-0 z-50 m-3 flex w-[18.5rem] flex-col overflow-hidden rounded-[1.6rem] border border-white/70 bg-white/72 text-card-foreground shadow-[0_28px_80px_-54px_rgba(92,44,12,0.85)] backdrop-blur-xl transition-transform duration-300 dark:border-white/10 dark:bg-white/[0.055] lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[18rem] flex-col overflow-hidden border-r border-[#EED5C2] bg-[linear-gradient(180deg,rgba(255,252,248,0.98),rgba(255,243,232,0.96))] text-card-foreground shadow-[18px_0_54px_-42px_rgba(92,44,12,0.82)] backdrop-blur-xl transition-transform duration-300 dark:border-white/10 dark:bg-[linear-gradient(180deg,rgba(37,22,14,0.98),rgba(18,12,9,0.97))] lg:static lg:translate-x-0',
           props.open ? 'translate-x-0' : '-translate-x-full'
         )}
       >
         {/* Logo */}
-        <div class="border-b border-input/90 px-4 py-3.5 lg:px-5">
+        <div class="border-b border-white/70 px-4 py-4 lg:px-5">
           <div class="flex items-start justify-between gap-3">
-            <div class="flex-1 text-center">
-              <img src="/antrean_light.png" alt="Logo Antrean" width="176" height="44" loading="eager" decoding="async" class="mx-auto mb-2 h-11 w-auto object-contain dark:hidden" />
-              <img src="/antrean_dark.png" alt="Logo Antrean" width="176" height="44" loading="eager" decoding="async" class="mx-auto mb-2 hidden h-11 w-auto object-contain dark:block" />
-              <h1 class="text-sm font-semibold tracking-[0.01em] text-foreground">{APP_SHORT}</h1>
-              <p class="mt-1 text-xs leading-4 text-muted-foreground">{APP_SUBTITLE}</p>
-              <p class="text-xs leading-4 text-muted-foreground">{ORG_NAME}</p>
+            <div class="flex flex-1 items-center gap-3">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#EED5C2] bg-white/80 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.08]">
+                <Sparkles class="h-5 w-5 text-[#B45B24] dark:text-[#F2C39C]" />
+              </div>
+              <div>
+                <h1 class="text-sm font-semibold leading-tight tracking-[0.01em] text-[#2C1B12] dark:text-[#FFF5EC]">{APP_SHORT}</h1>
+                <p class="text-[11px] leading-4 text-[#7F5E49] dark:text-[#D2B79F]">{APP_SUBTITLE}</p>
+                <p class="text-[11px] leading-4 text-[#7F5E49] dark:text-[#D2B79F]">{ORG_NAME}</p>
+              </div>
             </div>
             <button
               type="button"
@@ -102,32 +115,59 @@ const Sidebar: Component<SidebarProps> = (props) => {
         </div>
 
         {/* Navigation */}
-        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 lg:px-4" aria-label="Navigasi dashboard">
-          <For each={filteredItems()}>
-            {(item) => (
-              <A
-                href={item.href}
-                end={item.href === '/dashboard'}
-                class={cn(
-                  'flex items-center gap-3 rounded-md border border-transparent px-3 py-2.5 text-sm font-medium transition-[background-color,color,border-color]',
-                  isActive(item.href)
-                    ? 'border-[#E9D1BE] bg-[#FAF1E9] text-[#9A4E1E] dark:border-[#5D3B25] dark:bg-[#2B1D14] dark:text-[#F3BF96]'
-                    : 'text-muted-foreground hover:border-input/70 hover:bg-muted/70 hover:text-foreground'
-                )}
-                onClick={() => props.onClose()}
-              >
-                <item.icon size={20} class="shrink-0" />
-                <span>{item.label}</span>
-              </A>
-            )}
+        <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 lg:px-4" aria-label="Navigasi dashboard">
+          <For each={navGroups}>
+            {(group) => {
+              const items = () => filteredItems().filter((item) => item.group === group.key);
+              return (
+                <Show when={items().length > 0}>
+                  <div>
+                    <p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A0806A] dark:text-[#B08E78]">{group.label}</p>
+                    <div class="space-y-1">
+                      <For each={items()}>
+                        {(item) => {
+                          const active = () => isActive(item.href);
+                          return (
+                            <A
+                              href={item.href}
+                              end={item.href === '/dashboard'}
+                              class={cn(
+                                'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition-colors',
+                                active()
+                                  ? 'bg-gradient-to-r from-[#FDE8D6] to-[#FFF3E8] text-[#8E3B12] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:from-[#3B2417] dark:to-[#472B19] dark:text-[#F4C79F]'
+                                  : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                              )}
+                              onClick={() => props.onClose()}
+                            >
+                              <div
+                                class={cn(
+                                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border',
+                                  active()
+                                    ? 'border-[#F2C9A2] bg-white/85 text-[#B25B28] dark:border-white/12 dark:bg-white/[0.08] dark:text-[#F2C99D]'
+                                    : 'border-transparent bg-muted/60 text-muted-foreground'
+                                )}
+                              >
+                                <item.icon size={18} />
+                              </div>
+                              <span>{item.shortLabel ?? item.label}</span>
+                            </A>
+                          );
+                        }}
+                      </For>
+                    </div>
+                  </div>
+                </Show>
+              );
+            }}
           </For>
         </nav>
 
         {/* Footer */}
-        <div class="border-t border-input/90 px-4 py-3 text-xs lg:px-5">
-          <p class="text-xs text-muted-foreground">
-            {ORG_NAME}
-          </p>
+        <div class="border-t border-white/65 px-4 py-3 text-xs dark:border-white/10 lg:px-5">
+          <div class="rounded-xl border border-[#EED5C2] bg-white/55 px-3 py-2 text-[#7B563F] dark:border-white/10 dark:bg-white/[0.045] dark:text-[#D6B99E]">
+            <p class="font-semibold leading-4">{ORG_NAME}</p>
+            <p class="mt-0.5 text-[11px] leading-4 opacity-75">PST Live Dashboard</p>
+          </div>
         </div>
       </aside>
     </>

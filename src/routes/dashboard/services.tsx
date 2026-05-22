@@ -267,6 +267,10 @@ const ServicesPage: Component = () => {
                 loading={servicesLoading()}
                 searchPlaceholder="Cari nama layanan..."
                 emptyMessage="Tidak ada layanan saat ini"
+                enableSearch
+                enableFilters
+                enableSorting
+                enablePagination
                 enableColumnVisibility
               />
             </CardContent>

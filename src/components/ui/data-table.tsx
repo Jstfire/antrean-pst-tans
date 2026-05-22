@@ -132,6 +132,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
           <thead class="border-b border-[#EBC7A8]/70 bg-[#FFF4EA]/80 dark:border-white/10 dark:bg-white/[0.06]">
             <For each={table.getHeaderGroups()}>
               {(headerGroup) => (
+                <>
                 <tr>
                   <For each={headerGroup.headers}>
                     {(header) => (
@@ -173,6 +174,27 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                     )}
                   </For>
                 </tr>
+                <Show when={props.enableFilters !== false}>
+                  <tr class="border-t border-[#EBC7A8]/40 bg-white/45 dark:border-white/10 dark:bg-white/[0.025]">
+                    <For each={headerGroup.headers}>
+                      {(header) => (
+                        <th class="px-4 pb-3 pt-0">
+                          <Show when={!header.isPlaceholder && header.column.getCanFilter()}>
+                            <input
+                              type="text"
+                              aria-label={`Filter ${typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : header.column.id}`}
+                              value={(header.column.getFilterValue() ?? '') as string}
+                              onInput={(e) => header.column.setFilterValue(e.currentTarget.value)}
+                              placeholder="Filter..."
+                              class="w-full rounded-md border border-[#EBC7A8]/80 bg-white/72 px-2.5 py-1.5 text-xs font-normal text-[#3C2517] placeholder:text-[#A0806A] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/25 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#FFF1E6] dark:placeholder:text-[#B08E78]"
+                            />
+                          </Show>
+                        </th>
+                      )}
+                    </For>
+                  </tr>
+                </Show>
+                </>
               )}
             </For>
           </thead>
@@ -230,17 +252,12 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
       {/* Pagination */}
       <Show when={props.enablePagination !== false}>
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2 text-sm text-muted-foreground">
-            <Show when={props.enableRowSelection}>
-              <span>
-                {table.getFilteredSelectedRowModel().rows.length} dari{' '}
-                {table.getFilteredRowModel().rows.length} baris dipilih
-              </span>
-              <span class="text-muted-foreground/30 dark:text-muted-foreground/20">|</span>
-            </Show>
-            <span>
-              Halaman {table.getState().pagination.pageIndex + 1} dari{' '}
-              {table.getPageCount()}
+          <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span class="rounded-md border border-[#EBC7A8]/60 bg-white/55 px-2.5 py-1 text-xs font-semibold text-[#3C2517] dark:border-white/10 dark:bg-white/[0.045] dark:text-[#FFF1E6]">
+              {props.enableRowSelection ? `${table.getFilteredSelectedRowModel().rows.length} dipilih` : `${table.getCoreRowModel().rows.length} baris`}
+            </span>
+            <span class="rounded-md border border-[#EBC7A8]/60 bg-white/55 px-2.5 py-1 text-xs font-semibold text-[#3C2517] dark:border-white/10 dark:bg-white/[0.045] dark:text-[#FFF1E6]">
+              {globalFilter() || columnFilters().length > 0 ? `${table.getFilteredRowModel().rows.length} cocok` : 'Semua baris'}
             </span>
           </div>
           <div class="flex items-center gap-2">
@@ -253,6 +270,9 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                 {(size) => <option value={size}>{size} / halaman</option>}
               </For>
             </select>
+            <span class="text-sm text-muted-foreground">
+              Halaman {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}
+            </span>
             <button
               type="button"
               onClick={() => table.previousPage()}

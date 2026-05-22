@@ -294,9 +294,10 @@ const UsersPage: Component = () => {
             columns={columns()}
             loading={usersLoading()}
             enableSearch
+            enableFilters
             enableSorting
-            enablePagination={false}
-            enableFilters={false}
+            enablePagination
+            enableColumnVisibility
             searchPlaceholder="Cari username atau nama pegawai..."
             emptyMessage="Belum ada data akses admin saat ini."
           />

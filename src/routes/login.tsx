@@ -1,5 +1,6 @@
 import { Title, Meta } from '@solidjs/meta';
 import { createSignal, Show } from 'solid-js';
+import { Sun, Moon } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '~/components/ui/card';
@@ -44,10 +45,13 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={toggleTheme}
-          class="absolute right-4 top-4 z-10 rounded-full border border-white/70 bg-white/64 px-4 py-2 text-sm font-semibold text-[#6A3B24] shadow-[0_16px_40px_-26px_rgba(92,44,12,0.7)] backdrop-blur hover:bg-white/86 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F7C8A5]"
+          class="absolute right-4 top-4 z-10 rounded-md border border-transparent p-2 text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-white/80 hover:text-foreground dark:hover:bg-white/[0.08]"
           aria-label="Ganti tema"
+          title={theme() === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
         >
-          {theme() === 'dark' ? 'Terang' : 'Gelap'}
+          <Show when={theme() === 'dark'} fallback={<Moon size={18} class="text-[#7A6251] dark:text-[#D4B39A]" />}>
+            <Sun size={18} class="text-[#D38A35] dark:text-[#F0B46D]" />
+          </Show>
         </button>
 
         <section class="relative hidden items-center lg:flex">
