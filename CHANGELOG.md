@@ -71,6 +71,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - UI Card and Skeleton prop definitions now use type aliases instead of empty interfaces, clearing the remaining ESLint errors
 - Shared UI/layout components now remove unused imports, reducing ESLint warnings from 26 to 21
 - Route modules now remove unused imports, reducing ESLint warnings from 21 to 18
+- Remaining ESLint warnings are cleared; `bun run lint` now reports 0 errors and 0 warnings
 
 ## [2.0.0] - 2026-05-21
 

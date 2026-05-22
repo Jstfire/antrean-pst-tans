@@ -122,7 +122,8 @@
 || 80 | security: align routeRules with cross-origin headers | `b32d25c2` | ✅ |
 || 81 | fix: replace empty UI prop interfaces with type aliases | `faf45fbf` | ✅ |
 || 82 | chore: remove unused UI imports | `48d8b211` | ✅ |
-|| 83 | chore: remove unused route imports | `cdd70f80` | ✅ CURRENT |
+|| 83 | chore: remove unused route imports | `cdd70f80` | ✅ |
+|| 84 | chore: clear remaining lint warnings | `180381d7` | ✅ CURRENT |
 
 ---
 
