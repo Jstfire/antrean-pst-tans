@@ -82,7 +82,7 @@ export default function VideoManagement() {
       } else {
         setFormError('URL tidak valid atau tidak didukung');
       }
-    } catch (error) {
+    } catch {
       setFormError('Gagal mendeteksi judul video');
     } finally {
       setFetchingTitle(false);

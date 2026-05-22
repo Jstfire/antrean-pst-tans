@@ -13,7 +13,6 @@ import {
   REFRESH_TOKEN_EXPIRY,
   type User,
   type Role,
-  type TokenPayload,
 } from '~/lib/auth';
 
 interface LoginResult {

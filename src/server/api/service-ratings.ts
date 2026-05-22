@@ -12,11 +12,6 @@ interface ServiceRatingRow {
   createdAt: string;
 }
 
-interface ServiceRatingWithDetails extends ServiceRatingRow {
-  adminName: string;
-  serviceName: string;
-}
-
 function getRuntimeEnv(): Record<string, string | undefined> {
   if (typeof process !== 'undefined' && process.env) {
     return process.env as Record<string, string | undefined>;

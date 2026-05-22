@@ -34,7 +34,7 @@ const UsersPage: Component = () => {
   const [users, setUsers] = createSignal<UserRoleRow[]>([]);
   const [availableRoles, setAvailableRoles] = createSignal<RoleOption[]>([]);
   const [usersLoading, setUsersLoading] = createSignal(true);
-  const [rolesLoading, setRolesLoading] = createSignal(true);
+  const [, setRolesLoading] = createSignal(true);
 
   const loadUsers = async () => {
     setUsersLoading(true);

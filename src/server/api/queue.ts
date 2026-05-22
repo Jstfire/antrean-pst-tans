@@ -174,7 +174,7 @@ export async function serveQueue(queueId: string): Promise<{ success: boolean; e
       return { success: false, error: 'Gagal melayani antrean' };
     }
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, error: 'Gagal melayani antrean' };
   }
 }
@@ -195,7 +195,7 @@ export async function completeQueue(queueId: string): Promise<{ success: boolean
       return { success: false, error: 'Gagal menyelesaikan antrean' };
     }
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, error: 'Gagal menyelesaikan antrean' };
   }
 }
@@ -216,7 +216,7 @@ export async function cancelQueue(queueId: string, _reason?: string): Promise<{ 
       return { success: false, error: 'Gagal membatalkan antrean' };
     }
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, error: 'Gagal membatalkan antrean' };
   }
 }

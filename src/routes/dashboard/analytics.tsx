@@ -6,7 +6,7 @@ import { Select } from '~/components/ui/select';
 import { getAnalytics, exportData } from '~/server/api/analytics';
 import { Chart, Title, Tooltip, Legend, Colors, Filler } from 'chart.js';
 import { Bar, Pie, Line } from 'solid-chartjs';
-import { BarChart3, PieChart, TrendingUp, Download, Users, Clock, CheckCircle, Timer } from 'lucide-solid';
+import { Download } from 'lucide-solid';
 import { format, startOfMonth, startOfToday, startOfWeek, subMonths } from 'date-fns';
 import { APP_SHORT } from '~/lib/constants';
 
@@ -149,17 +149,9 @@ const AnalyticsPage: Component = () => {
 
   const completedServices = () => analyticsData()?.summary.completedServices ?? 0;
 
-  const canceledServices = () => analyticsData()?.summary.canceledServices ?? 0;
-
   const avgWaitTime = () => `${(analyticsData()?.summary.averageWaitTimeMinutes ?? 0).toFixed(1)} menit`;
 
   const avgServiceTime = () => `${(analyticsData()?.summary.averageServiceTimeMinutes ?? 0).toFixed(1)} menit`;
-
-  const completionRate = () => {
-    const total = totalQueues();
-    if (total === 0) return '0%';
-    return `${((completedServices() / total) * 100).toFixed(1)}%`;
-  };
 
   // Chart data
   const serviceChartData = () => {

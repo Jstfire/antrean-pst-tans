@@ -64,7 +64,7 @@ export default function ServiceRating() {
       } else {
         setError(result.error?.message || 'Gagal mengirim rating');
       }
-    } catch (err) {
+    } catch {
       setError('Terjadi kesalahan saat mengirim rating');
     } finally {
       setSubmitting(false);

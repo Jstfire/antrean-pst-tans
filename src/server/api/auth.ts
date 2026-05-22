@@ -2,7 +2,6 @@
 
 import { getCookie, setCookie, deleteCookie } from 'vinxi/http';
 import {
-  verifyPassword,
   signJWT,
   verifyJWT,
   ACCESS_TOKEN_COOKIE,
