@@ -153,7 +153,7 @@ export default function ServiceRating() {
                   <textarea
                     value={feedback()}
                     onInput={(e) => setFeedback(e.currentTarget.value)}
-                    class="min-h-[112px] w-full rounded-[1.25rem] border border-input/80 bg-background/80 px-4 py-3 text-sm shadow-inner shadow-orange-950/5 outline-none transition focus:border-primary focus:ring-4 focus:ring-orange-500/10"
+                    class="min-h-[112px] w-full rounded-[1.25rem] border border-[#D97935]/35 bg-white px-4 py-3 text-sm font-medium text-[#2C1B12] shadow-inner shadow-orange-950/5 outline-none transition placeholder:text-[#8B6B55] focus:border-[#C96B2C] focus:ring-4 focus:ring-orange-500/15 dark:border-[#F79039]/30 dark:bg-[#1A120E] dark:text-[#FFF7F0] dark:placeholder:text-[#D9B79E]"
                     placeholder="Bagikan pengalaman Anda atau saran untuk perbaikan layanan..."
                     maxLength={500}
                   />
@@ -168,18 +168,10 @@ export default function ServiceRating() {
                   </div>
                 </Show>
 
-                <div class="flex gap-2">
-                  <Button type="submit" class="flex-1" disabled={submitting()}>
+                <div>
+                  <Button type="submit" class="w-full" disabled={submitting()}>
                     <Send class="mr-2 h-4 w-4" />
                     {submitting() ? 'Mengirim...' : 'Kirim Rating'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => navigate('/queue-display')}
-                    disabled={submitting()}
-                  >
-                    Lewati
                   </Button>
                 </div>
               </form>
