@@ -87,7 +87,8 @@
   - Deploy #59 live on production (fix: clipboard write failure handling for tracking links)
   - Deploy #60 live on production (security: remove sensitive console.log from auth.ts)
   - Deploy #61 live on production (security: remove username from auth debug logs)
-  - Latest version: `619de40f-80a7-400a-a4a2-cd0d4f7477c5`
+  - Deploy #62 live on production (security: remove hardcoded JWT secret fallback)
+  - Latest version: `f5da7770-4373-4293-904e-2ffb9af360e0`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`

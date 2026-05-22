@@ -100,7 +100,8 @@
 || 58 | feat: aria-live polite on queue-display + aria-label on videos icon buttons | `c0e0395b` | ✅ |
 || 59 | fix: handle clipboard write failures for tracking link copy | `3d7e28b8` | ✅ |
 || 60 | security: remove sensitive console.log from auth.ts | `a57ac633` | ✅ |
-|| 61 | security: remove username from auth debug logs | `619de40f` | ✅ CURRENT |
+|| 61 | security: remove username from auth debug logs | `619de40f` | ✅ |
+|| 62 | security: remove hardcoded JWT secret fallback - fail-fast | `f5da7770` | ✅ CURRENT |
 
 ---
 
