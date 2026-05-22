@@ -121,7 +121,8 @@
 || 79 | security: add cross-origin hardening headers in static _headers | `71cd74c0` | ✅ |
 || 80 | security: align routeRules with cross-origin headers | `b32d25c2` | ✅ |
 || 81 | fix: replace empty UI prop interfaces with type aliases | `faf45fbf` | ✅ |
-|| 82 | chore: remove unused UI imports | `48d8b211` | ✅ CURRENT |
+|| 82 | chore: remove unused UI imports | `48d8b211` | ✅ |
+|| 83 | chore: remove unused route imports | `cdd70f80` | ✅ CURRENT |
 
 ---
 

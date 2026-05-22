@@ -172,15 +172,15 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 82  
+**Total deployments:** 83  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `48d8b211-7aa4-4d76-a692-c67751ccab6d` (Deploy #82)
+- Version: `cdd70f80-107a-4586-9251-374942ad1518` (Deploy #83)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: remove unused imports in shared UI/layout components to reduce ESLint warnings
+- Changes: remove unused route imports to reduce ESLint warnings from 21 to 18
 
 **See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 
