@@ -67,7 +67,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - UI Showcase toast timer now clears on cleanup as the final dashboard timer sweep item
 - Video management delete action now uses an accessible in-app confirmation dialog instead of native `confirm()`
 - Services action icon buttons now have row-specific accessible labels for toggle, edit, and delete actions
-- Security headers now include `X-Permitted-Cross-Domain-Policies`, `X-DNS-Prefetch-Control`, and `Cross-Origin-Opener-Policy`
+- Security headers now include `X-Permitted-Cross-Domain-Policies`, `X-DNS-Prefetch-Control`, and `Cross-Origin-Opener-Policy` in both static `_headers` and SSR route rules
 
 ## [2.0.0] - 2026-05-21
 
