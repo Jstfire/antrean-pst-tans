@@ -62,7 +62,7 @@ async function requireDashboardAdmin(): Promise<ApiResponse<never> | null> {
 // Public: Get active videos for queue-display
 export async function getDisplayVideos(): Promise<ApiResponse<DisplayVideoRow[]>> {
   const url = `${getAppSupabaseUrl()}/rest/v1/DisplayVideo?select=*&isActive=eq.true&order=displayOrder.asc`;
-  const res = await fetch(url, { headers: restHeaders() });
+  const res = await fetch(url, { headers: restHeaders(), cache: 'no-store' });
   if (!res.ok) {
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil data video');
   }

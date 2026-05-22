@@ -46,6 +46,7 @@ export default function QueueDisplay() {
   const [videos, setVideos] = createSignal<Array<{ id: string; title: string; videoUrl: string; videoType: 'youtube' | 'google_drive' }>>([]);
   const [currentVideoIndex, setCurrentVideoIndex] = createSignal(0);
   const [videoError, setVideoError] = createSignal(false);
+  const [playlistUpdatedAt, setPlaylistUpdatedAt] = createSignal<Date | null>(null);
 
   const selectedAdminLabel = () => {
     const adminId = selectedAdmin();
@@ -77,20 +78,46 @@ export default function QueueDisplay() {
     }
   };
 
+  const refreshVideos = async () => {
+    const result = await getDisplayVideos();
+    if (!result.success) return;
+
+    const nextVideos = result.data;
+    const current = currentVideo();
+    const nextIds = nextVideos.map((video) => video.id).join('|');
+    const currentIds = videos().map((video) => video.id).join('|');
+
+    if (nextIds === currentIds) return;
+
+    setVideos(nextVideos);
+    setPlaylistUpdatedAt(new Date());
+    setVideoError(false);
+
+    if (nextVideos.length === 0) {
+      setCurrentVideoIndex(0);
+      return;
+    }
+
+    const sameVideoIndex = current ? nextVideos.findIndex((video) => video.id === current.id) : -1;
+    setCurrentVideoIndex(sameVideoIndex >= 0 ? sameVideoIndex : 0);
+  };
+
   onMount(() => {
     void fetchQueueData();
     void getQueueDisplayAdmins().then(setAdmins).catch(() => setAdmins([]));
-    
-    // Fetch active videos for playlist
-    void getDisplayVideos().then((result) => {
-      if (result.success && result.data.length > 0) {
-        setVideos(result.data);
-      }
-    }).catch(() => setVideos([]));
+    void refreshVideos().catch(() => setVideos([]));
     
     const handleQueueChanged = () => void fetchQueueData();
     window.addEventListener('antrean:queue-changed', handleQueueChanged);
-    return () => window.removeEventListener('antrean:queue-changed', handleQueueChanged);
+
+    const queueInterval = window.setInterval(() => void fetchQueueData(), 10000);
+    const videoInterval = window.setInterval(() => void refreshVideos().catch(() => undefined), 10000);
+
+    return () => {
+      window.removeEventListener('antrean:queue-changed', handleQueueChanged);
+      window.clearInterval(queueInterval);
+      window.clearInterval(videoInterval);
+    };
   });
 
   const handleDateFilterChange = (value: PeriodKey) => {
@@ -118,7 +145,7 @@ export default function QueueDisplay() {
       const youtubeRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
       const match = videoUrl.match(youtubeRegex);
       return match
-        ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1&mute=1&loop=1&playlist=${match[1]}&playsinline=1&rel=0&modestbranding=1`
+        ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`
         : videoUrl;
     } else {
       const driveRegex = /\/file\/d\/([^\/]+)/;
@@ -138,11 +165,20 @@ export default function QueueDisplay() {
     if (videoList.length <= 1) return;
 
     const interval = window.setInterval(() => {
-      setCurrentVideoIndex((prev) => (prev + 1) % videoList.length);
+      setCurrentVideoIndex((prev) => {
+        if (videoList.length <= 1) return prev;
+        const next = (prev + 1) % videoList.length;
+        return next === prev ? 0 : next;
+      });
       setVideoError(false);
     }, 45000);
 
     return () => window.clearInterval(interval);
+  });
+
+  createEffect(() => {
+    const maxIndex = Math.max(videos().length - 1, 0);
+    if (currentVideoIndex() > maxIndex) setCurrentVideoIndex(0);
   });
 
   return (
@@ -310,9 +346,16 @@ export default function QueueDisplay() {
                   {currentVideo()?.title || 'Belum ada video aktif pada playlist display'}
                 </CardDescription>
               </div>
-              <span class="rounded-full border border-white/30 bg-white/18 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-white shadow-sm">
-                Media PST
-              </span>
+              <div class="flex flex-wrap items-center justify-end gap-2">
+                <Show when={playlistUpdatedAt()}>
+                  <span class="rounded-full border border-emerald-300/45 bg-emerald-400/16 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-emerald-50 shadow-sm">
+                    Auto update
+                  </span>
+                </Show>
+                <span class="rounded-full border border-white/30 bg-white/18 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-white shadow-sm">
+                  Media PST
+                </span>
+              </div>
             </div>
           </CardHeader>
           <CardContent class="min-h-0 flex-1 p-0">
