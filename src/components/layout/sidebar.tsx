@@ -65,7 +65,9 @@ const Sidebar: Component<SidebarProps> = (props) => {
     <>
       {/* Mobile overlay */}
       <Show when={props.open}>
-        <div
+        <button
+          type="button"
+          aria-label="Tutup menu navigasi"
           class="fixed inset-0 z-40 bg-black/50 lg:hidden"
           onClick={() => props.onClose()}
         />
