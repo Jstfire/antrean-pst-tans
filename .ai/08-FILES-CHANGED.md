@@ -104,7 +104,8 @@
 || 62 | security: remove hardcoded JWT secret fallback - fail-fast | `f5da7770` | ✅ |
 || 63 | security: add Max-Age to auth cookies matching JWT expiry (15m/7d) | `26e83c57` | ✅ |
 || 64 | feat: add root ErrorBoundary with generic fallback in app.tsx | `b20a090b` | ✅ |
-|| 65 | security: iframe sandbox + window.open noopener,noreferrer | `5e87870d` | ✅ CURRENT |
+|| 65 | security: iframe sandbox + window.open noopener,noreferrer | `5e87870d` | ✅ |
+|| 66 | fix: queue filter labels + all-queues pagination aria-labels | `8bac0598` | ✅ CURRENT |
 
 ---
 

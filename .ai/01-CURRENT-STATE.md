@@ -91,7 +91,8 @@
   - Deploy #63 live on production (security: add Max-Age to auth cookies matching JWT expiry)
   - Deploy #64 live on production (feat: root ErrorBoundary with generic fallback)
   - Deploy #65 live on production (security: iframe sandbox + window.open noopener)
-  - Latest version: `5e87870d-2333-4427-89cc-c9d77004cee8`
+  - Deploy #66 live on production (WCAG: queue labels + pagination aria-labels)
+  - Latest version: `8bac0598-70e5-4fe0-ae0c-a35789d7c00e`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
