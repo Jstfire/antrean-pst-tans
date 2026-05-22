@@ -293,11 +293,11 @@ export default function AllQueuesPage() {
               <div class="flex flex-col gap-3 px-4 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
                 <div class="whitespace-nowrap">Menampilkan {Math.min((currentPage() - 1) * pageSize() + 1, filteredQueues().length)} hingga {Math.min(currentPage() * pageSize(), filteredQueues().length)} dari {filteredQueues().length} data</div>
                 <div class="flex flex-wrap items-center gap-1">
-                  <button type="button" disabled={currentPage() === 1} onClick={() => changePage(1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronsLeft class="h-4 w-4" /></button>
-                  <button type="button" disabled={currentPage() === 1} onClick={() => changePage(currentPage() - 1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronLeft class="h-4 w-4" /></button>
+                  <button type="button" aria-label="Halaman pertama" disabled={currentPage() === 1} onClick={() => changePage(1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronsLeft class="h-4 w-4" /></button>
+                  <button type="button" aria-label="Halaman sebelumnya" disabled={currentPage() === 1} onClick={() => changePage(currentPage() - 1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronLeft class="h-4 w-4" /></button>
                   <span class="px-2">Halaman {currentPage()} dari {totalPages()}</span>
-                  <button type="button" disabled={currentPage() === totalPages()} onClick={() => changePage(currentPage() + 1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronRight class="h-4 w-4" /></button>
-                  <button type="button" disabled={currentPage() === totalPages()} onClick={() => changePage(totalPages())} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronsRight class="h-4 w-4" /></button>
+                  <button type="button" aria-label="Halaman berikutnya" disabled={currentPage() === totalPages()} onClick={() => changePage(currentPage() + 1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronRight class="h-4 w-4" /></button>
+                  <button type="button" aria-label="Halaman terakhir" disabled={currentPage() === totalPages()} onClick={() => changePage(totalPages())} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronsRight class="h-4 w-4" /></button>
                 </div>
               </div>
             </Show>
