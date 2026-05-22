@@ -172,12 +172,12 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 67  
+**Total deployments:** 68  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `a9837688-d92a-46e2-a01a-613aedb499df` (Deploy #67)
+- Version: `a013d668-b37a-4520-9654-6accc71f1dc1` (Deploy #68)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
 - Changes: refactor hardcoded ORG_FULL → constant in visitor-form
