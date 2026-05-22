@@ -7,6 +7,7 @@ import { APP_SHORT } from '~/lib/constants';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
+import { DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogRoot, DialogTitle } from '~/components/ui/dialog';
 import { useAuth } from '~/lib/auth-context';
 
 interface DisplayVideo {
@@ -26,6 +27,8 @@ export default function VideoManagement() {
   const [loading, setLoading] = createSignal(true);
   const [showAddForm, setShowAddForm] = createSignal(false);
   const [editingVideo, setEditingVideo] = createSignal<DisplayVideo | null>(null);
+  const [deleteCandidate, setDeleteCandidate] = createSignal<DisplayVideo | null>(null);
+  const [deleting, setDeleting] = createSignal(false);
   
   // Form state
   const [formTitle, setFormTitle] = createSignal('');
@@ -149,10 +152,16 @@ export default function VideoManagement() {
     }
   };
 
-  const handleDelete = async (video: DisplayVideo) => {
-    if (!confirm(`Hapus video "${video.title}"?`)) return;
+  const handleDelete = async () => {
+    const video = deleteCandidate();
+    if (!video) return;
+
+    setDeleting(true);
     const result = await deleteDisplayVideo(video.id);
+    setDeleting(false);
+
     if (result.success) {
+      setDeleteCandidate(null);
       void fetchVideos();
     }
   };
@@ -344,7 +353,7 @@ export default function VideoManagement() {
                           <Button size="sm" variant="ghost" onClick={() => handleEdit(video)} aria-label="Edit video">
                             <Edit class="h-4 w-4" />
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => handleDelete(video)} aria-label="Hapus video">
+                          <Button size="sm" variant="ghost" onClick={() => setDeleteCandidate(video)} aria-label={`Hapus video ${video.title}`}>
                             <Trash2 class="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
@@ -356,6 +365,25 @@ export default function VideoManagement() {
             </CardContent>
           </Card>
         </Show>
+
+        <DialogRoot open={deleteCandidate() !== null} onOpenChange={(open) => !open && setDeleteCandidate(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Hapus Video</DialogTitle>
+              <DialogDescription>
+                Video "{deleteCandidate()?.title}" akan dihapus dari daftar tampilan antrean. Tindakan ini tidak dapat dibatalkan.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter class="flex-col-reverse sm:flex-row">
+              <Button type="button" variant="outline" onClick={() => setDeleteCandidate(null)} disabled={deleting()}>
+                Batal
+              </Button>
+              <Button type="button" variant="destructive" onClick={handleDelete} disabled={deleting()}>
+                {deleting() ? 'Menghapus...' : 'Hapus Video'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </DialogRoot>
       </div>
     </>
   );
