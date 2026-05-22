@@ -105,7 +105,8 @@
 || 63 | security: add Max-Age to auth cookies matching JWT expiry (15m/7d) | `26e83c57` | ✅ |
 || 64 | feat: add root ErrorBoundary with generic fallback in app.tsx | `b20a090b` | ✅ |
 || 65 | security: iframe sandbox + window.open noopener,noreferrer | `5e87870d` | ✅ |
-|| 66 | fix: queue filter labels + all-queues pagination aria-labels | `8bac0598` | ✅ CURRENT |
+|| 66 | fix: queue filter labels + all-queues pagination aria-labels | `8bac0598` | ✅ |
+|| 67 | fix: explicit form label associations in users/videos/wa-bot | `a9837688` | ✅ CURRENT |
 
 ---
 
