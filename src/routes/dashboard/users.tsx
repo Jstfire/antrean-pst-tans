@@ -172,12 +172,13 @@ const UsersPage: Component = () => {
                       <label class="flex cursor-pointer items-start gap-3 rounded-md border border-input bg-background p-3 hover:border-orange-200 hover:bg-orange-50/60 dark:hover:border-orange-500/40 dark:hover:bg-orange-950/20">
                         <input
                           type="checkbox"
+                          aria-labelledby={`role-${role.code}-name`}
                           checked={checked()}
                           onChange={() => toggleRole(role.code)}
                           class="mt-1 h-4 w-4 rounded border-input text-orange-600 focus:ring-2 focus:ring-primary/30"
                         />
                         <div>
-                          <div class="text-sm font-semibold text-foreground">{role.name}</div>
+                          <div id={`role-${role.code}-name`} class="text-sm font-semibold text-foreground">{role.name}</div>
                           <div class="text-xs text-muted-foreground">{role.description}</div>
                         </div>
                       </label>

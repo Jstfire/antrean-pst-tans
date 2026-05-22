@@ -83,6 +83,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
             <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80" />
             <input
               type="text"
+              aria-label={props.searchPlaceholder ?? 'Cari data'}
               placeholder={props.searchPlaceholder ?? 'Cari...'}
               value={globalFilter()}
               onInput={(e) => setGlobalFilter(e.currentTarget.value)}
