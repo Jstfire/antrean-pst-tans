@@ -53,6 +53,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Root `ErrorBoundary` added to `app.tsx` with generic Indonesian fallback UI and reload button; prevents blank screen on unhandled render errors
 - `iframe` in queue-display now has `sandbox="allow-scripts allow-same-origin allow-presentation"` to restrict embedded video permissions
 - `window.open` for WhatsApp reminder now passes `noopener,noreferrer` to prevent tab-napping
+- Queue custom date filter labels now use `for`/`id` linkage for WCAG form label association
+- All-queues pagination icon buttons now include Indonesian `aria-label` values for screen readers
 
 ## [2.0.0] - 2026-05-21
 
