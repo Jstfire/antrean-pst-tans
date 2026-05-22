@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/com
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
 import { useTheme } from '~/components/theme-provider';
-import { PERIOD_OPTIONS, resolvePeriodBounds, periodLabel, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, isDateRangeKey, resolvePeriodBounds, periodLabel, type PeriodKey } from '~/lib/period-filter';
 import { ORG_NAME } from '~/lib/constants';
 
 function formatQueueTime(isoDateString: string): string {
@@ -40,6 +40,7 @@ export default function QueueDisplay() {
   const [admins, setAdmins] = createSignal<QueueDisplayAdmin[]>([]);
   const [adminMenuOpen, setAdminMenuOpen] = createSignal(false);
   const [dateMenuOpen, setDateMenuOpen] = createSignal(false);
+  const [yearMenuOpen, setYearMenuOpen] = createSignal(false);
   
   // Video playlist state
   const [videos, setVideos] = createSignal<Array<{ id: string; title: string; videoUrl: string; videoType: 'youtube' | 'google_drive' }>>([]);
@@ -96,6 +97,9 @@ export default function QueueDisplay() {
     setDateFilter(value);
     void fetchQueueData({ date: value });
   };
+
+  const activeDateRangeLabel = () => isDateRangeKey(dateFilter()) ? periodLabel(dateFilter()) : 'Rentang Waktu';
+  const activeYearLabel = () => dateFilter().startsWith('year-') ? periodLabel(dateFilter()) : 'Pilih Tahun';
 
   const handleAdminChange = (value: string) => {
     setSelectedAdmin(value);
@@ -181,18 +185,47 @@ export default function QueueDisplay() {
                   aria-haspopup="menu"
                   aria-expanded={dateMenuOpen()}
                 >
-                  <span class="inline-flex items-center gap-2 truncate"><Calendar class="h-4 w-4" /> {periodLabel(dateFilter())}</span>
+                  <span class="inline-flex items-center gap-2 truncate"><Calendar class="h-4 w-4" /> {activeDateRangeLabel()}</span>
                   <ChevronDown class={`ml-2 h-4 w-4 shrink-0 transition-transform ${dateMenuOpen() ? 'rotate-180' : ''}`} />
                 </button>
                 <Show when={dateMenuOpen()}>
                   <div role="menu" class="absolute right-0 z-[140] mt-2 max-h-[min(22rem,calc(100vh-8.5rem))] w-[180px] overflow-y-auto rounded-xl border border-[#EBC7A8] bg-white text-[#2C1B12] shadow-[0_24px_70px_-32px_rgba(92,44,12,0.75)] ring-1 ring-white/70 dark:border-white/12 dark:bg-[#24160F] dark:text-[#FFF1E6] dark:ring-white/10">
-                    <For each={PERIOD_OPTIONS}>
+                    <For each={DATE_RANGE_OPTIONS}>
                       {(option) => (
                         <button
                           type="button"
                           role="menuitem"
                           class={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${dateFilter() === option.value ? 'bg-muted font-medium text-primary' : 'text-foreground'}`}
-                          onClick={() => { setDateMenuOpen(false); handleDateFilterChange(option.value); }}
+                          onClick={() => { setDateMenuOpen(false); handleDateFilterChange(option.value as PeriodKey); }}
+                        >
+                          {option.label}
+                        </button>
+                      )}
+                    </For>
+                  </div>
+                </Show>
+              </div>
+
+              <div class="relative">
+                <button
+                  type="button"
+                  onClick={() => setYearMenuOpen(!yearMenuOpen())}
+                  class="inline-flex h-10 w-[160px] items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground hover:bg-muted"
+                  aria-haspopup="menu"
+                  aria-expanded={yearMenuOpen()}
+                >
+                  <span class="truncate">{activeYearLabel()}</span>
+                  <ChevronDown class={`ml-2 h-4 w-4 shrink-0 transition-transform ${yearMenuOpen() ? 'rotate-180' : ''}`} />
+                </button>
+                <Show when={yearMenuOpen()}>
+                  <div role="menu" class="absolute right-0 z-[140] mt-2 max-h-[min(22rem,calc(100vh-8.5rem))] w-[160px] overflow-y-auto rounded-xl border border-[#EBC7A8] bg-white text-[#2C1B12] shadow-[0_24px_70px_-32px_rgba(92,44,12,0.75)] ring-1 ring-white/70 dark:border-white/12 dark:bg-[#24160F] dark:text-[#FFF1E6] dark:ring-white/10">
+                    <For each={YEAR_OPTIONS}>
+                      {(option) => (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          class={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${dateFilter() === option.value ? 'bg-muted font-medium text-primary' : 'text-foreground'}`}
+                          onClick={() => { setYearMenuOpen(false); handleDateFilterChange(option.value as PeriodKey); }}
                         >
                           {option.label}
                         </button>

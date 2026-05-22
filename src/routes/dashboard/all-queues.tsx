@@ -4,7 +4,7 @@ import { getAllQueues, serveQueue, completeQueue, cancelQueue, type QueueItem, t
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-solid';
 import { APP_SHORT } from '~/lib/constants';
 import { Select } from '~/components/ui/select';
-import { PERIOD_OPTIONS, resolvePeriodBounds, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, resolvePeriodBounds, type PeriodKey } from '~/lib/period-filter';
 
 function formatDateTime(iso?: string | null) {
   if (!iso) return '-';
@@ -217,7 +217,8 @@ export default function AllQueuesPage() {
             <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Periode</p>
-                <Select options={PERIOD_OPTIONS} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[180px]" />
+                <Select options={DATE_RANGE_OPTIONS} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[160px]" />
+                <Select options={YEAR_OPTIONS} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[160px]" />
               </div>
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Status</p>

@@ -35,6 +35,31 @@ function getServiceRoleKey(): string {
   return key;
 }
 
+function getAuthSupabaseUrl(): string {
+  const env = getRuntimeEnv();
+  if (env.SUPABASE_URL) return env.SUPABASE_URL;
+  const dbUrl = env.DATABASE_URL || '';
+  const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
+  if (!match?.[1]) throw new Error('Unable to derive auth Supabase URL');
+  return `https://${match[1]}.supabase.co`;
+}
+
+function getAuthSupabaseKey(): string {
+  const env = getRuntimeEnv();
+  const key = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY;
+  if (!key) throw new Error('Missing auth Supabase key');
+  return key;
+}
+
+function pickEmployeeName(row: Record<string, unknown> | undefined): string | null {
+  if (!row) return null;
+  const candidates = [row.nama_lengkap, row.nama_pegawai, row.nama, row.name, row.full_name, row.fullName];
+  for (const value of candidates) {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return null;
+}
+
 function restHeaders() {
   const key = getServiceRoleKey();
   return {
@@ -181,6 +206,28 @@ export async function getAllAdminRatingStats(): Promise<ApiResponse<{
     adminMap.get(r.adminId)!.push(r);
   }
 
+  const employeeNameMap = new Map<string, string | null>();
+  const uniqueUsernames = Array.from(new Set(Array.from(adminMap.keys()).filter(Boolean)));
+  const authUrl = getAuthSupabaseUrl();
+  const headers: Record<string, string> = {
+    apikey: getAuthSupabaseKey(),
+    Authorization: `Bearer ${getAuthSupabaseKey()}`,
+    Accept: 'application/json',
+  };
+
+  await Promise.all(uniqueUsernames.map(async (username) => {
+    try {
+      const res = await fetch(
+        `${authUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(username)}&select=*&limit=1`,
+        { headers },
+      );
+      const rows = res.ok ? (await res.json() as Array<Record<string, unknown>>) : [];
+      employeeNameMap.set(username, pickEmployeeName(rows[0]) ?? null);
+    } catch {
+      employeeNameMap.set(username, null);
+    }
+  }));
+
   const stats = Array.from(adminMap.entries()).map(([adminId, adminRatings]) => {
     const totalRatings = adminRatings.length;
     const averageRating = totalRatings > 0
@@ -195,7 +242,7 @@ export async function getAllAdminRatingStats(): Promise<ApiResponse<{
       .map(r => r.feedback as string);
     return {
       adminId,
-      adminName: adminId,
+      adminName: employeeNameMap.get(adminId) ?? adminId,
       totalRatings,
       averageRating: Math.round(averageRating * 100) / 100,
       ratingDistribution,

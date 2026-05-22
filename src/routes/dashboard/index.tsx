@@ -8,7 +8,7 @@ import { useAuth } from '~/lib/auth-context';
 import { getDashboardStats } from '~/server/api/analytics';
 import { APP_SHORT } from '~/lib/constants';
 import { Select } from '~/components/ui/select';
-import { PERIOD_OPTIONS, periodLabel, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, periodLabel, type PeriodKey } from '~/lib/period-filter';
 
 interface DashboardStats {
   totalToday: number;
@@ -124,7 +124,8 @@ const DashboardIndex: Component = () => {
             <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Pantau ritme layanan hari ini dari satu ruang kerja visual yang hangat, ringkas, dan mudah dipindai.</p>
           </div>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Select options={PERIOD_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[180px]" />
+          <Select options={DATE_RANGE_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" />
+          <Select options={YEAR_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" />
           <Button
             onClick={() => loadStats(true)}
             disabled={loading()}

@@ -2,7 +2,7 @@
 
 import { createApiSuccess, createApiError, ERROR_CODES, type ApiResponse } from '~/lib/api-utils';
 import { getAuthenticatedUser } from './auth';
-import { resolvePeriodBounds } from '~/lib/period-filter';
+import { resolvePeriodBounds, type PeriodKey } from '~/lib/period-filter';
 
 interface DashboardStats {
   totalToday: number;
@@ -136,7 +136,7 @@ function diffMinutes(start: unknown, end: unknown): number | null {
   return (e - s) / 60000;
 }
 
-export async function getDashboardStats(period: 'today' | 'month' | 'year' | 'last-year' | 'all' = 'today'): Promise<ApiResponse<DashboardStats>> {
+export async function getDashboardStats(period: PeriodKey = 'today'): Promise<ApiResponse<DashboardStats>> {
   // NOTE: dashboard route already lives inside the authenticated admin shell,
   // while other queue APIs in this repo do not hard-require getAuthenticatedUser().
   // In production, server action auth hydration can intermittently fail even when the

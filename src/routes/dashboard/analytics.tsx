@@ -9,7 +9,7 @@ import { Bar, Pie, Line } from 'solid-chartjs';
 import { Download } from 'lucide-solid';
 import { format } from 'date-fns';
 import { APP_SHORT } from '~/lib/constants';
-import { PERIOD_OPTIONS, resolvePeriodBounds, periodLabel, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, resolvePeriodBounds, periodLabel, type PeriodKey } from '~/lib/period-filter';
 
 // Register Chart.js components
 import {
@@ -283,11 +283,17 @@ const AnalyticsPage: Component = () => {
         <div class="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
           <div class="w-full sm:w-[168px]">
             <Select
-              options={PERIOD_OPTIONS}
+              options={DATE_RANGE_OPTIONS}
               value={timeRange()}
               onChange={(v) => handleRangeChange(v as PeriodKey)}
-                placeholder="Pilih rentang waktu"
-              />
+              placeholder="Pilih rentang waktu"
+            />
+            <Select
+              options={YEAR_OPTIONS}
+              value={timeRange()}
+              onChange={(v) => handleRangeChange(v as PeriodKey)}
+              placeholder="Pilih tahun"
+            />
             </div>
             <div class="flex flex-wrap gap-2 no-print">
             <Button

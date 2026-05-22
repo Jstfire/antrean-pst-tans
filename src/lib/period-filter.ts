@@ -1,9 +1,10 @@
 import { getJakartaDayBounds } from './jakarta-date';
 
-export type PeriodKey = 'today' | 'month' | 'year' | 'last-year' | 'all';
+export type DateRangeKey = 'today' | 'week' | 'month' | 'all';
+export type PeriodKey = DateRangeKey | `year-${number}`;
 
-export interface PeriodOption {
-  value: PeriodKey;
+export interface SelectOption {
+  value: string;
   label: string;
 }
 
@@ -12,30 +13,66 @@ export interface PeriodBounds {
   dateTo?: string;
 }
 
-export const PERIOD_OPTIONS: PeriodOption[] = [
+function getYearOptions(): SelectOption[] {
+  const now = new Date();
+  const years: SelectOption[] = [];
+
+  for (let offset = 5; offset >= 0; offset--) {
+    const year = now.getFullYear() - offset;
+    years.push({ value: `year-${year}`, label: `Tahun ${year}` });
+  }
+
+  return years;
+}
+
+export const DATE_RANGE_OPTIONS: SelectOption[] = [
   { value: 'today', label: 'Hari Ini' },
+  { value: 'week', label: 'Minggu Ini' },
   { value: 'month', label: 'Bulan Ini' },
-  { value: 'year', label: 'Tahun Ini' },
-  { value: 'last-year', label: 'Tahun Sebelumnya' },
-  { value: 'all', label: 'Semua Tahun' },
+  { value: 'all', label: 'Semua Waktu' },
 ];
+
+export const YEAR_OPTIONS: SelectOption[] = getYearOptions();
+
+export const PERIOD_OPTIONS: SelectOption[] = [
+  ...DATE_RANGE_OPTIONS,
+  ...YEAR_OPTIONS,
+];
+
+export function isDateRangeKey(value: PeriodKey): value is DateRangeKey {
+  return value === 'today' || value === 'week' || value === 'month' || value === 'all';
+}
 
 export function resolvePeriodBounds(period: PeriodKey): PeriodBounds {
   const now = new Date();
+
   if (period === 'today') return getJakartaDayBounds();
   if (period === 'all') return {};
 
-  const year = period === 'last-year' ? now.getFullYear() - 1 : now.getFullYear();
-  const month = now.getMonth();
-
-  if (period === 'month') {
-    const start = new Date(year, month, 1, 0, 0, 0, 0);
-    const end = new Date(year, month + 1, 1, 0, 0, 0, 0);
+  if (period === 'week') {
+    const start = new Date(now);
+    start.setDate(now.getDate() - now.getDay());
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 7);
     return { dateFrom: start.toISOString(), dateTo: end.toISOString() };
   }
 
-  const start = new Date(year, 0, 1, 0, 0, 0, 0);
-  const end = new Date(year + 1, 0, 1, 0, 0, 0, 0);
+  if (period === 'month') {
+    const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+    return { dateFrom: start.toISOString(), dateTo: end.toISOString() };
+  }
+
+  if (period.startsWith('year-')) {
+    const year = Number(period.slice(5));
+    const start = new Date(year, 0, 1, 0, 0, 0, 0);
+    const end = new Date(year + 1, 0, 1, 0, 0, 0, 0);
+    return { dateFrom: start.toISOString(), dateTo: end.toISOString() };
+  }
+
+  const start = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+  const end = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0, 0);
   return { dateFrom: start.toISOString(), dateTo: end.toISOString() };
 }
 

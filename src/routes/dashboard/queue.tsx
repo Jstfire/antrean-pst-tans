@@ -7,7 +7,7 @@ import { formatDistance } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { Select } from '~/components/ui/select';
 import { useAuth } from '~/lib/auth-context';
-import { PERIOD_OPTIONS, resolvePeriodBounds, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, resolvePeriodBounds, type PeriodKey } from '~/lib/period-filter';
 import { ORG_NAME, APP_SHORT } from '~/lib/constants';
 
 const STATUSES: Array<{ value: QueueStatus; label: string; title: string; description: string; empty: string }> = [
@@ -249,10 +249,16 @@ export default function QueuePage() {
             </div>
             <div class="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
             <Select
-              options={PERIOD_OPTIONS}
+              options={DATE_RANGE_OPTIONS}
               value={dateFilter()}
               onChange={(v) => changeDateFilter(v as PeriodKey)}
-              class="w-full sm:w-[168px]"
+              class="w-full sm:w-[160px]"
+            />
+            <Select
+              options={YEAR_OPTIONS}
+              value={dateFilter()}
+              onChange={(v) => changeDateFilter(v as PeriodKey)}
+              class="w-full sm:w-[160px]"
             />
             <button type="button" disabled={loading()} onClick={() => void fetchData()} class="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
               <svg class={`mr-2 h-4 w-4 ${loading() ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
