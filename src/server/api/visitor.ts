@@ -30,6 +30,8 @@ interface QueueTrackingResult {
   status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'CANCELED';
   queueType: QueueType;
   serviceName: string;
+  adminId: string | null;
+  adminName: string | null;
   createdAt: string;
   startTime: string | null;
   endTime: string | null;
@@ -305,7 +307,7 @@ export async function trackQueue(tempUuid: string): Promise<ApiResponse<QueueTra
 
   async function fetchBy(field: 'trackingLink' | 'tempUuid') {
     const res = await fetch(
-      `${url}/rest/v1/Queue?${field}=eq.${encodeURIComponent(tempUuid)}&select=id,queueNumber,status,queueType,serviceId,createdAt,startTime,endTime,filledSKD&limit=1`,
+      `${url}/rest/v1/Queue?${field}=eq.${encodeURIComponent(tempUuid)}&select=id,queueNumber,status,queueType,serviceId,adminId,createdAt,startTime,endTime,filledSKD&limit=1`,
       { headers: restHeaders() }
     );
     if (!res.ok) return null;
@@ -324,12 +326,25 @@ export async function trackQueue(tempUuid: string): Promise<ApiResponse<QueueTra
   );
   const serviceRows = serviceRes.ok ? (await serviceRes.json() as Array<{ name: string }>) : [];
 
+  const adminId = (row.adminId as string | null) ?? null;
+  let adminName: string | null = null;
+  if (adminId) {
+    const adminRes = await fetch(
+      `${url}/rest/v1/User?id=eq.${encodeURIComponent(adminId)}&select=name&limit=1`,
+      { headers: restHeaders() }
+    );
+    const adminRows = adminRes.ok ? (await adminRes.json() as Array<{ name: string }>) : [];
+    adminName = adminRows[0]?.name ?? null;
+  }
+
   return createApiSuccess({
     id: row.id as string,
     queueNumber: row.queueNumber as number,
     status: row.status as QueueTrackingResult['status'],
     queueType: row.queueType as QueueType,
     serviceName: serviceRows[0]?.name ?? '',
+    adminId,
+    adminName,
     createdAt: row.createdAt as string,
     startTime: (row.startTime as string | null) ?? null,
     endTime: (row.endTime as string | null) ?? null,

@@ -2,7 +2,7 @@
 
 import { createApiSuccess, createApiError, ERROR_CODES, type ApiResponse } from '~/lib/api-utils';
 import { getAuthenticatedUser } from './auth';
-import { getJakartaDayBounds } from '~/lib/jakarta-date';
+import { resolvePeriodBounds } from '~/lib/period-filter';
 
 interface DashboardStats {
   totalToday: number;
@@ -89,17 +89,12 @@ function restHeaders(): Record<string, string> {
   };
 }
 
-function getTodayRange() {
-  const { start, end } = getJakartaDayBounds();
-  return { startOfDay: start, endOfDay: end };
-}
-
-async function fetchQueuesFrom(startIso: string, endIso?: string) {
+async function fetchQueuesFrom(startIso?: string, endIso?: string) {
   const url = getAppSupabaseUrl();
   const headers = restHeaders();
   const params = new URLSearchParams();
   params.set('select', 'id,queueNumber,status,queueType,visitorId,serviceId,adminId,startTime,endTime,createdAt');
-  params.append('createdAt', `gte.${startIso}`);
+  if (startIso) params.append('createdAt', `gte.${startIso}`);
   if (endIso) params.append('createdAt', `lt.${endIso}`);
   params.set('order', 'createdAt.asc');
   const res = await fetch(`${url}/rest/v1/Queue?${params.toString()}`, { headers });
@@ -141,7 +136,7 @@ function diffMinutes(start: unknown, end: unknown): number | null {
   return (e - s) / 60000;
 }
 
-export async function getDashboardStats(): Promise<ApiResponse<DashboardStats>> {
+export async function getDashboardStats(period: 'today' | 'month' | 'year' | 'last-year' | 'all' = 'today'): Promise<ApiResponse<DashboardStats>> {
   // NOTE: dashboard route already lives inside the authenticated admin shell,
   // while other queue APIs in this repo do not hard-require getAuthenticatedUser().
   // In production, server action auth hydration can intermittently fail even when the
@@ -149,8 +144,8 @@ export async function getDashboardStats(): Promise<ApiResponse<DashboardStats>> 
   // Keep a best-effort auth check for parity, but do not fail closed for this aggregate read.
   await getAuthenticatedUser().catch(() => null);
 
-  const { startOfDay, endOfDay } = getTodayRange();
-  const queues = await fetchQueuesFrom(startOfDay.toISOString(), endOfDay.toISOString());
+  const { dateFrom, dateTo } = resolvePeriodBounds(period);
+  const queues = await fetchQueuesFrom(dateFrom, dateTo);
 
   const totalToday = queues.length;
   const serving = queues.filter((q) => q.status === 'SERVING').length;
@@ -180,13 +175,11 @@ export async function getDashboardStats(): Promise<ApiResponse<DashboardStats>> 
   });
 }
 
-export async function getAnalytics(startDate: string): Promise<ApiResponse<AnalyticsResult>> {
+export async function getAnalytics(startDate?: string, endDate?: string): Promise<ApiResponse<AnalyticsResult>> {
   const user = await getAuthenticatedUser();
   if (!user) return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
 
-  const start = new Date(startDate);
-  start.setHours(0, 0, 0, 0);
-  const queues = await fetchQueuesFrom(start.toISOString());
+  const queues = await fetchQueuesFrom(startDate, endDate);
 
   const serviceIds = Array.from(new Set(queues.map((q) => q.serviceId).filter(Boolean) as string[]));
   const adminIds = Array.from(new Set(queues.map((q) => q.adminId).filter(Boolean) as string[]));
@@ -261,13 +254,11 @@ export async function getAnalytics(startDate: string): Promise<ApiResponse<Analy
   });
 }
 
-export async function exportData(startDate: string, format: 'json' | 'csv'): Promise<ApiResponse<{ data: string; filename: string; mimeType: string }>> {
+export async function exportData(startDate: string | undefined, format: 'json' | 'csv', endDate?: string): Promise<ApiResponse<{ data: string; filename: string; mimeType: string }>> {
   const user = await getAuthenticatedUser();
   if (!user) return createApiError(ERROR_CODES.UNAUTHORIZED, 'Silakan login terlebih dahulu');
 
-  const start = new Date(startDate);
-  start.setHours(0, 0, 0, 0);
-  const queues = await fetchQueuesFrom(start.toISOString());
+  const queues = await fetchQueuesFrom(startDate, endDate);
 
   const visitorIds = Array.from(new Set(queues.map((q) => q.visitorId).filter(Boolean) as string[]));
   const serviceIds = Array.from(new Set(queues.map((q) => q.serviceId).filter(Boolean) as string[]));
@@ -293,7 +284,7 @@ export async function exportData(startDate: string, format: 'json' | 'csv'): Pro
   if (format === 'json') {
     return createApiSuccess({
       data: JSON.stringify(rows, null, 2),
-      filename: `export-${startDate}.json`,
+      filename: `export-${startDate ?? 'semua-periode'}.json`,
       mimeType: 'application/json',
     });
   }
@@ -313,7 +304,7 @@ export async function exportData(startDate: string, format: 'json' | 'csv'): Pro
 
   return createApiSuccess({
     data: [headers.join(','), ...csvRows].join('\n'),
-    filename: `export-${startDate}.csv`,
+    filename: `export-${startDate ?? 'semua-periode'}.csv`,
     mimeType: 'text/csv',
   });
 }

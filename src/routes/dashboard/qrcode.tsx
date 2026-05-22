@@ -4,6 +4,8 @@ import { Download } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
 import { ORG_NAME, APP_SHORT } from '~/lib/constants';
 
+const PUBLIC_VISITOR_URL = 'https://antrean.buseldata.com/visitor-form/public-access';
+
 const QRCodePage: Component = () => {
   const [isLoading, setIsLoading] = createSignal(true);
   const qrCodeUrl = '/qrcodes/pst-qrcode.png';
@@ -58,6 +60,9 @@ const QRCodePage: Component = () => {
               QR Code PST {ORG_NAME}
             </h1>
             <p class="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Cetak atau tampilkan kode ini agar pengunjung langsung masuk ke alur layanan tanpa mengetik URL manual.</p>
+            <p class="mx-auto mt-3 max-w-2xl rounded-full border border-white/75 bg-white/70 px-4 py-2 font-mono text-xs text-[#4B2A18] shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F7D2B6]">
+              {PUBLIC_VISITOR_URL}
+            </p>
           </section>
 
           <div class="mt-6 flex flex-col items-center space-y-6">
@@ -82,7 +87,7 @@ const QRCodePage: Component = () => {
           <div class="mt-6 rounded-[1.5rem] border border-white/75 bg-white/74 p-5 text-card-foreground shadow-[0_22px_60px_-42px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
             <h2 class="mb-3 text-base font-medium text-foreground">Informasi QR Code</h2>
             <p class="mb-4 text-[0.8125rem] leading-relaxed text-muted-foreground">
-              Scan QR code ini untuk mengakses informasi PST {ORG_NAME} secara cepat dan mudah.
+              Scan QR code ini untuk mengakses form antrean PST {ORG_NAME} melalui alamat resmi {PUBLIC_VISITOR_URL}.
             </p>
 
             <div class="rounded-md border border-primary/30 bg-primary/10 p-4">

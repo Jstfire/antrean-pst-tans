@@ -7,12 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/com
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
 import { useTheme } from '~/components/theme-provider';
-import { getJakartaDayBounds } from '~/lib/jakarta-date';
+import { PERIOD_OPTIONS, resolvePeriodBounds, periodLabel, type PeriodKey } from '~/lib/period-filter';
 import { ORG_NAME } from '~/lib/constants';
-
-function todayBounds() {
-  return getJakartaDayBounds();
-}
 
 function formatQueueTime(isoDateString: string): string {
   const date = new Date(isoDateString);
@@ -39,10 +35,11 @@ export default function QueueDisplay() {
   const [nextQueue, setNextQueue] = createSignal<QueueItem | null>(null);
   const [loading, setLoading] = createSignal(true);
   const [lastUpdatedAt, setLastUpdatedAt] = createSignal<Date | null>(null);
-  const [dateFilter, setDateFilter] = createSignal<'today' | 'all'>('today');
+  const [dateFilter, setDateFilter] = createSignal<PeriodKey>('today');
   const [selectedAdmin, setSelectedAdmin] = createSignal('all');
   const [admins, setAdmins] = createSignal<QueueDisplayAdmin[]>([]);
   const [adminMenuOpen, setAdminMenuOpen] = createSignal(false);
+  const [dateMenuOpen, setDateMenuOpen] = createSignal(false);
   
   // Video playlist state
   const [videos, setVideos] = createSignal<Array<{ id: string; title: string; videoUrl: string; videoType: 'youtube' | 'google_drive' }>>([]);
@@ -55,19 +52,24 @@ export default function QueueDisplay() {
     return admins().find((admin) => admin.id === adminId)?.name ?? 'Petugas';
   };
 
-  const fetchQueueData = async (filters?: { date?: 'today' | 'all'; adminId?: string }) => {
+  const fetchQueueData = async (filters?: { date?: PeriodKey; adminId?: string }) => {
     setLoading(true);
     try {
       const activeDateFilter = filters?.date ?? dateFilter();
       const activeAdminId = filters?.adminId ?? selectedAdmin();
-      const dateParams = activeDateFilter === 'today' ? todayBounds() : {};
+      const dateParams = resolvePeriodBounds(activeDateFilter);
       const adminParams = activeAdminId !== 'all' ? { adminId: activeAdminId } : {};
       const [serving, waiting] = await Promise.all([
         getQueues({ status: 'SERVING', ...dateParams, ...adminParams }),
         getQueues({ status: 'WAITING', ...dateParams }),
       ]);
+      const nextWaiting = [...waiting].sort((a, b) => {
+        const createdDiff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        if (createdDiff !== 0) return createdDiff;
+        return a.queueNumber - b.queueNumber;
+      });
       setServingQueues(serving);
-      setNextQueue(waiting[0] ?? null);
+      setNextQueue(nextWaiting[0] ?? null);
       setLastUpdatedAt(new Date());
     } finally {
       setLoading(false);
@@ -90,7 +92,7 @@ export default function QueueDisplay() {
     return () => window.removeEventListener('antrean:queue-changed', handleQueueChanged);
   });
 
-  const handleDateFilterChange = (value: 'today' | 'all') => {
+  const handleDateFilterChange = (value: PeriodKey) => {
     setDateFilter(value);
     void fetchQueueData({ date: value });
   };
@@ -111,7 +113,9 @@ export default function QueueDisplay() {
     if (videoType === 'youtube') {
       const youtubeRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
       const match = videoUrl.match(youtubeRegex);
-      return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=1&mute=1&loop=1&playlist=${match[1]}` : videoUrl;
+      return match
+        ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1&mute=1&loop=1&playlist=${match[1]}&playsinline=1&rel=0&modestbranding=1`
+        : videoUrl;
     } else {
       const driveRegex = /\/file\/d\/([^\/]+)/;
       const match = videoUrl.match(driveRegex);
@@ -169,22 +173,33 @@ export default function QueueDisplay() {
 
             <div class="flex max-w-full flex-col items-end gap-2 md:flex-row md:items-center">
             <div class="flex flex-wrap justify-end gap-2">
-              <div class="flex overflow-hidden rounded-md border border-input bg-background">
+              <div class="relative">
                 <button
                   type="button"
-                  onClick={() => handleDateFilterChange('today')}
-                  class={`inline-flex h-10 items-center gap-2 px-3 text-sm ${dateFilter() === 'today' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
+                  onClick={() => setDateMenuOpen(!dateMenuOpen())}
+                  class="inline-flex h-10 w-[180px] items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground hover:bg-muted"
+                  aria-haspopup="menu"
+                  aria-expanded={dateMenuOpen()}
                 >
-                  <Calendar class="h-4 w-4" />
-                  Antrean Hari Ini
+                  <span class="inline-flex items-center gap-2 truncate"><Calendar class="h-4 w-4" /> {periodLabel(dateFilter())}</span>
+                  <ChevronDown class={`ml-2 h-4 w-4 shrink-0 transition-transform ${dateMenuOpen() ? 'rotate-180' : ''}`} />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleDateFilterChange('all')}
-                  class={`inline-flex h-10 items-center px-3 text-sm ${dateFilter() === 'all' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
-                >
-                  Semua Antrean
-                </button>
+                <Show when={dateMenuOpen()}>
+                  <div role="menu" class="absolute right-0 z-20 mt-2 w-[180px] overflow-hidden rounded-md border border-input bg-card text-card-foreground shadow-lg">
+                    <For each={PERIOD_OPTIONS}>
+                      {(option) => (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          class={`block w-full px-3 py-2 text-left text-sm hover:bg-muted ${dateFilter() === option.value ? 'bg-muted font-medium text-primary' : 'text-foreground'}`}
+                          onClick={() => { setDateMenuOpen(false); handleDateFilterChange(option.value); }}
+                        >
+                          {option.label}
+                        </button>
+                      )}
+                    </For>
+                  </div>
+                </Show>
               </div>
 
               <div class="relative">
@@ -252,9 +267,9 @@ export default function QueueDisplay() {
           </div>
         </div>
 
-        <div class="relative grid items-start gap-3 xl:grid-cols-[1.28fr_0.72fr]">
-          <Card class="relative aspect-video overflow-hidden border-[#EBC7A8]/80 bg-black shadow-[0_20px_64px_-50px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10">
-          <CardHeader class="absolute inset-x-0 top-0 z-10 border-b border-white/20 bg-gradient-to-b from-black/68 via-black/32 to-transparent py-2 text-white backdrop-blur-[2px] dark:border-white/10">
+        <div class="relative grid items-stretch gap-3 xl:grid-cols-[3fr_2fr]">
+          <Card class="relative flex h-[clamp(40rem,82vh,58rem)] flex-col overflow-hidden border-[#EBC7A8]/80 bg-black shadow-[0_20px_64px_-50px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10">
+          <CardHeader class="shrink-0 border-b border-white/20 bg-gradient-to-r from-[#21130C] via-[#3A2114] to-[#5B2916] py-2 text-white dark:border-white/10">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <CardTitle class="text-base font-black tracking-[-0.03em] text-white">Video Informasi</CardTitle>
@@ -267,11 +282,11 @@ export default function QueueDisplay() {
               </span>
             </div>
           </CardHeader>
-          <CardContent class="h-full p-0">
+          <CardContent class="min-h-0 flex-1 p-0">
             <Show
               when={!videoError() ? currentVideo() : null}
               fallback={
-                <div class="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(247,144,57,0.18),transparent_18rem)] px-4 py-5 pt-16 text-center text-white">
+                <div class="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(247,144,57,0.18),transparent_18rem)] px-4 py-5 text-center text-white">
                   <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-[1.1rem] border border-[#EBC7A8] bg-white/72 text-[#B85D22] shadow-inner dark:border-white/10 dark:bg-white/[0.05] dark:text-[#F6C39C]">
                     <Radio class="h-6 w-6" />
                   </div>
@@ -289,9 +304,9 @@ export default function QueueDisplay() {
                   <iframe
                     src={getEmbedUrl(video().videoUrl, video().videoType)}
                     class="absolute inset-0 h-full w-full"
-                    allow="autoplay; encrypted-media"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen
-                    sandbox="allow-scripts allow-same-origin allow-presentation"
+                    referrerpolicy="strict-origin-when-cross-origin"
                     onError={() => setVideoError(true)}
                     title={video().title}
                   />
@@ -322,7 +337,7 @@ export default function QueueDisplay() {
           </CardContent>
           </Card>
 
-          <div class="grid min-h-0 gap-3 xl:grid-rows-2">
+          <div class="grid min-h-0 gap-3 self-stretch xl:grid-rows-2">
             <Card class="flex min-h-[12.5rem] flex-col overflow-hidden border-[#EBC7A8]/80 bg-white/72 dark:border-white/10 dark:bg-white/[0.045] xl:min-h-0">
               <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
@@ -351,7 +366,7 @@ export default function QueueDisplay() {
                     <div class="flex items-start justify-between gap-5">
                       <div>
                         <p class="text-base text-muted-foreground">Nomor Antrean</p>
-                        <p class="text-4xl font-bold md:text-6xl">
+                        <p class="text-5xl font-black tracking-[-0.05em] md:text-7xl">
                           {queue().queueNumber}-{formatQueueTime(queue().createdAt)}
                         </p>
                         <div class="mt-3">{queueTypeBadge(queue().queueType)}</div>
@@ -367,15 +382,15 @@ export default function QueueDisplay() {
             </CardContent>
           </Card>
 
-            <Card class="flex min-h-[12.5rem] flex-col overflow-hidden border-[#D97935]/70 bg-gradient-to-br from-[#FFF8F2]/88 via-white/72 to-[#FFE1C8]/72 shadow-[0_24px_72px_-50px_rgba(154,5,1,0.8)] dark:border-[#F79039]/35 dark:from-[#2A1A12]/88 dark:via-[#221611]/72 dark:to-[#3A2114]/66 xl:min-h-0">
-              <CardHeader class="border-b border-[#E8B487]/70 bg-gradient-to-r from-[#C96B2C] via-[#E6833D] to-[#F7A85A] py-2.5 text-white dark:border-[#F79039]/25 dark:from-[#C96B2C]/88 dark:via-[#A94F22]/82 dark:to-[#5B2916]/80">
+            <Card class="flex min-h-[12.5rem] flex-col overflow-hidden border-[#B85D22]/70 bg-gradient-to-br from-[#FFF8F2]/94 via-white/82 to-[#FFE4CE]/78 shadow-[0_24px_72px_-50px_rgba(154,5,1,0.8)] dark:border-[#F79039]/35 dark:from-[#2A1A12]/88 dark:via-[#221611]/72 dark:to-[#3A2114]/66 xl:min-h-0">
+              <CardHeader class="border-b border-[#D97935]/45 bg-gradient-to-r from-[#FFF4EA] via-[#FFE8D4] to-[#FFD5B4] py-2.5 text-[#3B2417] dark:border-[#F79039]/25 dark:from-[#3A2114] dark:via-[#4A2614] dark:to-[#5B2916] dark:text-[#FFF1E6]">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle class="text-lg font-black tracking-[-0.035em] text-white">Sedang Dilayani</CardTitle>
-                  <CardDescription class="text-xs text-white/82">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
+                  <CardTitle class="text-lg font-black tracking-[-0.035em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</CardTitle>
+                  <CardDescription class="text-xs text-[#7A4A2C] dark:text-[#F7D2B6]">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
                 </div>
-                <span class="inline-flex items-center gap-2 rounded-full bg-white/18 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white ring-1 ring-white/25">
-                  <span class="h-2 w-2 rounded-full bg-emerald-300" /> Live
+                <span class="inline-flex items-center gap-2 rounded-full border border-[#C96B2C]/35 bg-white/72 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#7A2F12] ring-1 ring-white/60 dark:border-white/15 dark:bg-white/12 dark:text-[#FFE8D4]">
+                  <span class="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-300" /> Live
                 </span>
               </div>
             </CardHeader>
@@ -395,22 +410,24 @@ export default function QueueDisplay() {
                 <div class="flex h-full flex-col justify-center space-y-6">
                   <For each={servingQueues()}>
                     {(queue) => (
-                      <div class="flex h-full w-full flex-col justify-center rounded-lg border-2 bg-sidebar px-6 py-4">
+                      <div class="flex h-full w-full flex-col justify-center rounded-[1.35rem] border-2 border-[#E7B78D]/80 bg-white/88 px-6 py-5 shadow-[0_18px_54px_-42px_rgba(92,44,12,0.72)] dark:border-white/10 dark:bg-white/[0.06]">
                         <div class="flex items-start justify-between gap-5">
                           <div>
                             <p class="text-base text-muted-foreground">Nomor Antrean</p>
-                            <p class="text-4xl font-bold md:text-6xl">
+                            <p class="text-5xl font-black tracking-[-0.05em] md:text-7xl">
                               {queue.queueNumber}-{formatQueueTime(queue.createdAt)}
                             </p>
                             <div class="mt-3">{queueTypeBadge(queue.queueType)}</div>
+                            <div class="mt-4 rounded-[1.25rem] border border-[#F0C6A4]/90 bg-[#FFF4EA]/92 px-4 py-3 text-[#3B2417] shadow-inner dark:border-white/10 dark:bg-white/[0.07] dark:text-[#FFF1E6]">
+                              <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#9A4E1E] dark:text-[#F6C39C]">Dilayani oleh</p>
+                              <p class="mt-1 text-2xl font-black leading-tight tracking-[-0.03em] md:text-3xl">
+                                {queue.adminName || 'Petugas PST'}
+                              </p>
+                            </div>
                           </div>
                           <div class="text-right">
                             <p class="text-xl text-muted-foreground">Layanan</p>
                             <p class="mt-1 text-xl font-medium">{queue.serviceName}</p>
-                            <p class="mt-2 text-lg text-muted-foreground">
-                              Petugas:{' '}
-                              <span class="font-bold text-accent-foreground">{queue.adminName || '-'}</span>
-                            </p>
                           </div>
                         </div>
                       </div>

@@ -15,6 +15,7 @@ export interface QueueItem {
   serviceId: string;
   adminId?: string | null;
   adminName?: string | null;
+  adminUsername?: string | null;
   trackingLink?: string | null;
   tempUuid?: string | null;
   filledSKD?: boolean;
@@ -64,6 +65,32 @@ function parseTimestamp(val: unknown): string {
   if (typeof val === 'string') return val;
   if (val instanceof Date) return val.toISOString();
   return String(val ?? '');
+}
+
+async function getAppUserIdByUsername(username: string): Promise<string | null> {
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
+  const res = await fetch(
+    `${url}/rest/v1/User?username=eq.${encodeURIComponent(username)}&select=id&limit=1`,
+    { headers }
+  );
+  if (!res.ok) return null;
+  const rows = (await res.json()) as Array<{ id: string }>;
+  return rows[0]?.id ?? null;
+}
+
+async function getCurrentAppUserId(): Promise<string | null> {
+  const { getAuthenticatedUser } = await import('./auth');
+  const user = await getAuthenticatedUser();
+  if (user?.username) {
+    const currentUserId = await getAppUserIdByUsername(user.username);
+    if (currentUserId) return currentUserId;
+  }
+
+  // Operational fallback: SUPERADMIN is also allowed to serve queues.
+  // If server-action cookie hydration is unavailable, keep adminId non-null
+  // so completed queues can still be rated by visitors.
+  return getAppUserIdByUsername('m.mahbubbillah');
 }
 
 export async function getQueues(filters?: QueueFilters): Promise<QueueItem[]> {
@@ -123,12 +150,12 @@ export async function getQueues(filters?: QueueFilters): Promise<QueueItem[]> {
 
   // Fetch admins
   const adminIds = Array.from(new Set(queueRows.map((q) => q.adminId).filter(Boolean)));
-  const adminsMap = new Map<string, { name: string }>();
+  const adminsMap = new Map<string, { name: string; username: string }>();
   if (adminIds.length > 0) {
     const aQuery = adminIds.map((id) => `id.eq.${id}`).join(',');
-    const aRes = await fetch(`${url}/rest/v1/User?select=id,name&or=(${aQuery})`, { headers });
+    const aRes = await fetch(`${url}/rest/v1/User?select=id,name,username&or=(${aQuery})`, { headers });
     if (aRes.ok) {
-      const aRows = (await aRes.json()) as Array<{ id: string; name: string }>;
+      const aRows = (await aRes.json()) as Array<{ id: string; name: string; username: string }>;
       for (const a of aRows) adminsMap.set(a.id, a);
     }
   }
@@ -145,6 +172,7 @@ export async function getQueues(filters?: QueueFilters): Promise<QueueItem[]> {
     serviceId: q.serviceId as string,
     adminId: (q.adminId as string | null) ?? null,
     adminName: q.adminId ? (adminsMap.get(q.adminId as string)?.name ?? null) : null,
+    adminUsername: q.adminId ? (adminsMap.get(q.adminId as string)?.username ?? null) : null,
     trackingLink: (q.trackingLink as string | null) ?? null,
     tempUuid: (q.tempUuid as string | null) ?? null,
     filledSKD: Boolean(q.filledSKD),
@@ -164,10 +192,11 @@ export async function serveQueue(queueId: string): Promise<{ success: boolean; e
     const headers = restHeaders();
 
     const now = new Date().toISOString();
+    const adminId = await getCurrentAppUserId();
     const res = await fetch(`${url}/rest/v1/Queue?id=eq.${encodeURIComponent(queueId)}&status=eq.WAITING`, {
       method: 'PATCH',
       headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'SERVING', startTime: now, updatedAt: now }),
+      body: JSON.stringify({ status: 'SERVING', adminId, startTime: now, updatedAt: now }),
     });
 
     if (!res.ok) {

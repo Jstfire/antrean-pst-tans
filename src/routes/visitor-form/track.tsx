@@ -14,6 +14,8 @@ interface TrackingData {
   status: 'WAITING' | 'SERVING' | 'COMPLETED' | 'CANCELED';
   queueType: 'ONLINE' | 'OFFLINE';
   serviceName: string;
+  adminId: string | null;
+  adminName: string | null;
   createdAt: Date;
   startTime: Date | null;
   endTime: Date | null;
@@ -65,6 +67,8 @@ export default function TrackQueuePage() {
             status: response.data.status,
             queueType: response.data.queueType,
             serviceName: response.data.serviceName,
+            adminId: response.data.adminId,
+            adminName: response.data.adminName,
             createdAt: new Date(response.data.createdAt),
             startTime: response.data.startTime ? new Date(response.data.startTime) : null,
             endTime: response.data.endTime ? new Date(response.data.endTime) : null,
@@ -96,6 +100,13 @@ export default function TrackQueuePage() {
   const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     fetchTracking();
+  };
+
+  const ratingUrl = () => {
+    const data = trackingData();
+    if (!data?.adminId) return '';
+    const params = new URLSearchParams({ queueId: data.id, adminId: data.adminId, adminName: data.adminName || 'Petugas' });
+    return `/service-rating?${params.toString()}`;
   };
 
   const markSkdFilled = async () => {
@@ -271,6 +282,14 @@ export default function TrackQueuePage() {
                         </div>
                       )}
                     </Show>
+                    <Show when={data().adminName}>
+                      {(adminName) => (
+                        <div class="flex justify-between">
+                          <span class="text-sm text-muted-foreground">Petugas</span>
+                          <span class="text-sm font-medium text-foreground">{adminName()}</span>
+                        </div>
+                      )}
+                    </Show>
                     <Show when={data().status === 'WAITING'}>
                       <div class="flex justify-between">
                         <span class="text-sm text-muted-foreground">Estimasi Waktu Tunggu</span>
@@ -278,6 +297,23 @@ export default function TrackQueuePage() {
                       </div>
                     </Show>
                   </div>
+
+                  {/* Rating section */}
+                  <Show when={data().status === 'COMPLETED'}>
+                    <div class="rounded-[1.5rem] border border-yellow-200/80 bg-yellow-50/75 p-4 text-center dark:border-yellow-500/20 dark:bg-yellow-500/10">
+                      <p class="mb-3 text-sm text-yellow-900 dark:text-yellow-100">
+                        Bantu kami menilai kualitas pelayanan petugas PST.
+                      </p>
+                      <Show
+                        when={data().adminId}
+                        fallback={<p class="text-xs text-muted-foreground">Penilaian tersedia setelah data petugas pelayanan tersimpan pada antrean ini.</p>}
+                      >
+                        <a href={ratingUrl()} class="inline-flex w-64 items-center justify-center rounded-md bg-yellow-500 px-4 py-2 text-sm font-semibold text-white hover:bg-yellow-600 md:w-80">
+                          Beri Penilaian Petugas
+                        </a>
+                      </Show>
+                    </div>
+                  </Show>
 
                   {/* SKD Survey section */}
                   <div class="rounded-[1.5rem] border border-orange-200/80 bg-orange-50/70 p-4 text-center dark:border-orange-500/20 dark:bg-orange-500/10">

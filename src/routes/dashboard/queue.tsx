@@ -5,9 +5,9 @@ import { updateSkdStatus } from '~/server/api/visitor';
 import { sendWaBotReminder } from '~/server/api/wa-bot-config';
 import { formatDistance } from 'date-fns';
 import { id } from 'date-fns/locale';
-import { Select, type SelectOption } from '~/components/ui/select';
+import { Select } from '~/components/ui/select';
 import { useAuth } from '~/lib/auth-context';
-import { getJakartaDayBounds } from '~/lib/jakarta-date';
+import { PERIOD_OPTIONS, resolvePeriodBounds, type PeriodKey } from '~/lib/period-filter';
 import { ORG_NAME, APP_SHORT } from '~/lib/constants';
 
 const STATUSES: Array<{ value: QueueStatus; label: string; title: string; description: string; empty: string }> = [
@@ -16,15 +16,6 @@ const STATUSES: Array<{ value: QueueStatus; label: string; title: string; descri
   { value: 'COMPLETED', label: 'Selesai', title: 'Antrean Selesai', description: 'Daftar pengunjung yang telah selesai dilayani.', empty: 'Tidak ada antrean yang telah selesai.' },
   { value: 'CANCELED', label: 'Dibatalkan', title: 'Antrean Dibatalkan', description: 'Daftar pengunjung yang antreannya dibatalkan.', empty: 'Tidak ada antrean yang dibatalkan.' },
 ];
-
-const DATE_FILTER_OPTIONS: SelectOption[] = [
-  { value: 'today', label: 'Dibuat Hari Ini' },
-  { value: 'all', label: 'Semua' },
-];
-
-function todayBounds() {
-  return getJakartaDayBounds();
-}
 
 function formatQueueTime(iso: string) {
   const d = new Date(iso);
@@ -66,7 +57,7 @@ function defaultSkdReminderMessage(queue: QueueItem): string {
 export default function QueuePage() {
   const auth = useAuth();
   const [activeTab, setActiveTab] = createSignal<QueueStatus>('WAITING');
-  const [dateFilter, setDateFilter] = createSignal<'today' | 'all'>('today');
+  const [dateFilter, setDateFilter] = createSignal<PeriodKey>('today');
   const [queues, setQueues] = createSignal<QueueItem[]>([]);
   const [loading, setLoading] = createSignal(true);
   const [lastUpdatedAt, setLastUpdatedAt] = createSignal<Date | null>(null);
@@ -94,13 +85,13 @@ export default function QueuePage() {
     setLoading(true);
     try {
       const allItems = await getQueues();
-      const { dateFrom, dateTo } = todayBounds();
-      const fromMs = new Date(dateFrom).getTime();
-      const toMs = new Date(dateTo).getTime();
+      const { dateFrom, dateTo } = resolvePeriodBounds(filter);
+      const fromMs = dateFrom ? new Date(dateFrom).getTime() : null;
+      const toMs = dateTo ? new Date(dateTo).getTime() : null;
 
       const items = allItems.filter((item) => {
         if (item.status !== status) return false;
-        if (filter !== 'today') return true;
+        if (fromMs === null || toMs === null) return true;
         const createdAtMs = new Date(item.createdAt).getTime();
         return createdAtMs >= fromMs && createdAtMs < toMs;
       });
@@ -121,7 +112,7 @@ export default function QueuePage() {
     void fetchData(status, dateFilter());
   };
 
-  const changeDateFilter = (value: 'today' | 'all') => {
+  const changeDateFilter = (value: PeriodKey) => {
     setDateFilter(value);
     void fetchData(activeTab(), value);
   };
@@ -136,7 +127,7 @@ export default function QueuePage() {
     const result = await completeQueue(queueId);
     if (result.success) {
       showToast('Antrean telah selesai dilayani', 'success');
-      const waiting = await getQueues({ status: 'WAITING', ...(dateFilter() === 'today' ? todayBounds() : {}) });
+      const waiting = await getQueues({ status: 'WAITING', ...resolvePeriodBounds(dateFilter()) });
       setContinueCandidate(waiting[0] ?? null);
     } else {
       showToast(result.error ?? 'Gagal menyelesaikan antrean', 'error');
@@ -160,7 +151,7 @@ export default function QueuePage() {
     const key = queue.trackingLink || queue.tempUuid;
     if (!key) return showToast('Link tracking tidak tersedia', 'error');
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/visitor-form/track?tracking=${key}`);
+      await navigator.clipboard.writeText(`${window.location.origin}/visitor-form/track?id=${key}`);
       showToast('Link tracking disalin ke clipboard', 'success');
     } catch {
       showToast('Gagal menyalin link tracking', 'error');
@@ -207,15 +198,15 @@ export default function QueuePage() {
   };
 
   const actions = (queue: QueueItem) => {
-    const currentUserId = auth.user?.id;
-    const ownedByCurrentUser = !!currentUserId && !!queue.adminId && queue.adminId === currentUserId;
+    const currentUsername = auth.user?.username;
+    const ownedByCurrentUser = !!currentUsername && !!queue.adminUsername && queue.adminUsername === currentUsername;
 
     return (
       <div class="flex flex-wrap justify-end gap-2">
-        <Show when={!queue.filledSKD && queue.tempUuid}>
+        <Show when={!queue.filledSKD && queue.visitorPhone}>
           <button type="button" onClick={() => openRemindDialog(queue)} class="inline-flex items-center gap-1 rounded-md border border-input px-3 py-1.5 text-xs font-medium hover:bg-muted">
             <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
-            <span>Kirim Pengingat</span>
+            <span>Ingatkan SKD</span>
           </button>
         </Show>
         <Show when={queue.status === 'WAITING'}>
@@ -258,9 +249,9 @@ export default function QueuePage() {
             </div>
             <div class="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
             <Select
-              options={DATE_FILTER_OPTIONS}
+              options={PERIOD_OPTIONS}
               value={dateFilter()}
-              onChange={(v) => changeDateFilter(v as 'today' | 'all')}
+              onChange={(v) => changeDateFilter(v as PeriodKey)}
               class="w-full sm:w-[168px]"
             />
             <button type="button" disabled={loading()} onClick={() => void fetchData()} class="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
@@ -278,7 +269,7 @@ export default function QueuePage() {
             )}</For>
           </div>
 
-          <div class="mt-2 rounded-md border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+          <div class="mt-2 rounded-[1.4rem] border border-white/70 bg-white/78 text-card-foreground shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
             <div class="grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-5 py-5">
               <div class="text-base font-medium leading-snug">{activeMeta().title}</div>
               <div class="text-[0.8125rem] leading-relaxed text-muted-foreground">{activeMeta().description}</div>
@@ -286,10 +277,10 @@ export default function QueuePage() {
             <div class="px-6 pb-6">
               <Show when={!loading()} fallback={<div class="p-8 text-center text-muted-foreground">Memuat data antrean...</div>}>
                 <Show when={queues().length > 0} fallback={<p class="text-muted-foreground">{activeMeta().empty}</p>}>
-                  <div class="overflow-x-auto">
+                  <div class="overflow-x-auto rounded-[1.15rem] border border-white/70 bg-white/78 shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
                     <table class="min-w-full text-sm">
-                      <thead>
-                        <tr class="border-b">
+                      <thead class="border-b border-[#EBC7A8]/70 bg-[#FFF4EA]/80 dark:border-white/10 dark:bg-white/[0.06]">
+                        <tr>
                           <th class="h-10 w-16 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">No</th>
                           <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Nama</th>
                           <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Layanan</th>
@@ -302,7 +293,7 @@ export default function QueuePage() {
                       </thead>
                       <tbody>
                         <For each={queues()}>{(queue) => (
-                          <tr class="border-b last:border-b-0 hover:bg-muted/40">
+                          <tr class="border-b border-[#EBC7A8]/50 transition-colors last:border-b-0 hover:bg-[#FFF4EA]/70 dark:border-white/10 dark:hover:bg-white/[0.045]">
                             <td class="px-2 py-2 align-middle font-medium">{queue.queueNumber}-{formatQueueTime(queue.createdAt)}</td>
                             <td class="px-2 py-2 align-middle">
                               <div>

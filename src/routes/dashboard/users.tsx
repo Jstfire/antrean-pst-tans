@@ -152,7 +152,7 @@ const UsersPage: Component = () => {
           </div>
         }
       >
-        <div class="rounded-md border border-input/80 bg-card text-card-foreground p-5 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+        <div class="rounded-[1.4rem] border border-white/70 bg-white/78 p-5 text-card-foreground shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
           <div class="mb-3 flex items-center gap-2">
             <Shield class="h-5 w-5 text-orange-600 dark:text-orange-400" />
             <h3 class="text-base font-medium text-foreground">Tambah / Ubah Akses Admin</h3>
@@ -177,7 +177,7 @@ const UsersPage: Component = () => {
                   {(role) => {
                     const checked = () => selectedRoles().includes(role.code);
                     return (
-                      <label class="flex cursor-pointer items-start gap-3 rounded-md border border-input bg-background p-3 hover:border-orange-200 hover:bg-orange-50/60 dark:hover:border-orange-500/40 dark:hover:bg-orange-950/20">
+                      <label class="flex cursor-pointer items-start gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] transition-colors hover:border-orange-200 hover:bg-orange-50/70 dark:border-white/10 dark:bg-white/[0.045] dark:hover:border-orange-500/40 dark:hover:bg-orange-950/20">
                         <input
                           type="checkbox"
                           aria-labelledby={`role-${role.code}-name`}
@@ -204,7 +204,7 @@ const UsersPage: Component = () => {
           </div>
         </div>
 
-        <div class="rounded-md border border-input/80 bg-card text-card-foreground p-5 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+        <div class="rounded-[1.4rem] border border-white/70 bg-white/78 p-5 text-card-foreground shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
           <div class="mb-3 flex items-center gap-2">
             <UserCog class="h-5 w-5 text-orange-600 dark:text-orange-400" />
             <h3 class="text-base font-medium text-foreground">Daftar Admin</h3>
@@ -218,7 +218,7 @@ const UsersPage: Component = () => {
               >
                 <For each={users() ?? []}>
                   {(user) => (
-                    <div class="flex flex-col gap-3 rounded-md border border-input bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex flex-col gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-4 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] backdrop-blur dark:border-white/10 dark:bg-white/[0.045] sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <div class="text-sm font-semibold text-foreground">{user.username}</div>
                         <div class="mt-2 flex flex-wrap gap-2">

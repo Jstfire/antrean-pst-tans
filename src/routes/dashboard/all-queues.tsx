@@ -3,6 +3,8 @@ import { Title } from '@solidjs/meta';
 import { getAllQueues, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-solid';
 import { APP_SHORT } from '~/lib/constants';
+import { Select } from '~/components/ui/select';
+import { PERIOD_OPTIONS, resolvePeriodBounds, type PeriodKey } from '~/lib/period-filter';
 
 function formatDateTime(iso?: string | null) {
   if (!iso) return '-';
@@ -61,6 +63,7 @@ export default function AllQueuesPage() {
   const [lastUpdatedAt, setLastUpdatedAt] = createSignal<Date | null>(null);
   const [searchTerm, setSearchTerm] = createSignal('');
   const [statusFilter, setStatusFilter] = createSignal<QueueStatus | 'ALL'>('ALL');
+  const [periodFilter, setPeriodFilter] = createSignal<PeriodKey>('today');
   const [pageSize, setPageSize] = createSignal(10);
   const [currentPage, setCurrentPage] = createSignal(1);
   const [sortColumn, setSortColumn] = createSignal<string>('queueNumber');
@@ -111,6 +114,15 @@ export default function AllQueuesPage() {
 
   const filteredQueues = createMemo(() => {
     let result = [...allData()];
+    const { dateFrom, dateTo } = resolvePeriodBounds(periodFilter());
+    if (dateFrom && dateTo) {
+      const fromMs = new Date(dateFrom).getTime();
+      const toMs = new Date(dateTo).getTime();
+      result = result.filter((q) => {
+        const createdAtMs = new Date(q.createdAt).getTime();
+        return createdAtMs >= fromMs && createdAtMs < toMs;
+      });
+    }
     if (statusFilter() !== 'ALL') result = result.filter((q) => q.status === statusFilter());
     const term = searchTerm().toLowerCase();
     if (term) {
@@ -204,6 +216,10 @@ export default function AllQueuesPage() {
             </div>
             <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                <p class="text-[0.78rem] font-medium text-muted-foreground">Periode</p>
+                <Select options={PERIOD_OPTIONS} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[180px]" />
+              </div>
+              <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Status</p>
                 <div class="overflow-x-auto pb-1">
                   <div class="inline-flex min-w-max rounded-lg border border-input bg-background p-1">
@@ -235,12 +251,12 @@ export default function AllQueuesPage() {
           </div>
         </div>
 
-        <div class="rounded-md border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+        <div class="rounded-[1.4rem] border border-white/70 bg-white/78 text-card-foreground shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
           <Show when={!loading()} fallback={<div class="p-8 text-center text-muted-foreground">Memuat data antrean...</div>}>
             <Show when={paginatedQueues().length > 0} fallback={<div class="p-8 text-center text-muted-foreground">Tidak ada antrean yang sesuai dengan filter</div>}>
-              <div class="overflow-x-auto">
-                <table class="min-w-[960px] divide-y divide-border text-sm">
-                  <thead class="bg-muted/60">
+              <div class="overflow-x-auto rounded-[1.15rem] border border-white/70 bg-white/78 shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
+                <table class="min-w-[960px] divide-y divide-[#EBC7A8]/50 text-sm dark:divide-white/10">
+                  <thead class="bg-[#FFF4EA]/80 dark:bg-white/[0.06]">
                     <tr>
                       <th class="group cursor-pointer whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground" onClick={() => handleSort('queueNumber')}>No. Antrean <SortIndicator active={sortColumn() === 'queueNumber'} direction={sortDirection()} /></th>
                       <th class="group cursor-pointer whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground" onClick={() => handleSort('visitorName')}>Nama Pengunjung <SortIndicator active={sortColumn() === 'visitorName'} direction={sortDirection()} /></th>
@@ -252,9 +268,9 @@ export default function AllQueuesPage() {
                       <th class="whitespace-nowrap px-4 py-3 text-right font-medium text-muted-foreground">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-border">
+                  <tbody class="divide-y divide-[#EBC7A8]/50 dark:divide-white/10">
                     <For each={paginatedQueues()}>{(queue) => (
-                      <tr class="hover:bg-muted/40">
+                      <tr class="transition-colors hover:bg-[#FFF4EA]/70 dark:hover:bg-white/[0.045]">
                         <td class="whitespace-nowrap px-4 py-3 font-semibold">{formatQueueNumber(queue)}</td>
                         <td class="px-3 py-3 font-medium"><span class="block max-w-[150px] truncate" title={queue.visitorName || '-'}>{queue.visitorName || '-'}</span></td>
                         <td class="px-3 py-3"><span class="block max-w-[160px] truncate" title={queue.serviceName || '-'}>{queue.serviceName || '-'}</span></td>

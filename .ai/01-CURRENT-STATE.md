@@ -323,3 +323,22 @@ Multiple UI components in `src/components/ui/` modified for:
 ---
 
 **Status:** MAINTENANCE MODE — All features live and verified.
+
+## 2026-05-22 — Queue Display TV Layout Active State
+
+- Current live target: 32-inch 16:9 TV queue board.
+- Width ratio preserved at 60:40 via `xl:grid-cols-[3fr_2fr]`.
+- Video is intentionally not forced to 16:9; YouTube nocookie/no-sandbox compatibility retained.
+- Latest height patch enlarged both sides again: media card `h-[clamp(40rem,82vh,58rem)]`, grid `items-stretch`.
+- Verification: `bun run lint` and `bun run build` passed; live DOM shows video and right queue/status column both 640px tall on current viewport with widths ~731px/487px.
+- Deployment: `246dbb87-7dc7-4f5c-9c5c-22fe636a803d`; live vision QA confirmed larger/taller 60:40 layout and normal playback.
+
+## 2026-05-22 — Dashboard UI Theme Consistency + DataTable Services
+- Scope: `/dashboard`, `/dashboard/users`, `/dashboard/queue`, `/dashboard/all-queues`, shared DataTable, and `/dashboard/services`.
+- Updated shared `DataTable` surface to warm PST glass table shell/header/hover styling.
+- Replaced Kelola Layanan manual table with shared `DataTable` so it matches other tables.
+- Polished admin role cards/list rows and dashboard info divs to the same glassmorphism theme.
+- Polished queue and all-queues table shells/headers/row hover to match the shared theme.
+- Verified: `bun run lint`, `bunx tsc --noEmit`, and `bun run build` passed.
+- Deployed Cloudflare Workers version `9a28de18-9ce0-4b12-844b-242228784bcd`.
+

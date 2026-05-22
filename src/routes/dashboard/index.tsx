@@ -7,6 +7,8 @@ import { CheckCircle, Hourglass, RefreshCcw, Settings, Users, XCircle } from 'lu
 import { useAuth } from '~/lib/auth-context';
 import { getDashboardStats } from '~/server/api/analytics';
 import { APP_SHORT } from '~/lib/constants';
+import { Select } from '~/components/ui/select';
+import { PERIOD_OPTIONS, periodLabel, type PeriodKey } from '~/lib/period-filter';
 
 interface DashboardStats {
   totalToday: number;
@@ -24,10 +26,11 @@ const DashboardIndex: Component = () => {
   const [stats, setStats] = createSignal<DashboardStats | null>(null);
   const [loading, setLoading] = createSignal(true);
   const [lastUpdatedAt, setLastUpdatedAt] = createSignal<string | null>(null);
+  const [period, setPeriod] = createSignal<PeriodKey>('today');
 
   const loadStats = async (force = false) => {
     if (force || !stats()) setLoading(true);
-    const result = await getDashboardStats();
+    const result = await getDashboardStats(period());
     if (result.success) {
       setStats(result.data);
       setLastUpdatedAt(result.data.dataLastUpdatedAt);
@@ -44,6 +47,18 @@ const DashboardIndex: Component = () => {
         year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
       }).format(new Date(lastUpdatedAt() as string))
     : loading() && !stats() ? 'Memuat data awal...' : 'Belum ada data';
+
+  const changePeriod = (value: PeriodKey) => {
+    setPeriod(value);
+    setLoading(true);
+    void getDashboardStats(value).then((result) => {
+      if (result.success) {
+        setStats(result.data);
+        setLastUpdatedAt(result.data.dataLastUpdatedAt);
+      }
+      setLoading(false);
+    });
+  };
 
   const value = (n: number | null | undefined) => (loading() && !stats() ? '...' : String(n ?? 0));
   const minutes = (n: number | null | undefined) => (loading() && !stats() ? '...' : String(n ?? 0));
@@ -70,7 +85,7 @@ const DashboardIndex: Component = () => {
     {
       title: 'Selesai Dilayani',
       value: value(stats()?.completed),
-      description: 'Layanan yang telah selesai hari ini',
+      description: `Layanan yang telah selesai (${periodLabel(period()).toLowerCase()})`,
       icon: CheckCircle,
       href: '/dashboard/all-queues?status=COMPLETED',
       buttonClass: 'text-green-500 hover:text-muted',
@@ -79,7 +94,7 @@ const DashboardIndex: Component = () => {
     {
       title: 'Dibatalkan',
       value: value(stats()?.canceled),
-      description: 'Antrean yang dibatalkan hari ini',
+      description: `Antrean yang dibatalkan (${periodLabel(period()).toLowerCase()})`,
       icon: XCircle,
       href: '/dashboard/all-queues?status=CANCELED',
       buttonClass: 'text-destructive hover:text-muted',
@@ -108,7 +123,8 @@ const DashboardIndex: Component = () => {
             <h1 class="text-[2.35rem] font-black leading-none tracking-[-0.065em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Dashboard PST</h1>
             <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Pantau ritme layanan hari ini dari satu ruang kerja visual yang hangat, ringkas, dan mudah dipindai.</p>
           </div>
-        <div class="flex gap-2">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Select options={PERIOD_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[180px]" />
           <Button
             onClick={() => loadStats(true)}
             disabled={loading()}
@@ -122,7 +138,7 @@ const DashboardIndex: Component = () => {
       </div>
 
         <div class="relative mt-4 inline-flex rounded-full border border-white/70 bg-white/58 px-3 py-1.5 text-xs font-semibold text-[#765541] backdrop-blur dark:border-white/10 dark:bg-white/[0.05] dark:text-[#D9B79E]">
-          Data per: {formattedUpdatedAt()}
+          Data {periodLabel(period())} · diperbarui: {formattedUpdatedAt()}
         </div>
       </section>
 
@@ -196,7 +212,7 @@ const DashboardIndex: Component = () => {
                 <div class="text-2xl font-bold text-info md:text-3xl">
                   {value(stats()?.totalToday)} <span class="text-sm font-normal text-muted-foreground">pengunjung</span>
                 </div>
-                <p class="mt-1 text-muted-foreground text-xs">Jumlah total pengunjung yang terdaftar hari ini</p>
+                <p class="mt-1 text-muted-foreground text-xs">Jumlah total pengunjung pada periode {periodLabel(period()).toLowerCase()}</p>
               </CardContent>
             </Card>
             <Card class="overflow-hidden border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)] transition-all duration-200 hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
@@ -235,7 +251,7 @@ const DashboardIndex: Component = () => {
                   ['Bantuan', 'Jika Anda memerlukan bantuan lebih lanjut, hubungi administrator sistem.'],
                 ]}>
                   {(item) => (
-                    <div class="rounded-md border border-border p-3 transition-all duration-200 hover:shadow-sm">
+                    <div class="rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] backdrop-blur transition-all duration-200 hover:bg-[#FFF4EA]/80 hover:shadow-[0_14px_36px_-28px_rgba(92,44,12,0.78)] dark:border-white/10 dark:bg-white/[0.045] dark:hover:bg-white/[0.07]">
                       <h4 class="mb-2 text-sm font-medium text-foreground">{item[0]}</h4>
                       <p class="text-muted-foreground text-xs">{item[1]}</p>
                     </div>

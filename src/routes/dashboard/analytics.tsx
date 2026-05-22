@@ -7,8 +7,9 @@ import { getAnalytics, exportData } from '~/server/api/analytics';
 import { Chart, Title, Tooltip, Legend, Colors, Filler } from 'chart.js';
 import { Bar, Pie, Line } from 'solid-chartjs';
 import { Download } from 'lucide-solid';
-import { format, startOfMonth, startOfToday, startOfWeek, subMonths } from 'date-fns';
+import { format } from 'date-fns';
 import { APP_SHORT } from '~/lib/constants';
+import { PERIOD_OPTIONS, resolvePeriodBounds, periodLabel, type PeriodKey } from '~/lib/period-filter';
 
 // Register Chart.js components
 import {
@@ -72,30 +73,9 @@ interface AnalyticsResult {
   dataLastUpdatedAt: string;
 }
 
-const TIME_RANGES = [
-  { key: 'today', label: 'Hari Ini' },
-  { key: 'week', label: 'Minggu Ini' },
-  { key: 'month', label: 'Bulan Ini' },
-  { key: '3months', label: '3 Bulan Terakhir' },
-] as const;
-
-type TimeRange = typeof TIME_RANGES[number]['key'];
-
-function resolveStartDate(range: TimeRange): string {
-  const now = new Date();
-  const date = range === 'today'
-    ? startOfToday()
-    : range === 'week'
-      ? startOfWeek(now, { weekStartsOn: 1 })
-      : range === 'month'
-        ? startOfMonth(now)
-        : subMonths(now, 3);
-  return format(date, 'yyyy-MM-dd');
-}
-
 const AnalyticsPage: Component = () => {
-  const [timeRange, setTimeRange] = createSignal<TimeRange>('month');
-  const [startDate, setStartDate] = createSignal(resolveStartDate('month'));
+  const [timeRange, setTimeRange] = createSignal<PeriodKey>('month');
+  const [bounds, setBounds] = createSignal(resolvePeriodBounds('month'));
   const [lastUpdated, setLastUpdated] = createSignal<string | null>(null);
   const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' } | null>(null);
   const [exporting, setExporting] = createSignal(false);
@@ -103,9 +83,9 @@ const AnalyticsPage: Component = () => {
   const [analyticsData, setAnalyticsData] = createSignal<AnalyticsResult | null>(null);
   const [analyticsLoading, setAnalyticsLoading] = createSignal(true);
 
-  const loadAnalytics = async (date = startDate()) => {
+  const loadAnalytics = async (rangeBounds = bounds()) => {
     setAnalyticsLoading(true);
-    const result = await getAnalytics(date);
+    const result = await getAnalytics(rangeBounds.dateFrom, rangeBounds.dateTo);
     if (result.success) {
       setAnalyticsData(result.data);
       setLastUpdated(result.data.dataLastUpdatedAt);
@@ -121,15 +101,15 @@ const AnalyticsPage: Component = () => {
     void loadAnalytics();
   });
 
-  const handleRangeChange = (range: TimeRange) => {
-    const date = resolveStartDate(range);
+  const handleRangeChange = (range: PeriodKey) => {
+    const nextBounds = resolvePeriodBounds(range);
     setTimeRange(range);
-    setStartDate(date);
-    void loadAnalytics(date);
+    setBounds(nextBounds);
+    void loadAnalytics(nextBounds);
   };
 
   const handleRefresh = () => {
-    void loadAnalytics(startDate());
+    void loadAnalytics(bounds());
   };
 
   let toastTimer: number | undefined;
@@ -260,7 +240,7 @@ const AnalyticsPage: Component = () => {
 
   const handleExport = async (exportFormat: 'json' | 'csv') => {
     setExporting(true);
-    const result = await exportData(startDate(), exportFormat);
+    const result = await exportData(bounds().dateFrom, exportFormat, bounds().dateTo);
     setExporting(false);
 
     if (result.success) {
@@ -303,9 +283,9 @@ const AnalyticsPage: Component = () => {
         <div class="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
           <div class="w-full sm:w-[168px]">
             <Select
-              options={TIME_RANGES.map(r => ({ value: r.key, label: r.label }))}
+              options={PERIOD_OPTIONS}
               value={timeRange()}
-              onChange={(v) => handleRangeChange(v as TimeRange)}
+              onChange={(v) => handleRangeChange(v as PeriodKey)}
                 placeholder="Pilih rentang waktu"
               />
             </div>
@@ -332,7 +312,7 @@ const AnalyticsPage: Component = () => {
       </div>
 
         <div class="mt-4 inline-flex rounded-full border border-white/70 bg-white/58 px-3 py-1.5 text-xs font-semibold text-[#765541] backdrop-blur dark:border-white/10 dark:bg-white/[0.05] dark:text-[#D9B79E]">
-          Data terakhir diperbarui:{' '}
+          Data {periodLabel(timeRange())} · diperbarui:{' '}
           {lastUpdated() ? new Date(lastUpdated() as string).toLocaleString('id-ID', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : (analyticsLoading() ? 'Memuat data awal...' : 'Belum ada data')}
         </div>
       </section>

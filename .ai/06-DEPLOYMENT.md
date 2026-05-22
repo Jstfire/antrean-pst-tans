@@ -268,3 +268,45 @@ bunx wrangler login
 ---
 
 **Follow this process for every deployment to ensure safe, reliable releases.**
+
+### Verification update
+- Deployment finished successfully. Cloudflare Workers version: `a89ca30a-b444-4f98-a404-bfc6c45dfa35`.
+- Live DOM verification on `https://antrean.buseldata.com/queue-display`: grid class is `xl:grid-cols-[3fr_2fr]`; measured columns approximately 731px video and 487px queue/status, i.e. 60:40.
+- Live screenshot/vision QA confirmed video left is wider, queue/status column remains readable, height remains clamped like previous version, and video is not forced into a strict 16:9 container.
+
+## 2026-05-22 — Queue Display TV Height Enlargement
+
+- User feedback: TV 32 inch still had unused empty space below; both video and queue-number panels needed to be larger/taller.
+- Patched `src/routes/queue-display.tsx`: grid alignment changed from `items-start` to `items-stretch` so right queue column stretches with the media area.
+- Increased video/media card height from `h-[clamp(28rem,68vh,34rem)]` to `h-[clamp(34rem,76vh,46rem)]`.
+- Preserved 60:40 width ratio via `xl:grid-cols-[3fr_2fr]`.
+- Preserved relaxed media aspect ratio; video is still not forced to 16:9.
+- Preserved YouTube nocookie/no-sandbox compatibility fix.
+- `bun run lint` and `bun run build` passed.
+- Deployed Cloudflare Workers version `581c9749-d028-4572-a115-a40a20add15c`.
+- Live DOM verification: video column ~731px wide x 544px high; queue/status column ~487px wide x 589px high on current browser viewport, maintaining 60:40 width.
+- Live screenshot/vision QA confirmed video and queue/status panels are bigger/taller and bottom empty space is reduced while playback remains normal.
+
+## 2026-05-22 — Queue Display TV Height Enlargement v2
+
+- User feedback: 32-inch 16:9 TV still had bottom space; enlarge video and queue panels again.
+- Patched media height from `h-[clamp(34rem,76vh,46rem)]` to `h-[clamp(40rem,82vh,58rem)]`; kept `items-stretch` and 60:40 `xl:grid-cols-[3fr_2fr]`.
+- `bun run lint` + `bun run build` passed. Deployed `246dbb87-7dc7-4f5c-9c5c-22fe636a803d`.
+- Live DOM: video and right column both 640px tall, widths ~731px/487px. Vision QA confirmed both sides much taller and video remains normal/non-16:9-forced.
+
+## 2026-05-22 Queue Display: Video Header Non-Overlay
+- Request: teks/card header `Video Informasi` dan judul video tidak boleh overlay di atas area video.
+- Change: `Card` video menjadi `flex flex-col`; `CardHeader` dipindah dari `absolute overlay` ke header normal `shrink-0`; `CardContent` menjadi `min-h-0 flex-1`.
+- Fallback padding `pt-16` dihapus karena header bukan overlay lagi.
+- Build/lint success. Deploy Cloudflare Workers version `61dc14df-8dbf-4edc-b8cb-a5b5b9f1775e`.
+- Live QA: header berada di atas iframe, terpisah jelas, tidak menimpa video.
+
+## 2026-05-22 — Dashboard UI Theme Consistency + DataTable Services
+- Scope: `/dashboard`, `/dashboard/users`, `/dashboard/queue`, `/dashboard/all-queues`, shared DataTable, and `/dashboard/services`.
+- Updated shared `DataTable` surface to warm PST glass table shell/header/hover styling.
+- Replaced Kelola Layanan manual table with shared `DataTable` so it matches other tables.
+- Polished admin role cards/list rows and dashboard info divs to the same glassmorphism theme.
+- Polished queue and all-queues table shells/headers/row hover to match the shared theme.
+- Verified: `bun run lint`, `bunx tsc --noEmit`, and `bun run build` passed.
+- Deployed Cloudflare Workers version `9a28de18-9ce0-4b12-844b-242228784bcd`.
+

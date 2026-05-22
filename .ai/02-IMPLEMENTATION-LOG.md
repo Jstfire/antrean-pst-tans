@@ -305,3 +305,46 @@
 ---
 
 **All 11 batches complete. All 50 deployments successful. Program ongoing (maintenance mode).**
+
+## 2026-05-22 — Queue Display 60:40 Layout Correction
+
+- User feedback: layout must not be near 50:50; target is 60% video and 40% queue-number/status column.
+- Patched `src/routes/queue-display.tsx` grid from `xl:grid-cols-[0.98fr_1.02fr]` to `xl:grid-cols-[3fr_2fr]`.
+- Preserved previous video height clamp `h-[clamp(28rem,68vh,34rem)]`.
+- Preserved relaxed aspect ratio: video container is not forced to 16:9.
+- Preserved YouTube nocookie embed/no sandbox fix for TV/WebView compatibility.
+- Local `bun run lint` passed. Initial combined lint+build command timed out during server-fns after 300s; reran `bun run build` with longer timeout and build passed.
+- Deploy in progress from `/root/antrean-build`; live QA pending after deployment finishes.
+
+### Verification update
+- Deployment finished successfully. Cloudflare Workers version: `a89ca30a-b444-4f98-a404-bfc6c45dfa35`.
+- Live DOM verification on `https://antrean.buseldata.com/queue-display`: grid class is `xl:grid-cols-[3fr_2fr]`; measured columns approximately 731px video and 487px queue/status, i.e. 60:40.
+- Live screenshot/vision QA confirmed video left is wider, queue/status column remains readable, height remains clamped like previous version, and video is not forced into a strict 16:9 container.
+
+## 2026-05-22 — Queue Display TV Height Enlargement
+
+- User feedback: TV 32 inch still had unused empty space below; both video and queue-number panels needed to be larger/taller.
+- Patched `src/routes/queue-display.tsx`: grid alignment changed from `items-start` to `items-stretch` so right queue column stretches with the media area.
+- Increased video/media card height from `h-[clamp(28rem,68vh,34rem)]` to `h-[clamp(34rem,76vh,46rem)]`.
+- Preserved 60:40 width ratio via `xl:grid-cols-[3fr_2fr]`.
+- Preserved relaxed media aspect ratio; video is still not forced to 16:9.
+- Preserved YouTube nocookie/no-sandbox compatibility fix.
+- `bun run lint` and `bun run build` passed.
+- Deployed Cloudflare Workers version `581c9749-d028-4572-a115-a40a20add15c`.
+- Live DOM verification: video column ~731px wide x 544px high; queue/status column ~487px wide x 589px high on current browser viewport, maintaining 60:40 width.
+- Live screenshot/vision QA confirmed video and queue/status panels are bigger/taller and bottom empty space is reduced while playback remains normal.
+
+## 2026-05-22 — Queue Display TV Height Enlargement v2
+
+- User feedback: 32-inch 16:9 TV still had bottom space; enlarge video and queue panels again.
+- Patched media height from `h-[clamp(34rem,76vh,46rem)]` to `h-[clamp(40rem,82vh,58rem)]`; kept `items-stretch` and 60:40 `xl:grid-cols-[3fr_2fr]`.
+- `bun run lint` + `bun run build` passed. Deployed `246dbb87-7dc7-4f5c-9c5c-22fe636a803d`.
+- Live DOM: video and right column both 640px tall, widths ~731px/487px. Vision QA confirmed both sides much taller and video remains normal/non-16:9-forced.
+
+## 2026-05-22 Queue Display: Video Header Non-Overlay
+- Request: teks/card header `Video Informasi` dan judul video tidak boleh overlay di atas area video.
+- Change: `Card` video menjadi `flex flex-col`; `CardHeader` dipindah dari `absolute overlay` ke header normal `shrink-0`; `CardContent` menjadi `min-h-0 flex-1`.
+- Fallback padding `pt-16` dihapus karena header bukan overlay lagi.
+- Build/lint success. Deploy Cloudflare Workers version `61dc14df-8dbf-4edc-b8cb-a5b5b9f1775e`.
+- Live QA: header berada di atas iframe, terpisah jelas, tidak menimpa video.
+

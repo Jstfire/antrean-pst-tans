@@ -1,5 +1,6 @@
-import { createSignal, For, onCleanup, onMount, Show, type Component } from 'solid-js';
+import { createMemo, createSignal, onCleanup, onMount, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
+import type { ColumnDef } from '@tanstack/solid-table';
 import { format } from 'date-fns';
 import { Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
@@ -21,6 +22,8 @@ import {
   DialogTitle,
 } from '~/components/ui/dialog';
 import { Input } from '~/components/ui/input';
+import { Badge } from '~/components/ui/badge';
+import { DataTable } from '~/components/ui/data-table';
 import { useAuth } from '~/lib/auth-context';
 import { createService, deleteService, getServices, updateService } from '~/server/api/services';
 
@@ -159,6 +162,39 @@ const ServicesPage: Component = () => {
 
   const statusLabel = (status: ServiceStatus) => (status === 'ACTIVE' ? 'Aktif' : 'Nonaktif');
 
+  const serviceColumns = createMemo<ColumnDef<ServiceRow, unknown>[]>(() => [
+    {
+      accessorKey: 'name',
+      header: 'Nama Layanan',
+      cell: (info) => {
+        const service = info.row.original;
+        return <div><div class="font-medium text-foreground">{service.name}</div><div class="text-xs text-muted-foreground">{service.queueCount} antrean terkait</div></div>;
+      },
+    },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: (info) => {
+        const service = info.row.original;
+        return <Badge variant={service.status === 'ACTIVE' ? 'default' : 'secondary'}>{statusLabel(service.status)}</Badge>;
+      },
+    },
+    {
+      accessorKey: 'createdAt',
+      header: 'Tgl Dibuat',
+      cell: (info) => format(new Date(info.row.original.createdAt), 'dd/MM/yyyy'),
+    },
+    {
+      id: 'actions',
+      header: 'Aksi',
+      enableSorting: false,
+      cell: (info) => {
+        const service = info.row.original;
+        return <div class="flex justify-end gap-2"><Button variant="outline" size="icon" onClick={() => void handleToggleStatus(service)} title={`${service.status === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'} layanan`} aria-label={`${service.status === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'} layanan ${service.name}`} disabled={submitting()}>{service.status === 'ACTIVE' ? <PowerOff class="h-4 w-4 text-red-500" /> : <Power class="h-4 w-4 text-green-500" />}</Button><Button variant="outline" size="icon" onClick={() => openEditDialog(service)} aria-label={`Edit layanan ${service.name}`}><Pencil class="h-4 w-4" /></Button><Button variant="destructive" size="icon" onClick={() => openDeleteDialog(service)} aria-label={`Hapus layanan ${service.name}`}><Trash2 class="h-4 w-4" /></Button></div>;
+      },
+    },
+  ]);
+
   return (
     <>
       <Title>Kelola Layanan - {APP_SHORT}</Title>
@@ -225,52 +261,14 @@ const ServicesPage: Component = () => {
               <CardDescription class="text-[0.8125rem] leading-relaxed">Daftar semua layanan yang tersedia di sistem antrean</CardDescription>
             </CardHeader>
             <CardContent>
-              <Show when={!servicesLoading()} fallback={<div class="p-8 text-center text-muted-foreground">Memuat daftar layanan...</div>}>
-                <Show when={services().length > 0} fallback={<div class="py-4 text-center text-muted-foreground">Tidak ada layanan saat ini</div>}>
-                  <div class="overflow-x-auto">
-                    <table class="min-w-full text-sm">
-                      <thead>
-                        <tr class="border-b">
-                          <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Nama Layanan</th>
-                          <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Status</th>
-                          <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Tgl Dibuat</th>
-                          <th class="h-10 px-2 text-left align-middle text-[0.78rem] font-medium text-muted-foreground whitespace-nowrap">Aksi</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <For each={services()}>{(service) => (
-                          <tr class="border-b last:border-b-0 hover:bg-muted/40">
-                            <td class="px-2 py-2 align-middle">
-                              <div class="font-medium">{service.name}</div>
-                              <div class="text-xs text-muted-foreground">{service.queueCount} antrean terkait</div>
-                            </td>
-                            <td class="px-2 py-2 align-middle">
-                              <div class="flex items-center space-x-2">
-                                <div class={`h-3 w-3 rounded-full ${service.status === 'ACTIVE' ? 'bg-green-500 dark:bg-green-400' : 'bg-red-500 dark:bg-red-400'}`} />
-                                <span>{statusLabel(service.status)}</span>
-                              </div>
-                            </td>
-                            <td class="px-2 py-2 align-middle">{format(new Date(service.createdAt), 'dd/MM/yyyy')}</td>
-                            <td class="px-2 py-2 align-middle">
-                              <div class="flex space-x-2">
-                                <Button variant="outline" size="icon" onClick={() => void handleToggleStatus(service)} title={`${service.status === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'} layanan`} aria-label={`${service.status === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'} layanan ${service.name}`} disabled={submitting()}>
-                                  {service.status === 'ACTIVE' ? <PowerOff class="h-4 w-4 text-red-500" /> : <Power class="h-4 w-4 text-green-500" />}
-                                </Button>
-                                <Button variant="outline" size="icon" onClick={() => openEditDialog(service)} aria-label={`Edit layanan ${service.name}`}>
-                                  <Pencil class="h-4 w-4" />
-                                </Button>
-                                <Button variant="destructive" size="icon" onClick={() => openDeleteDialog(service)} aria-label={`Hapus layanan ${service.name}`}>
-                                  <Trash2 class="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </td>
-                          </tr>
-                        )}</For>
-                      </tbody>
-                    </table>
-                  </div>
-                </Show>
-              </Show>
+              <DataTable
+                data={services()}
+                columns={serviceColumns()}
+                loading={servicesLoading()}
+                searchPlaceholder="Cari nama layanan..."
+                emptyMessage="Tidak ada layanan saat ini"
+                enableColumnVisibility
+              />
             </CardContent>
           </Card>
 

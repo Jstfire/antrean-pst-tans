@@ -127,9 +127,9 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
       </div>
 
       {/* Table */}
-      <div class="overflow-x-auto rounded-lg border border-input">
+      <div class="overflow-x-auto rounded-[1.15rem] border border-white/70 bg-white/78 shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
         <table class="w-full text-left text-sm">
-          <thead class="border-b border-input bg-muted">
+          <thead class="border-b border-[#EBC7A8]/70 bg-[#FFF4EA]/80 dark:border-white/10 dark:bg-white/[0.06]">
             <For each={table.getHeaderGroups()}>
               {(headerGroup) => (
                 <tr>
@@ -210,7 +210,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               >
                 <For each={table.getRowModel().rows}>
                   {(row) => (
-                    <tr class="hover:bg-muted/60">
+                    <tr class="transition-colors hover:bg-[#FFF4EA]/70 dark:hover:bg-white/[0.045]">
                       <For each={row.getVisibleCells()}>
                         {(cell) => (
                           <td class="px-4 py-3 text-muted-foreground">
