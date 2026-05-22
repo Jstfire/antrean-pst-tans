@@ -1,5 +1,5 @@
 import { Title } from '@solidjs/meta';
-import { createSignal, onMount, Show, For } from 'solid-js';
+import { createSignal, onCleanup, onMount, Show, For } from 'solid-js';
 import { BarChart3, Download, Star, TrendingUp, Award, Calendar } from 'lucide-solid';
 import { getAllAdminRatingStats, getAllServiceRatings } from '~/server/api/service-ratings';
 import { exportStaffPerformanceCSV, type StaffPerformanceExportParams } from '~/server/api/staff-performance-export';
@@ -36,9 +36,16 @@ export default function StaffPerformance() {
   const [exporting, setExporting] = createSignal(false);
   const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' } | null>(null);
 
+  let toastTimer: number | undefined;
+
+  onCleanup(() => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+  });
+
   const showToast = (message: string, type: 'success' | 'error') => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    toastTimer = window.setTimeout(() => setToast(null), 3000);
   };
 
   const fetchStats = async () => {

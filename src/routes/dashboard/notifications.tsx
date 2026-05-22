@@ -1,4 +1,4 @@
-import { createSignal, Show, For, onMount, type Component } from 'solid-js';
+import { createSignal, Show, For, onCleanup, onMount, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { Card, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
@@ -61,9 +61,16 @@ const NotificationsPage: Component = () => {
   });
 
 
+  let toastTimer: number | undefined;
+
+  onCleanup(() => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+  });
+
   const showToast = (message: string, type: 'success' | 'error') => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    toastTimer = window.setTimeout(() => setToast(null), 3000);
   };
 
   const handleMarkAsRead = async (notificationId: string) => {

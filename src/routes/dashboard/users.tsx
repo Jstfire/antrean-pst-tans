@@ -1,4 +1,4 @@
-import { createSignal, For, Show, onMount, type Component } from 'solid-js';
+import { createSignal, For, onCleanup, onMount, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { Shield, Trash2, UserCog } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
@@ -69,9 +69,16 @@ const UsersPage: Component = () => {
     }
   });
 
+  let toastTimer: number | undefined;
+
+  onCleanup(() => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+  });
+
   const showToast = (message: string, type: ToastState['type']) => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
     setToast({ message, type });
-    window.setTimeout(() => setToast(null), 3000);
+    toastTimer = window.setTimeout(() => setToast(null), 3000);
   };
 
   const toggleRole = (role: Role) => {

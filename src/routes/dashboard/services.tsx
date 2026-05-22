@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show, type Component } from 'solid-js';
+import { createSignal, For, onCleanup, onMount, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { format } from 'date-fns';
 import { Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-solid';
@@ -61,9 +61,16 @@ const ServicesPage: Component = () => {
 
   const isSuperadmin = () => auth.user?.role === 'SUPERADMIN';
 
+  let toastTimer: number | undefined;
+
+  onCleanup(() => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+  });
+
   const showToast = (message: string, type: ToastState['type']) => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
     setToast({ message, type });
-    window.setTimeout(() => setToast(null), 3000);
+    toastTimer = window.setTimeout(() => setToast(null), 3000);
   };
 
   const loadServices = async () => {
