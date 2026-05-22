@@ -8,12 +8,14 @@ import { getAuthenticatedUser } from "./auth";
 /**
  * Generate CSV export of staff performance data
  */
-export async function exportStaffPerformanceCSV(params: {
+export interface StaffPerformanceExportParams {
   period: 'month' | 'quarter' | 'year';
   year: number;
   month?: number;
   quarter?: number;
-}): Promise<{ content: string; filename: string; mimeType: string }> {
+}
+
+export async function exportStaffPerformanceCSV(params: StaffPerformanceExportParams): Promise<{ content: string; filename: string; mimeType: string }> {
   // Auth check - only SUPERADMIN can export
   const user = await getAuthenticatedUser();
   

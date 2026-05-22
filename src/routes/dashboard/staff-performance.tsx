@@ -2,7 +2,7 @@ import { Title } from '@solidjs/meta';
 import { createSignal, onMount, Show, For } from 'solid-js';
 import { BarChart3, Download, Star, TrendingUp, Award, Calendar } from 'lucide-solid';
 import { getAllAdminRatingStats, getAllServiceRatings } from '~/server/api/service-ratings';
-import { exportStaffPerformanceCSV } from '~/server/api/staff-performance-export';
+import { exportStaffPerformanceCSV, type StaffPerformanceExportParams } from '~/server/api/staff-performance-export';
 import { APP_SHORT } from '~/lib/constants';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
@@ -93,7 +93,7 @@ export default function StaffPerformance() {
         const month = now.getMonth() + 1;
         const quarter = Math.ceil(month / 3);
 
-        const params: any = { period, year };
+        const params: StaffPerformanceExportParams = { period, year };
         if (period === 'month') params.month = month;
         if (period === 'quarter') params.quarter = quarter;
 
