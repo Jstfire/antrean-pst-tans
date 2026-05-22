@@ -83,11 +83,12 @@ export default function WaBotConfigPage() {
           .shadow-sm { box-shadow: none !important; }
         }
       `}</style>
-      <div class="space-y-5 p-4">
-        <div>
-          <h1 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">Sambungkan API WA BOT</h1>
-          <p class="text-[0.8125rem] leading-relaxed text-muted-foreground">Konfigurasi koneksi ke bot WhatsApp eksternal. Bot tidak berjalan di repo ini.</p>
-        </div>
+      <div class="mx-auto w-full max-w-7xl space-y-5 px-3 py-4 sm:px-5 lg:px-6">
+        <section class="relative overflow-hidden rounded-[1.75rem] border border-white/75 bg-[radial-gradient(circle_at_18%_14%,rgba(247,144,57,0.22),transparent_22rem),linear-gradient(135deg,rgba(255,255,255,0.86),rgba(255,247,239,0.72))] p-5 shadow-[0_26px_80px_-54px_rgba(92,44,12,0.9)] backdrop-blur-xl dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(41,24,13,0.76),rgba(20,14,10,0.82))] sm:p-6">
+          <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">External Gateway</p>
+          <h1 class="text-[2.25rem] font-black leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Sambungkan API WA BOT</h1>
+          <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Konfigurasi koneksi bot WhatsApp eksternal secara aman tanpa menjalankan WhatsApp client di aplikasi antrean.</p>
+        </section>
 
         <Show when={message()}>
           <div class={`rounded-md px-4 py-3 text-sm ${message()!.type === 'success' ? 'bg-green-50 text-green-700' : message()!.type === 'error' ? 'bg-red-50 text-red-700' : 'bg-orange-50 text-orange-700 dark:bg-orange-950/30 dark:text-orange-300'}`}>
@@ -95,7 +96,7 @@ export default function WaBotConfigPage() {
           </div>
         </Show>
 
-        <div class="rounded-md border border-input/80 bg-card text-card-foreground p-5 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+        <div class="rounded-[1.5rem] border border-white/75 bg-white/74 p-5 text-card-foreground shadow-[0_22px_60px_-42px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
           <Show
             when={!loading()}
             fallback={

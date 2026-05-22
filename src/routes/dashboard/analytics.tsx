@@ -278,7 +278,7 @@ const AnalyticsPage: Component = () => {
   };
 
   return (
-    <div class="space-y-5">
+    <div class="mx-auto w-full max-w-7xl space-y-5 px-3 py-4 sm:px-5 lg:px-6">
       <MetaTitle>Analitik Antrean - {APP_SHORT}</MetaTitle>
       <style>{`
         @media print {
@@ -289,15 +289,17 @@ const AnalyticsPage: Component = () => {
           .shadow-sm { box-shadow: none !important; }
         }
       `}</style>
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">
-            Analitik Antrean
-          </h2>
-          <p class="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
-            Visualisasi dan laporan antrean PST
-          </p>
-        </div>
+      <section class="relative overflow-hidden rounded-[1.75rem] border border-white/75 bg-[radial-gradient(circle_at_18%_14%,rgba(247,144,57,0.22),transparent_22rem),linear-gradient(135deg,rgba(255,255,255,0.86),rgba(255,247,239,0.72))] p-5 shadow-[0_26px_80px_-54px_rgba(92,44,12,0.9)] backdrop-blur-xl dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(41,24,13,0.76),rgba(20,14,10,0.82))] sm:p-6">
+        <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Insight Room</p>
+            <h2 class="text-[2.25rem] font-black leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">
+              Analitik Antrean
+            </h2>
+            <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">
+              Visualisasi tren, kinerja layanan, dan ringkasan operasional PST dalam satu panel analitik.
+            </p>
+          </div>
         <div class="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
           <div class="w-full sm:w-[168px]">
             <Select
@@ -329,12 +331,11 @@ const AnalyticsPage: Component = () => {
         </div>
       </div>
 
-      <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div class="text-[0.8125rem] leading-relaxed text-muted-foreground">
+        <div class="mt-4 inline-flex rounded-full border border-white/70 bg-white/58 px-3 py-1.5 text-xs font-semibold text-[#765541] backdrop-blur dark:border-white/10 dark:bg-white/[0.05] dark:text-[#D9B79E]">
           Data terakhir diperbarui:{' '}
           {lastUpdated() ? new Date(lastUpdated() as string).toLocaleString('id-ID', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : (analyticsLoading() ? 'Memuat data awal...' : 'Belum ada data')}
         </div>
-      </div>
+      </section>
 
       {/* Stats Cards */}
       <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
