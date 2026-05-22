@@ -1,10 +1,11 @@
-import { Show, For, createSignal, type Component } from 'solid-js';
+import { Show, For, createSignal, createEffect, type Component } from 'solid-js';
 import { useLocation } from '@solidjs/router';
-import { Menu, Bell, Moon, Sun, LogOut, User } from 'lucide-solid';
+import { Menu, Bell, Moon, Sun, LogOut, User, ChevronDown } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { useTheme } from '~/components/theme-provider';
 import { Badge } from '~/components/ui/badge';
 import { cn } from '~/lib/utils';
+import { getEmployeeInfoByUsername, type EmployeeInfo } from '~/server/api/users';
 
 interface TopbarProps {
   onMenuClick: () => void;
@@ -16,6 +17,18 @@ const Topbar: Component<TopbarProps> = (props) => {
   const location = useLocation();
   const [userMenuOpen, setUserMenuOpen] = createSignal(false);
   const [notificationCount] = createSignal(0);
+  const [employeeInfo, setEmployeeInfo] = createSignal<EmployeeInfo | null>(null);
+
+  createEffect(() => {
+    const username = auth.user?.username;
+    if (!username) {
+      setEmployeeInfo(null);
+      return;
+    }
+    void getEmployeeInfoByUsername(username).then((result) => {
+      setEmployeeInfo(result.success ? result.data : null);
+    });
+  });
 
   const breadcrumb = () => {
     const path = location.pathname;
@@ -37,6 +50,9 @@ const Topbar: Component<TopbarProps> = (props) => {
     await auth.logout();
     window.location.href = '/';
   };
+
+  const displayName = () => employeeInfo()?.name ?? auth.user?.name ?? auth.user?.username ?? 'Petugas';
+  const displaySubtitle = () => employeeInfo()?.position ?? auth.user?.role ?? 'Petugas PST';
 
   return (
     <header class="sticky top-0 z-30 mx-3 mt-3 flex h-[4.25rem] items-center gap-3 rounded-[1.35rem] border border-white/70 bg-white/70 px-4 text-card-foreground shadow-[0_18px_55px_-38px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055] sm:px-5 lg:mx-4 lg:px-6">
@@ -102,58 +118,60 @@ const Topbar: Component<TopbarProps> = (props) => {
         {/* User dropdown */}
         <div class="relative">
           <button
-            class="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-muted"
+            class="flex items-center gap-2 rounded-[1rem] border border-white/70 bg-white/72 px-3 py-2 text-left shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] backdrop-blur transition-colors hover:border-[#E5CBB5] hover:bg-[#FFF5ED] dark:border-white/10 dark:bg-white/[0.045] dark:hover:bg-white/[0.08]"
             onClick={() => setUserMenuOpen(!userMenuOpen())}
+            aria-haspopup="menu"
+            aria-expanded={userMenuOpen()}
           >
-            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FCE7D6] dark:bg-[#4A2D1A]">
-              <User size={16} class="text-[#C96B2C] dark:text-[#F6B98B]" />
+            <div class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#F79039] via-[#C96B2C] to-[#9A0501] text-white shadow-[0_14px_28px_-20px_rgba(154,5,1,0.9)]">
+              <User size={16} />
             </div>
             <div class="hidden min-w-24 text-left sm:block">
-              <Show
-                when={auth.user}
-                fallback={
-                  <div class="space-y-1">
-                    <div class="h-3 w-20 rounded bg-muted" />
-                    <div class="h-2 w-12 rounded bg-muted" />
-                  </div>
-                }
-              >
-                <p class="text-sm font-medium text-foreground">{auth.user?.name}</p>
-                <p class="text-xs text-muted-foreground">{auth.user?.role}</p>
-              </Show>
+              <p class="text-sm font-semibold text-foreground leading-tight">{displayName()}</p>
+              <p class="text-xs text-muted-foreground leading-tight">{displaySubtitle()}</p>
             </div>
+            <ChevronDown size={16} class="ml-1 hidden text-muted-foreground sm:block" />
           </button>
 
           {/* Dropdown menu */}
           <Show when={userMenuOpen()}>
             <div
               role="menu"
-              class="absolute right-0 top-full mt-1 w-48 rounded-md border border-input bg-card text-card-foreground py-1 shadow-lg"
-              onClick={() => setUserMenuOpen(false)}
+              class="absolute right-0 top-full z-40 mt-2 w-80 rounded-[1.25rem] border border-white/70 bg-white/90 text-card-foreground shadow-[0_24px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611]/92"
             >
-              <div class="border-b border-input px-4 py-2 sm:hidden">
-                <Show
-                  when={auth.user}
-                  fallback={
-                    <div class="space-y-1">
-                      <div class="h-3 w-24 rounded bg-muted" />
-                      <div class="h-2 w-14 rounded bg-muted" />
-                    </div>
-                  }
-                >
-                  <p class="text-sm font-medium text-foreground">{auth.user?.name}</p>
-                  <p class="text-xs text-muted-foreground">{auth.user?.role}</p>
-                </Show>
+              <div class="border-b border-[#F0D5BE]/80 px-4 py-3 dark:border-white/10">
+                <p class="text-sm font-semibold text-foreground">{displayName()}</p>
+                <p class="text-xs text-muted-foreground">{auth.user?.username ?? '-'}</p>
               </div>
-              <button
-                type="button"
-                role="menuitem"
-                class="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-muted dark:text-red-400"
-                onClick={handleLogout}
-              >
-                <LogOut size={16} />
-                <span>Logout</span>
-              </button>
+              <div class="space-y-3 px-4 py-3 text-sm text-muted-foreground">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em]">Nama Pegawai</span>
+                  <span class="text-foreground">{employeeInfo()?.name ?? '-'}</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em]">Jabatan</span>
+                  <span class="text-foreground">{employeeInfo()?.position ?? '-'}</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em]">Unit Kerja</span>
+                  <span class="text-foreground">{employeeInfo()?.unit ?? '-'}</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em]">Role</span>
+                  <Badge variant="secondary">{auth.user?.role ?? '-'}</Badge>
+                </div>
+              </div>
+              <div class="border-t border-[#F0D5BE]/80 px-4 py-2 dark:border-white/10">
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={16} />
+                  Logout
+                </button>
+              </div>
             </div>
           </Show>
         </div>

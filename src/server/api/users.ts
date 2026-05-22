@@ -5,9 +5,90 @@ import { getAuthenticatedUser } from './auth';
 import { resolveRolesForUsername, getAvailableRoles, updateRoleAccess } from './role-access';
 import type { Role } from '~/lib/auth';
 
+export interface EmployeeInfo {
+  username: string;
+  name: string | null;
+  nip: string | null;
+  position: string | null;
+  unit: string | null;
+}
+
 interface UserRow {
   username: string;
   roles: Role[];
+  employee: EmployeeInfo | null;
+}
+
+function getRuntimeEnv(): Record<string, string | undefined> {
+  if (typeof process !== 'undefined' && process.env) return process.env as Record<string, string | undefined>;
+  return {};
+}
+
+function getAppSupabaseUrl(): string {
+  const env = getRuntimeEnv();
+  if (env.NEW_SUPABASE_URL) return env.NEW_SUPABASE_URL;
+  const dbUrl = env.NEW_DATABASE_URL || '';
+  const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
+  if (!match?.[1]) throw new Error('Unable to derive NEW_SUPABASE_URL');
+  return `https://${match[1]}.supabase.co`;
+}
+
+function getAuthSupabaseUrl(): string | null {
+  return getRuntimeEnv().SUPABASE_URL ?? null;
+}
+
+function serviceHeaders(key: string): Record<string, string> {
+  return { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' };
+}
+
+function pickString(row: Record<string, unknown> | undefined, keys: string[]): string | null {
+  if (!row) return null;
+  for (const key of keys) {
+    const value = row[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+    if (typeof value === 'number') return String(value);
+  }
+  return null;
+}
+
+function mapEmployee(username: string, row: Record<string, unknown> | undefined): EmployeeInfo | null {
+  if (!row) return null;
+  return {
+    username,
+    name: pickString(row, ['nama_lengkap', 'nama_pegawai', 'nama', 'name', 'full_name', 'fullName']),
+    nip: pickString(row, ['nip', 'NIP']),
+    position: pickString(row, ['jabatan', 'nama_jabatan', 'position', 'role']),
+    unit: pickString(row, ['unit_kerja', 'satuan_kerja', 'satker', 'unit', 'organisasi']),
+  };
+}
+
+export async function getEmployeeInfoByUsername(username: string | null | undefined): Promise<ApiResponse<EmployeeInfo | null>> {
+  const normalized = username?.trim();
+  if (!normalized) return createApiSuccess(null);
+  const authUrl = getAuthSupabaseUrl();
+  const key = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
+  if (!authUrl || !key) return createApiSuccess(null);
+
+  try {
+    const res = await fetch(
+      `${authUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(normalized)}&select=*&limit=1`,
+      { headers: serviceHeaders(key) }
+    );
+    if (!res.ok) return createApiSuccess(null);
+    const rows = (await res.json()) as Array<Record<string, unknown>>;
+    return createApiSuccess(mapEmployee(normalized, rows[0]));
+  } catch {
+    return createApiSuccess(null);
+  }
+}
+
+async function getEmployeesByUsername(usernames: string[]): Promise<Map<string, EmployeeInfo>> {
+  const result = new Map<string, EmployeeInfo>();
+  await Promise.all(usernames.map(async (username) => {
+    const employee = await getEmployeeInfoByUsername(username);
+    if (employee.success && employee.data) result.set(username, employee.data);
+  }));
+  return result;
 }
 
 async function requireSuperAdmin(): Promise<ApiResponse<never> | null> {
@@ -25,39 +106,25 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
   const authError = await requireSuperAdmin();
   if (authError) return authError;
 
-  const env = (function getRuntimeEnv() {
-    if (typeof process !== 'undefined' && process.env) return process.env as Record<string, string | undefined>;
-    return {};
-  })();
-  const supabaseUrl = (function () {
-    if (env.NEW_SUPABASE_URL) return env.NEW_SUPABASE_URL;
-    const dbUrl = env.NEW_DATABASE_URL || '';
-    const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
-    if (!match?.[1]) throw new Error('Unable to derive NEW_SUPABASE_URL');
-    return `https://${match[1]}.supabase.co`;
-  })();
-  const key = env.NEW_SUPABASE_SERVICE_ROLE_KEY;
+  const key = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error('Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
 
-  const headers = {
-    apikey: key,
-    Authorization: `Bearer ${key}`,
-    Accept: 'application/json',
-  };
-
-  // Get all unique usernames from UserRoleAccess
-  const res = await fetch(`${supabaseUrl}/rest/v1/UserRoleAccess?select=username`, { headers });
+  const res = await fetch(`${getAppSupabaseUrl()}/rest/v1/UserRoleAccess?select=username`, {
+    headers: serviceHeaders(key),
+  });
   if (!res.ok) {
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil data pengguna');
   }
   const rows = (await res.json()) as Array<{ username: string }>;
 
   const uniqueUsernames = Array.from(new Set(rows.map((r) => r.username)));
+  const employees = await getEmployeesByUsername(uniqueUsernames);
 
   const userRows: UserRow[] = await Promise.all(
     uniqueUsernames.map(async (username) => ({
       username,
       roles: await resolveRolesForUsername(username),
+      employee: employees.get(username) ?? null,
     }))
   );
 
@@ -78,23 +145,12 @@ export async function deleteUserAccess(username: string): Promise<ApiResponse<{ 
     return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Username wajib diisi');
   }
 
-  const env = (function getRuntimeEnv() {
-    if (typeof process !== 'undefined' && process.env) return process.env as Record<string, string | undefined>;
-    return {};
-  })();
-  const supabaseUrl = (function () {
-    if (env.NEW_SUPABASE_URL) return env.NEW_SUPABASE_URL;
-    const dbUrl = env.NEW_DATABASE_URL || '';
-    const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
-    if (!match?.[1]) throw new Error('Unable to derive NEW_SUPABASE_URL');
-    return `https://${match[1]}.supabase.co`;
-  })();
-  const key = env.NEW_SUPABASE_SERVICE_ROLE_KEY;
+  const key = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error('Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
 
   const res = await fetch(
-    `${supabaseUrl}/rest/v1/UserRoleAccess?username=eq.${encodeURIComponent(normalized)}`,
-    { method: 'DELETE', headers: { apikey: key, Authorization: `Bearer ${key}` } }
+    `${getAppSupabaseUrl()}/rest/v1/UserRoleAccess?username=eq.${encodeURIComponent(normalized)}`,
+    { method: 'DELETE', headers: serviceHeaders(key) }
   );
   if (!res.ok) {
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal menghapus akses pengguna');

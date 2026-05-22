@@ -1,16 +1,19 @@
-import { createSignal, For, onCleanup, onMount, Show, type Component } from 'solid-js';
+import { createMemo, createSignal, For, onCleanup, onMount, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
-import { Shield, Trash2, UserCog } from 'lucide-solid';
+import { Info, Shield, Trash2, UserCog } from 'lucide-solid';
+import type { ColumnDef } from '@tanstack/solid-table';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
+import { DataTable } from '~/components/ui/data-table';
 import { useAuth } from '~/lib/auth-context';
-import { deleteUserAccess, getUsers, getAvailableRolesProxy, updateRoleAccessProxy } from '~/server/api/users';
+import { deleteUserAccess, getUsers, getAvailableRolesProxy, updateRoleAccessProxy, type EmployeeInfo } from '~/server/api/users';
 import type { Role } from '~/lib/auth';
 import { APP_SHORT } from '~/lib/constants';
 
 interface UserRoleRow {
   username: string;
   roles: Role[];
+  employee: EmployeeInfo | null;
 }
 
 interface RoleOption {
@@ -35,6 +38,8 @@ const UsersPage: Component = () => {
   const [availableRoles, setAvailableRoles] = createSignal<RoleOption[]>([]);
   const [usersLoading, setUsersLoading] = createSignal(true);
   const [, setRolesLoading] = createSignal(true);
+  const [infoTarget, setInfoTarget] = createSignal<UserRoleRow | null>(null);
+  const [deleteTarget, setDeleteTarget] = createSignal<UserRoleRow | null>(null);
 
   const loadUsers = async () => {
     setUsersLoading(true);
@@ -106,10 +111,14 @@ const UsersPage: Component = () => {
     void loadUsers();
   };
 
-  const removeAccess = async (username: string) => {
+  const removeAccess = async () => {
+    const target = deleteTarget();
+    if (!target) return;
+
     setSubmitting(true);
-    const result = await deleteUserAccess(username);
+    const result = await deleteUserAccess(target.username);
     setSubmitting(false);
+    setDeleteTarget(null);
 
     if (!result.success) {
       showToast(result.error.message, 'error');
@@ -119,6 +128,76 @@ const UsersPage: Component = () => {
     showToast('Akses pengguna berhasil dihapus', 'success');
     void loadUsers();
   };
+
+  const employeeInitials = (name?: string | null) => {
+    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+    return (parts[0]?.[0] ?? 'P').toUpperCase();
+  };
+
+  const columns = createMemo((): ColumnDef<UserRoleRow, unknown>[] => [
+    {
+      accessorKey: 'username',
+      header: 'Username',
+      enableSorting: true,
+      cell: (info) => {
+        const row = info.row.original;
+        return (
+          <div class="min-w-[12rem]">
+            <p class="text-sm font-semibold text-foreground">{row.username}</p>
+            <p class="mt-0.5 text-xs text-muted-foreground">{row.employee?.name ?? 'Belum terdeteksi dari mst_pegawai'}</p>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'employee',
+      header: 'Info Pegawai',
+      enableSorting: false,
+      cell: (info) => {
+        const row = info.row.original;
+        if (!row.employee) return <span class="text-xs text-muted-foreground">-</span>;
+        return (
+          <div class="min-w-[14rem] space-y-1 text-sm text-muted-foreground">
+            <p>{row.employee.name ?? '-'}</p>
+            <p class="text-xs">NIP {row.employee.nip ?? '-'}</p>
+            <p class="text-xs">{[row.employee.position, row.employee.unit].filter(Boolean).join(' · ') || '-'}</p>
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: 'roles',
+      header: 'Role',
+      enableSorting: false,
+      cell: (info) => (
+        <div class="flex flex-wrap gap-1.5">
+          <For each={info.row.original.roles}>{(role) => (
+            <Badge variant={role === 'SUPERADMIN' ? 'default' : 'secondary'}>{role}</Badge>
+          )}</For>
+        </div>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Aksi',
+      enableSorting: false,
+      cell: (info) => {
+        const row = info.row.original;
+        return (
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <Button variant="outline" size="sm" class="min-h-9 gap-1.5" onClick={() => setInfoTarget(row)}>
+              <Info class="h-4 w-4" />
+              Info Pegawai
+            </Button>
+            <Button variant="outline" size="sm" class="min-h-9 gap-1.5" disabled={submitting()} onClick={() => setDeleteTarget(row)}>
+              <Trash2 class="h-4 w-4 text-destructive" />
+              Hapus Akses
+            </Button>
+          </div>
+        );
+      },
+    },
+  ]);
 
   return (
     <>
@@ -210,41 +289,93 @@ const UsersPage: Component = () => {
             <h3 class="text-base font-medium text-foreground">Daftar Admin</h3>
           </div>
 
-          <div class="space-y-3">
-            <Show when={!usersLoading()} fallback={<div class="text-sm text-muted-foreground">Memuat data akses...</div>}>
-              <Show
-                when={(users() ?? []).length > 0}
-                fallback={<div class="text-sm text-muted-foreground">Belum ada data akses admin saat ini.</div>}
-              >
-                <For each={users() ?? []}>
-                  {(user) => (
-                    <div class="flex flex-col gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-4 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] backdrop-blur dark:border-white/10 dark:bg-white/[0.045] sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <div class="text-sm font-semibold text-foreground">{user.username}</div>
-                        <div class="mt-2 flex flex-wrap gap-2">
-                          <For each={user.roles}>
-                            {(role) => (
-                              <Badge variant={role === 'SUPERADMIN' ? 'default' : 'secondary'}>{role}</Badge>
-                            )}
-                          </For>
-                        </div>
-                      </div>
-                      <Button
-                        variant="outline"
-                        onClick={() => removeAccess(user.username)}
-                        disabled={submitting()}
-                        class="min-h-10"
-                      >
-                        <Trash2 class="mr-2 h-4 w-4 text-destructive" />
-                        Hapus Akses
-                      </Button>
-                    </div>
-                  )}
-                </For>
-              </Show>
-            </Show>
-          </div>
+          <DataTable
+            data={users() ?? []}
+            columns={columns()}
+            loading={usersLoading()}
+            enableSearch
+            enableSorting
+            enablePagination={false}
+            enableFilters={false}
+            searchPlaceholder="Cari username atau nama pegawai..."
+            emptyMessage="Belum ada data akses admin saat ini."
+          />
         </div>
+      </Show>
+
+      <Show when={infoTarget()}>
+        {(target) => (
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]" role="dialog" aria-modal="true" aria-label="Info pegawai admin">
+            <div class="w-full max-w-lg rounded-[1.35rem] border border-white/70 bg-white/90 p-5 text-card-foreground shadow-[0_22px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611]/92">
+              <div class="mb-4 flex items-start gap-3">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#FFF0E3] to-[#FFD4B4] text-[#B85D22] dark:from-white/[0.08] dark:to-white/[0.03]">
+                  <span class="text-lg font-semibold">{employeeInitials(target().employee?.name)}</span>
+                </div>
+                <div>
+                  <h3 class="text-base font-semibold text-foreground">{target().username}</h3>
+                  <p class="text-sm text-muted-foreground">{target().employee?.name ?? 'Nama pegawai belum terdeteksi dari tabel mst_pegawai.'}</p>
+                </div>
+              </div>
+
+              <div class="space-y-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-4 text-sm text-muted-foreground shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] dark:border-white/10 dark:bg-white/[0.045]">
+                <div class="grid grid-cols-2 gap-2">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Username</span>
+                  <span class="text-foreground">{target().username}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Nama Pegawai</span>
+                  <span class="text-foreground">{target().employee?.name ?? '-'}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">NIP</span>
+                  <span class="text-foreground">{target().employee?.nip ?? '-'}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Jabatan</span>
+                  <span class="text-foreground">{target().employee?.position ?? '-'}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Unit Kerja</span>
+                  <span class="text-foreground">{target().employee?.unit ?? '-'}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Role Sistem</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <For each={target().roles}>{(role) => (
+                      <Badge variant={role === 'SUPERADMIN' ? 'default' : 'secondary'}>{role}</Badge>
+                    )}</For>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 flex justify-end">
+                <Button variant="outline" class="min-h-10" onClick={() => setInfoTarget(null)}>Tutup</Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </Show>
+
+      <Show when={deleteTarget()}>
+        {(target) => (
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]" role="dialog" aria-modal="true" aria-label="Konfirmasi hapus akses admin">
+            <div class="w-full max-w-md rounded-[1.35rem] border border-white/70 bg-white/90 p-5 text-card-foreground shadow-[0_22px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611]/92">
+              <h3 class="text-base font-semibold text-foreground">Hapus Akses Admin</h3>
+              <p class="mt-2 text-sm text-muted-foreground">Penghapusan hanya menghapus akses di sistem antrean PST. Data induk pegawai tidak ikut terhapus.</p>
+              <div class="mt-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 text-sm text-muted-foreground dark:border-white/10 dark:bg-white/[0.045]">
+                <p><span class="font-medium text-foreground">Username: </span>{target().username}</p>
+                <p><span class="font-medium text-foreground">Nama: </span>{target().employee?.name ?? '-'}</p>
+              </div>
+              <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                <Button variant="outline" class="min-h-10" onClick={() => setDeleteTarget(null)}>Batal</Button>
+                <Button variant="destructive" class="min-h-10 gap-1.5" disabled={submitting()} onClick={() => void removeAccess()}>
+                  <Trash2 class="h-4 w-4" />
+                  {submitting() ? 'Menghapus...' : 'Ya, Hapus Akses'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </Show>
 
       <Show when={toast()}>
