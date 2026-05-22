@@ -177,10 +177,10 @@ bunx wrangler tail
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `4bf8e067-27ff-48e4-b8de-35166a264e92` (Deploy #86)
-- Date: 2026-05-21
+- Version: `796d9c63-7fb2-4697-ad1d-02498cd4f39d` (Deploy #87)
+- Date: 2026-05-22
 - Status: ✅ Live and verified
-- Changes: internal dashboard hero-surface overhaul: dashboard landing, analytics, QR code, and WA Bot now use glass gradient header sections and wider content rhythm
+- Changes: dashboard operations surface refresh: queue, all-queues, services, users, videos, staff-performance, and notifications now use PST glass hero sections and wider responsive content rhythm
 
 **See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 
