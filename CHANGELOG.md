@@ -48,6 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `navigator.clipboard.writeText` wrapped in try/catch in queue + all-queues to surface errors via toast instead of silent failure
 - Sensitive `console.log` statements removed from `auth.ts` (were logging username + password length even in dev mode)
 - Remaining auth debug logs that exposed username removed from `auth.ts` (auth_lookup_query + role_lookup_failed)
+- Hardcoded JWT secret fallback removed from `src/lib/auth.ts`; replaced with fail-fast `getJWTSecret()` that throws if `JWT_SECRET` env is missing
 
 ## [2.0.0] - 2026-05-21
 
