@@ -89,7 +89,8 @@
   - Deploy #61 live on production (security: remove username from auth debug logs)
   - Deploy #62 live on production (security: remove hardcoded JWT secret fallback)
   - Deploy #63 live on production (security: add Max-Age to auth cookies matching JWT expiry)
-  - Latest version: `26e83c57-951f-409a-ba75-77b771a421a3`
+  - Deploy #64 live on production (feat: root ErrorBoundary with generic fallback)
+  - Latest version: `b20a090b-39bd-4314-9132-8cfd0a048d4a`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`

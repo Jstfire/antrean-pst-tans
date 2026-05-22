@@ -102,7 +102,8 @@
 || 60 | security: remove sensitive console.log from auth.ts | `a57ac633` | ✅ |
 || 61 | security: remove username from auth debug logs | `619de40f` | ✅ |
 || 62 | security: remove hardcoded JWT secret fallback - fail-fast | `f5da7770` | ✅ |
-|| 63 | security: add Max-Age to auth cookies matching JWT expiry (15m/7d) | `26e83c57` | ✅ CURRENT |
+|| 63 | security: add Max-Age to auth cookies matching JWT expiry (15m/7d) | `26e83c57` | ✅ |
+|| 64 | feat: add root ErrorBoundary with generic fallback in app.tsx | `b20a090b` | ✅ CURRENT |
 
 ---
 
