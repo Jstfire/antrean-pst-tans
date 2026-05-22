@@ -172,15 +172,15 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 78  
+**Total deployments:** 79  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `d1f6089b-8931-45fd-9fe4-d937e96c31c7` (Deploy #78)
+- Version: `71cd74c0-f43d-4983-96f6-2f0d1294e622` (Deploy #79)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: refactor hardcoded ORG_FULL → constant in visitor-form
+- Changes: add X-Permitted-Cross-Domain-Policies, X-DNS-Prefetch-Control, and Cross-Origin-Opener-Policy headers
 
 **See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 
