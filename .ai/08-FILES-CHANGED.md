@@ -22,6 +22,13 @@
 | 10 | `src/routes/dashboard/wa-bot.tsx` | 9, 12 | Status cards, config UI, aria-label fix |
 | 11 | `src/routes/dashboard/qrcode.tsx` | 10 | QR container, download button, info cards |
 
+### Current Unreleased Changes
+
+- Batch #87 in progress: dashboard operations route surface refresh.
+- Updated routes: `queue.tsx`, `all-queues.tsx`, `services.tsx`, `users.tsx`, `videos.tsx`, `staff-performance.tsx`, `notifications.tsx`.
+- Scope: modern PST glass hero sections, wider responsive containers, warm editorial hierarchy, and upgraded primary content cards where touched.
+- Verification before deploy: `bunx tsc --noEmit`, `bun run lint`, and `bun run build` all exit 0.
+
 ### Components (10+ files)
 
 | # | File | Batch | Changes |
