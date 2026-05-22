@@ -57,6 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - All-queues pagination icon buttons now include Indonesian `aria-label` values for screen readers
 - Users, Videos, and WA Bot forms now have explicit `for`/`id` or grouped radio/checkbox label associations for WCAG compliance
 - DataTable search input now has an explicit accessible name; Users role checkboxes now reference role names with `aria-labelledby`
+- Mobile sidebar backdrop is now a labelled `button` instead of a clickable `div`, improving keyboard/screen-reader semantics
 
 ## [2.0.0] - 2026-05-21
 
