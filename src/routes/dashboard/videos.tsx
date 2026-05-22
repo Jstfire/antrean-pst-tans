@@ -211,8 +211,9 @@ export default function VideoManagement() {
             <CardContent>
               <form onSubmit={handleSubmit} class="space-y-4">
                 <div>
-                  <label class="mb-2 block text-sm font-medium">Judul Video</label>
+                  <label for="video-title" class="mb-2 block text-sm font-medium">Judul Video</label>
                   <input
+                    id="video-title"
                     type="text"
                     value={formTitle()}
                     onInput={(e) => setFormTitle(e.currentTarget.value)}
@@ -223,8 +224,8 @@ export default function VideoManagement() {
                 </div>
 
                 <div>
-                  <label class="mb-2 block text-sm font-medium">Tipe Video</label>
-                  <div class="flex gap-4">
+                  <div class="mb-2 block text-sm font-medium" id="video-type-label">Tipe Video</div>
+                  <div class="flex gap-4" role="radiogroup" aria-labelledby="video-type-label">
                     <label class="flex items-center gap-2">
                       <input
                         type="radio"
@@ -249,8 +250,9 @@ export default function VideoManagement() {
                 </div>
 
                 <div>
-                  <label class="mb-2 block text-sm font-medium">URL Video</label>
+                  <label for="video-url" class="mb-2 block text-sm font-medium">URL Video</label>
                   <input
+                    id="video-url"
                     type="url"
                     value={formUrl()}
                     onInput={(e) => setFormUrl(e.currentTarget.value)}

@@ -110,8 +110,9 @@ export default function WaBotConfigPage() {
             <div class="grid gap-6 lg:grid-cols-3">
               <div class="space-y-4 lg:col-span-2">
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-foreground">Bot API Base URL</label>
+                  <label for="wa-bot-api-base-url" class="mb-1 block text-sm font-medium text-foreground">Bot API Base URL</label>
                   <input
+                    id="wa-bot-api-base-url"
                     value={apiBaseUrl()}
                     onInput={(e) => setApiBaseUrl(e.currentTarget.value)}
                     placeholder="https://wa-bot.example.com"
@@ -121,8 +122,9 @@ export default function WaBotConfigPage() {
                 </div>
 
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-foreground">API Key</label>
+                  <label for="wa-bot-api-key" class="mb-1 block text-sm font-medium text-foreground">API Key</label>
                   <input
+                    id="wa-bot-api-key"
                     value={apiKey()}
                     onInput={(e) => setApiKey(e.currentTarget.value)}
                     type="password"

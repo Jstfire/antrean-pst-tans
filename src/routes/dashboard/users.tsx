@@ -152,8 +152,9 @@ const UsersPage: Component = () => {
 
           <div class="space-y-4">
             <div>
-              <label class="mb-1 block text-sm font-medium text-foreground">Username</label>
+              <label for="admin-access-username" class="mb-1 block text-sm font-medium text-foreground">Username</label>
               <input
+                id="admin-access-username"
                 value={newUsername()}
                 onInput={(event) => setNewUsername(event.currentTarget.value)}
                 placeholder="Masukkan username"
@@ -162,8 +163,8 @@ const UsersPage: Component = () => {
             </div>
 
             <div>
-              <label class="mb-2 block text-sm font-medium text-foreground">Role Akses</label>
-              <div class="grid gap-3 sm:grid-cols-2">
+              <div id="role-access-label" class="mb-2 block text-sm font-medium text-foreground">Role Akses</div>
+              <div class="grid gap-3 sm:grid-cols-2" role="group" aria-labelledby="role-access-label">
                 <For each={availableRoles() ?? []}>
                   {(role) => {
                     const checked = () => selectedRoles().includes(role.code);
