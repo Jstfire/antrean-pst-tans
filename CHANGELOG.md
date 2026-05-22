@@ -51,6 +51,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Hardcoded JWT secret fallback removed from `src/lib/auth.ts`; replaced with fail-fast `getJWTSecret()` that throws if `JWT_SECRET` env is missing
 - Auth cookies now include `Max-Age` matching JWT expiry: access token 15m (900s), refresh token 7d (604800s)
 - Root `ErrorBoundary` added to `app.tsx` with generic Indonesian fallback UI and reload button; prevents blank screen on unhandled render errors
+- `iframe` in queue-display now has `sandbox="allow-scripts allow-same-origin allow-presentation"` to restrict embedded video permissions
+- `window.open` for WhatsApp reminder now passes `noopener,noreferrer` to prevent tab-napping
 
 ## [2.0.0] - 2026-05-21
 
