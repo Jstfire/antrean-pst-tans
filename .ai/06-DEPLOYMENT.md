@@ -177,10 +177,10 @@ bunx wrangler tail
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `796d9c63-7fb2-4697-ad1d-02498cd4f39d` (Deploy #87)
+- Version: `a96507d3-8866-4bbe-83b4-24aa3ea9b56e` (Deploy #88)
 - Date: 2026-05-22
 - Status: ✅ Live and verified
-- Changes: dashboard operations surface refresh: queue, all-queues, services, users, videos, staff-performance, and notifications now use PST glass hero sections and wider responsive content rhythm
+- Notes: Public visitor/feedback surface polish live. Updated `/service-rating`, `/visitor-form/track`, and `/visitor-form/[uuid]` with PST ambient gradients, glass cards, warm orange states, and clearer visitor feedback/selection surfaces. Smoke-tested `/service-rating`, `/visitor-form/track`, and `/queue-display` with HTTP 200; live screenshot QA confirmed the rating page is modern glassmorphic and selected rating state is clear.
 
 **See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 

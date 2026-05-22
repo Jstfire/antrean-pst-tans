@@ -126,7 +126,8 @@
 || 84 | chore: clear remaining lint warnings | `180381d7` | ✅ |
 || 85 | feat: visible UI overhaul foundation | `270f6449` | ✅ |
 || 86 | feat: internal dashboard hero surfaces | `4bf8e067` | ✅ |
-|| 87 | feat: dashboard operations surface refresh | `796d9c63` | ✅ CURRENT |
+|| 87 | feat: dashboard operations surface refresh | `796d9c63` | ✅ |
+|| 88 | feat: public visitor feedback surface polish | `a96507d3` | ✅ CURRENT |
 
 ---
 

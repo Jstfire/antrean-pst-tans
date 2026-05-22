@@ -75,6 +75,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Visible UI overhaul foundation: ambient gradient backgrounds, glass dashboard shell, redesigned login split hero, redesigned public queue board header/cards/empty states, and upgraded rounded card/button system
 - Internal dashboard hero-surface overhaul: dashboard landing, analytics, QR code, and WA Bot now use glass gradient header sections, stronger hierarchy, and wider responsive content rhythm
 - Dashboard operations surface refresh: queue, all-queues, services, users, videos, staff performance, and notifications now use PST glass hero sections and wider responsive content rhythm
+- Public visitor/feedback surface polish: service rating, visitor tracking, and QR visitor form now use PST ambient gradients, glass cards, warm selected states, and clearer feedback surfaces
 
 ## [2.0.0] - 2026-05-21
 
