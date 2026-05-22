@@ -108,7 +108,8 @@
 || 66 | fix: queue filter labels + all-queues pagination aria-labels | `8bac0598` | ✅ |
 || 67 | fix: explicit form label associations in users/videos/wa-bot | `a9837688` | ✅ |
 || 68 | fix: accessible names for data-table search + role checkboxes | `a013d668` | ✅ |
-|| 69 | fix: mobile sidebar overlay as labelled button | `044a2f2b` | ✅ CURRENT |
+|| 69 | fix: mobile sidebar overlay as labelled button | `044a2f2b` | ✅ |
+|| 70 | security: remove remaining server auth console logs + unused helper | `1256a2ca` | ✅ CURRENT |
 
 ---
 
