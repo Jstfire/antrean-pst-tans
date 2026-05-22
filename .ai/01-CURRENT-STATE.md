@@ -3,7 +3,7 @@
 **Last updated:** 2026-05-23 01:35 UTC  
 **Compacted from:** 160 files in original `.ai/` folder
 
-**LATEST DEPLOY: `8bc7c056-0321-4835-86d2-a2ccaef5fb11` (2026-05-23 01:27 UTC)
+**LATEST DEPLOY: `c277578a-9f62-4c36-9259-ed9811dc6d15` (2026-05-23 01:35 UTC)
 - Wrangler upgraded from v3 to v4 (fixed `entitlements.not_available` deploy blocker)
 - Dashboard content full-width (max-w-7xl removed)
 - Title font weight reduced (font-black → font-semibold)

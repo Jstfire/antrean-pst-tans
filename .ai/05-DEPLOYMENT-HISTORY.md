@@ -1,0 +1,22 @@
+# DEPLOYMENT HISTORY
+
+**Last updated:** 2026-05-23 01:35 UTC
+
+---
+
+## Recent Deployments
+
+| Version | Date | Description |
+|---------|------|-------------|
+| `c277578a` | 2026-05-23 01:35 | WA Bot title casing fix + breadcrumb localization |
+| `1a7ffcf1` | 2026-05-23 01:27 | Breadcrumb labels localized |
+| `8bc7c056` | 2026-05-23 01:27 | Year filter aria labels |
+| `39ee7b05` | 2026-05-23 01:22 | Wrangler v4 upgrade + deploy fix |
+| `1cd06ec7` | 2026-05-23 01:12 | Dynamic year dropdown + page-size dropdown |
+| `16697b9` | 2026-05-22 | Dashboard controls + full datatable features |
+| `e2280f4` | 2026-05-22 | Dynamic year filters + WCAG improvements |
+
+## Deploy Blockers Resolved
+
+- **Wrangler v3 → v4**: Fixed `entitlements.not_available [code: 10007]` error
+- **CF API error**: Account-level entitlement issue resolved by Wrangler upgrade
