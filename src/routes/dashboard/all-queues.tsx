@@ -2,12 +2,7 @@ import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-j
 import { Title } from '@solidjs/meta';
 import { getAllQueues, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-solid';
-import { getJakartaDayBounds } from '~/lib/jakarta-date';
 import { APP_SHORT } from '~/lib/constants';
-
-function todayBounds() {
-  return getJakartaDayBounds();
-}
 
 function formatDateTime(iso?: string | null) {
   if (!iso) return '-';

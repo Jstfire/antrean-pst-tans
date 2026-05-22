@@ -1,7 +1,7 @@
 import { Title } from '@solidjs/meta';
 import { createSignal, onCleanup, onMount, Show, For } from 'solid-js';
 import { BarChart3, Download, Star, TrendingUp, Award, Calendar } from 'lucide-solid';
-import { getAllAdminRatingStats, getAllServiceRatings } from '~/server/api/service-ratings';
+import { getAllAdminRatingStats } from '~/server/api/service-ratings';
 import { exportStaffPerformanceCSV, type StaffPerformanceExportParams } from '~/server/api/staff-performance-export';
 import { APP_SHORT } from '~/lib/constants';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';

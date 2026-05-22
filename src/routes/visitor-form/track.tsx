@@ -6,7 +6,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
-import { ORG_NAME, APP_SHORT } from '~/lib/constants';
+import { ORG_NAME } from '~/lib/constants';
 
 interface TrackingData {
   id: string;
