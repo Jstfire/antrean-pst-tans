@@ -13,6 +13,7 @@ import {
 } from '@tanstack/solid-table';
 import { createSignal, For, Show } from 'solid-js';
 import { ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, Columns, Search } from 'lucide-solid';
+import { Select } from '~/components/ui/select';
 
 export interface DataTableProps<TData> {
   data: TData[];
@@ -156,6 +157,11 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                               type="button"
                               class="inline-flex items-center gap-1 hover:text-foreground"
                               onClick={header.column.getToggleSortingHandler()}
+                              aria-label={
+                                typeof header.column.columnDef.header === 'string'
+                                  ? `Urutkan ${header.column.columnDef.header}`
+                                  : `Urutkan ${header.column.id}`
+                              }
                             >
                               {flexRender(header.column.columnDef.header, header.getContext())}
                               <Show when={header.column.getIsSorted() === 'asc'}>
@@ -186,7 +192,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                               value={(header.column.getFilterValue() ?? '') as string}
                               onInput={(e) => header.column.setFilterValue(e.currentTarget.value)}
                               placeholder="Filter..."
-                              class="w-full rounded-md border border-[#EBC7A8]/80 bg-white/72 px-2.5 py-1.5 text-xs font-normal text-[#3C2517] placeholder:text-[#A0806A] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/25 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#FFF1E6] dark:placeholder:text-[#B08E78]"
+                              class="w-full rounded-md border border-[#EBC7A8]/80 bg-white/72 px-2.5 py-1.5 text-xs font-normal text-[#3C2517] placeholder:text-[#A0806A] focus:outline-none focus:ring-2 focus:ring-blue-600/50 dark:focus:ring-blue-400/50 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#FFF1E6] dark:placeholder:text-[#B08E78]"
                             />
                           </Show>
                         </th>
@@ -261,15 +267,18 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
             </span>
           </div>
           <div class="flex items-center gap-2">
-            <select
-              value={table.getState().pagination.pageSize}
-              onChange={(e) => table.setPageSize(Number(e.currentTarget.value))}
-              class="rounded-md border border-input bg-background px-2.5 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 focus:ring-offset-1 focus:ring-offset-background"
-            >
-              <For each={[10, 20, 50, 100]}>
-                {(size) => <option value={size}>{size} / halaman</option>}
-              </For>
-            </select>
+            <Select
+              options={[
+                { value: '10', label: '10 / halaman' },
+                { value: '20', label: '20 / halaman' },
+                { value: '50', label: '50 / halaman' },
+                { value: '100', label: '100 / halaman' },
+              ]}
+              value={String(table.getState().pagination.pageSize)}
+              onChange={(v) => table.setPageSize(Number(v))}
+              class="w-[128px]"
+              ariaLabel="Baris per halaman"
+            />
             <span class="text-sm text-muted-foreground">
               Halaman {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}
             </span>

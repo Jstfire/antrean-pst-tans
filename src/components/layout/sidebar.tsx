@@ -99,8 +99,8 @@ const Sidebar: Component<SidebarProps> = (props) => {
               </div>
               <div>
                 <h1 class="text-sm font-semibold leading-tight tracking-[0.01em] text-[#2C1B12] dark:text-[#FFF5EC]">{APP_SHORT}</h1>
-                <p class="text-[11px] leading-4 text-[#7F5E49] dark:text-[#D2B79F]">{APP_SUBTITLE}</p>
-                <p class="text-[11px] leading-4 text-[#7F5E49] dark:text-[#D2B79F]">{ORG_NAME}</p>
+                <p class="text-xs leading-4 text-[#7F5E49] dark:text-[#D2B79F]">{APP_SUBTITLE}</p>
+                <p class="text-xs leading-4 text-[#7F5E49] dark:text-[#D2B79F]">{ORG_NAME}</p>
               </div>
             </div>
             <button
@@ -122,7 +122,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
               return (
                 <Show when={items().length > 0}>
                   <div>
-                    <p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A0806A] dark:text-[#B08E78]">{group.label}</p>
+                    <p class="px-1 pb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#A0806A] dark:text-[#B08E78]">{group.label}</p>
                     <div class="space-y-1">
                       <For each={items()}>
                         {(item) => {
@@ -166,7 +166,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
         <div class="border-t border-white/65 px-4 py-3 text-xs dark:border-white/10 lg:px-5">
           <div class="rounded-xl border border-[#EED5C2] bg-white/55 px-3 py-2 text-[#7B563F] dark:border-white/10 dark:bg-white/[0.045] dark:text-[#D6B99E]">
             <p class="font-semibold leading-4">{ORG_NAME}</p>
-            <p class="mt-0.5 text-[11px] leading-4 opacity-75">PST Live Dashboard</p>
+            <p class="mt-0.5 text-xs leading-4 opacity-75">PST Live Dashboard</p>
           </div>
         </div>
       </aside>

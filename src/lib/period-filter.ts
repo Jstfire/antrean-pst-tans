@@ -13,6 +13,13 @@ export interface PeriodBounds {
   dateTo?: string;
 }
 
+export function yearOptionsFromYears(years: number[]): SelectOption[] {
+  return Array.from(new Set(years))
+    .filter((year) => Number.isInteger(year) && year > 1900)
+    .sort((a, b) => b - a)
+    .map((year) => ({ value: `year-${year}`, label: `Tahun ${year}` }));
+}
+
 function getYearOptions(): SelectOption[] {
   const now = new Date();
   const years: SelectOption[] = [];
@@ -22,7 +29,7 @@ function getYearOptions(): SelectOption[] {
     years.push({ value: `year-${year}`, label: `Tahun ${year}` });
   }
 
-  return years;
+  return yearOptionsFromYears(years.map((option) => Number(option.value.slice(5))));
 }
 
 export const DATE_RANGE_OPTIONS: SelectOption[] = [

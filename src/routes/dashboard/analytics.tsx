@@ -4,12 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '~/com
 import { Button } from '~/components/ui/button';
 import { Select } from '~/components/ui/select';
 import { getAnalytics, exportData } from '~/server/api/analytics';
+import { getQueueYears } from '~/server/api/queue';
 import { Chart, Title, Tooltip, Legend, Colors, Filler } from 'chart.js';
 import { Bar, Pie, Line } from 'solid-chartjs';
 import { Download } from 'lucide-solid';
 import { format } from 'date-fns';
 import { APP_SHORT } from '~/lib/constants';
-import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, resolvePeriodBounds, periodLabel, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, resolvePeriodBounds, periodLabel, yearOptionsFromYears, type PeriodKey } from '~/lib/period-filter';
 
 // Register Chart.js components
 import {
@@ -75,6 +76,7 @@ interface AnalyticsResult {
 
 const AnalyticsPage: Component = () => {
   const [timeRange, setTimeRange] = createSignal<PeriodKey>('month');
+  const [queueYearOptions, setQueueYearOptions] = createSignal(yearOptionsFromYears([]));
   const [bounds, setBounds] = createSignal(resolvePeriodBounds('month'));
   const [lastUpdated, setLastUpdated] = createSignal<string | null>(null);
   const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -99,6 +101,7 @@ const AnalyticsPage: Component = () => {
 
   onMount(() => {
     void loadAnalytics();
+    void getQueueYears().then((years) => setQueueYearOptions(yearOptionsFromYears(years))).catch(() => setQueueYearOptions([]));
   });
 
   const handleRangeChange = (range: PeriodKey) => {
@@ -289,7 +292,7 @@ const AnalyticsPage: Component = () => {
               placeholder="Pilih rentang waktu"
             />
             <Select
-              options={YEAR_OPTIONS}
+              options={queueYearOptions()}
               value={timeRange()}
               onChange={(v) => handleRangeChange(v as PeriodKey)}
               placeholder="Pilih tahun"

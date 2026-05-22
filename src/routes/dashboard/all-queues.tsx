@@ -1,10 +1,10 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { Title } from '@solidjs/meta';
-import { getAllQueues, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
+import { getAllQueues, getQueueYears, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-solid';
 import { APP_SHORT } from '~/lib/constants';
 import { Select } from '~/components/ui/select';
-import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, resolvePeriodBounds, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, resolvePeriodBounds, yearOptionsFromYears, type PeriodKey } from '~/lib/period-filter';
 
 function formatDateTime(iso?: string | null) {
   if (!iso) return '-';
@@ -64,6 +64,7 @@ export default function AllQueuesPage() {
   const [searchTerm, setSearchTerm] = createSignal('');
   const [statusFilter, setStatusFilter] = createSignal<QueueStatus | 'ALL'>('ALL');
   const [periodFilter, setPeriodFilter] = createSignal<PeriodKey>('today');
+  const [queueYearOptions, setQueueYearOptions] = createSignal(yearOptionsFromYears([]));
   const [pageSize, setPageSize] = createSignal(10);
   const [currentPage, setCurrentPage] = createSignal(1);
   const [sortColumn, setSortColumn] = createSignal<string>('queueNumber');
@@ -96,6 +97,7 @@ export default function AllQueuesPage() {
 
   onMount(() => {
     void fetchData();
+    void getQueueYears().then((years) => setQueueYearOptions(yearOptionsFromYears(years))).catch(() => setQueueYearOptions([]));
   });
 
   const handleRefresh = () => {
@@ -218,7 +220,7 @@ export default function AllQueuesPage() {
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Periode</p>
                 <Select options={DATE_RANGE_OPTIONS} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[160px]" />
-                <Select options={YEAR_OPTIONS} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[160px]" />
+                <Select options={queueYearOptions()} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[160px]" placeholder="Pilih Tahun" />
               </div>
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Status</p>

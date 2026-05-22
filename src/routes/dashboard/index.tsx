@@ -6,9 +6,10 @@ import { Title } from '@solidjs/meta';
 import { CheckCircle, Hourglass, RefreshCcw, Settings, Users, XCircle } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { getDashboardStats } from '~/server/api/analytics';
+import { getQueueYears } from '~/server/api/queue';
 import { APP_SHORT } from '~/lib/constants';
 import { Select } from '~/components/ui/select';
-import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, periodLabel, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, periodLabel, yearOptionsFromYears, type PeriodKey } from '~/lib/period-filter';
 
 interface DashboardStats {
   totalToday: number;
@@ -27,6 +28,7 @@ const DashboardIndex: Component = () => {
   const [loading, setLoading] = createSignal(true);
   const [lastUpdatedAt, setLastUpdatedAt] = createSignal<string | null>(null);
   const [period, setPeriod] = createSignal<PeriodKey>('today');
+  const [queueYearOptions, setQueueYearOptions] = createSignal(yearOptionsFromYears([]));
 
   const loadStats = async (force = false) => {
     if (force || !stats()) setLoading(true);
@@ -39,7 +41,8 @@ const DashboardIndex: Component = () => {
   };
 
   onMount(() => {
-    void loadStats(true);
+    void loadStats();
+    void getQueueYears().then((years) => setQueueYearOptions(yearOptionsFromYears(years))).catch(() => setQueueYearOptions([]));
   });
 
   const formattedUpdatedAt = () => lastUpdatedAt()
@@ -125,7 +128,7 @@ const DashboardIndex: Component = () => {
           </div>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select options={DATE_RANGE_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" />
-          <Select options={YEAR_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" />
+          <Select options={queueYearOptions()} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" placeholder="Pilih Tahun" />
           <Button
             onClick={() => loadStats(true)}
             disabled={loading()}

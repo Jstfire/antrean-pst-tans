@@ -247,6 +247,26 @@ export async function getAllQueues(): Promise<QueueItem[]> {
   return getQueues();
 }
 
+export async function getQueueYears(): Promise<number[]> {
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
+  const params = new URLSearchParams();
+  params.set('select', 'createdAt');
+  params.set('order', 'createdAt.desc');
+  params.set('limit', '10000');
+
+  const res = await fetch(`${url}/rest/v1/Queue?${params.toString()}`, { headers, cache: 'no-store' });
+  if (!res.ok) return [];
+  const rows = (await res.json()) as Array<{ createdAt?: string | null }>;
+  return Array.from(
+    new Set(
+      rows
+        .map((row) => (row.createdAt ? new Date(row.createdAt).getFullYear() : Number.NaN))
+        .filter((year) => Number.isInteger(year) && year > 1900)
+    )
+  ).sort((a, b) => b - a);
+}
+
 export async function serveQueue(queueId: string): Promise<{ success: boolean; error?: string }> {
   try {
     const url = getAppSupabaseUrl();

@@ -1,13 +1,13 @@
 import { createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { Title } from '@solidjs/meta';
-import { getQueues, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
+import { getQueues, getQueueYears, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
 import { updateSkdStatus } from '~/server/api/visitor';
 import { sendWaBotReminder } from '~/server/api/wa-bot-config';
 import { formatDistance } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { Select } from '~/components/ui/select';
 import { useAuth } from '~/lib/auth-context';
-import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, resolvePeriodBounds, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, resolvePeriodBounds, yearOptionsFromYears, type PeriodKey } from '~/lib/period-filter';
 import { ORG_NAME, APP_SHORT } from '~/lib/constants';
 
 const STATUSES: Array<{ value: QueueStatus; label: string; title: string; description: string; empty: string }> = [
@@ -58,6 +58,7 @@ export default function QueuePage() {
   const auth = useAuth();
   const [activeTab, setActiveTab] = createSignal<QueueStatus>('WAITING');
   const [dateFilter, setDateFilter] = createSignal<PeriodKey>('today');
+  const [queueYearOptions, setQueueYearOptions] = createSignal(yearOptionsFromYears([]));
   const [queues, setQueues] = createSignal<QueueItem[]>([]);
   const [loading, setLoading] = createSignal(true);
   const [lastUpdatedAt, setLastUpdatedAt] = createSignal<Date | null>(null);
@@ -105,6 +106,7 @@ export default function QueuePage() {
 
   onMount(() => {
     void fetchData();
+    void getQueueYears().then((years) => setQueueYearOptions(yearOptionsFromYears(years))).catch(() => setQueueYearOptions([]));
   });
 
   const changeTab = (status: QueueStatus) => {
@@ -255,10 +257,11 @@ export default function QueuePage() {
               class="w-full sm:w-[160px]"
             />
             <Select
-              options={YEAR_OPTIONS}
+              options={queueYearOptions()}
               value={dateFilter()}
               onChange={(v) => changeDateFilter(v as PeriodKey)}
               class="w-full sm:w-[160px]"
+              placeholder="Pilih Tahun"
             />
             <button type="button" disabled={loading()} onClick={() => void fetchData()} class="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
               <svg class={`mr-2 h-4 w-4 ${loading() ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>

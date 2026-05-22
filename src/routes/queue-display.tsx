@@ -1,13 +1,13 @@
 import { Title, Meta } from '@solidjs/meta';
 import { createSignal, onMount, Show, For, createEffect } from 'solid-js';
 import { ArrowRight, Calendar, ChevronDown, LayoutGrid, Radio, RefreshCw, UserCog } from 'lucide-solid';
-import { getQueueDisplayAdmins, getQueues, type QueueDisplayAdmin, type QueueItem } from '~/server/api/queue';
+import { getQueueDisplayAdmins, getQueues, getQueueYears, type QueueDisplayAdmin, type QueueItem } from '~/server/api/queue';
 import { getDisplayVideos } from '~/server/api/display-videos';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
 import { useTheme } from '~/components/theme-provider';
-import { DATE_RANGE_OPTIONS, YEAR_OPTIONS, isDateRangeKey, resolvePeriodBounds, periodLabel, type PeriodKey } from '~/lib/period-filter';
+import { DATE_RANGE_OPTIONS, isDateRangeKey, resolvePeriodBounds, periodLabel, yearOptionsFromYears, type PeriodKey } from '~/lib/period-filter';
 import { ORG_NAME } from '~/lib/constants';
 
 function formatQueueTime(isoDateString: string): string {
@@ -41,6 +41,7 @@ export default function QueueDisplay() {
   const [adminMenuOpen, setAdminMenuOpen] = createSignal(false);
   const [dateMenuOpen, setDateMenuOpen] = createSignal(false);
   const [yearMenuOpen, setYearMenuOpen] = createSignal(false);
+  const [queueYearOptions, setQueueYearOptions] = createSignal(yearOptionsFromYears([]));
   
   // Video playlist state
   const [videos, setVideos] = createSignal<Array<{ id: string; title: string; videoUrl: string; videoType: 'youtube' | 'google_drive' }>>([]);
@@ -105,6 +106,7 @@ export default function QueueDisplay() {
   onMount(() => {
     void fetchQueueData();
     void getQueueDisplayAdmins().then(setAdmins).catch(() => setAdmins([]));
+    void getQueueYears().then((years) => setQueueYearOptions(yearOptionsFromYears(years))).catch(() => setQueueYearOptions([]));
     void refreshVideos().catch(() => setVideos([]));
     
     const handleQueueChanged = () => void fetchQueueData();
@@ -255,7 +257,7 @@ export default function QueueDisplay() {
                 </button>
                 <Show when={yearMenuOpen()}>
                   <div role="menu" class="absolute right-0 z-[140] mt-2 max-h-[min(22rem,calc(100vh-8.5rem))] w-[160px] overflow-y-auto rounded-xl border border-[#EBC7A8] bg-white text-[#2C1B12] shadow-[0_24px_70px_-32px_rgba(92,44,12,0.75)] ring-1 ring-white/70 dark:border-white/12 dark:bg-[#24160F] dark:text-[#FFF1E6] dark:ring-white/10">
-                    <For each={YEAR_OPTIONS}>
+                    <For each={queueYearOptions()}>
                       {(option) => (
                         <button
                           type="button"

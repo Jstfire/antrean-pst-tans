@@ -14,6 +14,7 @@ export interface SelectProps {
   placeholder?: string;
   disabled?: boolean;
   label?: string;
+  ariaLabel?: string;
   class?: string;
 }
 
@@ -50,7 +51,8 @@ export const Select: Component<SelectProps> = (props) => {
         )}
       >
         <KobalteSelect.Trigger
-          class={`inline-flex min-h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground transition-[border-color,box-shadow,background-color] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 ${props.class ?? ''}`}
+          aria-label={props.ariaLabel ?? props.label ?? props.placeholder ?? 'Pilih opsi'}
+          class={`inline-flex min-h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground transition-[border-color,box-shadow,background-color] focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-background dark:focus:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50 ${props.class ?? ''}`}
         >
           <KobalteSelect.Value<SelectOption>>
             {(state) => state.selectedOption()?.label ?? props.placeholder ?? 'Pilih...'}
