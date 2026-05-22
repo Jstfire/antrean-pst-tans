@@ -155,7 +155,7 @@ export default function QueueDisplay() {
       <div class="relative flex min-h-screen flex-col overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(247,144,57,0.22),transparent_34rem),linear-gradient(135deg,#FFF9F4_0%,#FFF0E3_48%,#FFE1C8_100%)] p-3 text-[#2D241E] dark:bg-[radial-gradient(circle_at_top_left,rgba(247,144,57,0.16),transparent_34rem),linear-gradient(135deg,#110C09_0%,#1A120E_52%,#2B1A10_100%)] dark:text-[#FFF7F0] sm:p-4 md:p-5">
         <div class="pointer-events-none absolute -right-24 top-16 h-72 w-72 rounded-full bg-[#F79039]/20 blur-3xl" />
         <div class="pointer-events-none absolute -bottom-28 left-8 h-80 w-80 rounded-full bg-[#9A0501]/10 blur-3xl" />
-        <div class="relative mb-3 overflow-visible rounded-[1.15rem] border border-white/70 bg-white/68 px-3 py-2 shadow-[0_16px_52px_-44px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05] sm:px-4">
+        <div class="relative z-[120] mb-3 overflow-visible rounded-[1.15rem] border border-white/70 bg-white/68 px-3 py-2 shadow-[0_16px_52px_-44px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05] sm:px-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex min-w-[16rem] items-center gap-3">
               <div class="relative flex h-9 w-9 items-center justify-center rounded-[0.8rem] bg-gradient-to-br from-[#F79039] via-[#C96B2C] to-[#9A0501] text-white shadow-[0_14px_28px_-20px_rgba(154,5,1,0.9)]">
@@ -185,7 +185,7 @@ export default function QueueDisplay() {
                   <ChevronDown class={`ml-2 h-4 w-4 shrink-0 transition-transform ${dateMenuOpen() ? 'rotate-180' : ''}`} />
                 </button>
                 <Show when={dateMenuOpen()}>
-                  <div role="menu" class="absolute right-0 z-20 mt-2 w-[180px] overflow-hidden rounded-md border border-input bg-card text-card-foreground shadow-lg">
+                  <div role="menu" class="absolute right-0 z-[140] mt-2 max-h-[min(22rem,calc(100vh-8.5rem))] w-[180px] overflow-y-auto rounded-xl border border-[#EBC7A8] bg-white text-[#2C1B12] shadow-[0_24px_70px_-32px_rgba(92,44,12,0.75)] ring-1 ring-white/70 dark:border-white/12 dark:bg-[#24160F] dark:text-[#FFF1E6] dark:ring-white/10">
                     <For each={PERIOD_OPTIONS}>
                       {(option) => (
                         <button
@@ -214,7 +214,7 @@ export default function QueueDisplay() {
                   <ChevronDown class={`ml-2 h-4 w-4 shrink-0 transition-transform ${adminMenuOpen() ? 'rotate-180' : ''}`} />
                 </button>
                 <Show when={adminMenuOpen()}>
-                  <div role="menu" class="absolute right-0 z-20 mt-2 w-[220px] overflow-hidden rounded-md border border-input bg-card text-card-foreground shadow-lg">
+                  <div role="menu" class="absolute right-0 z-[140] mt-2 max-h-[min(22rem,calc(100vh-8.5rem))] w-[220px] overflow-y-auto rounded-xl border border-[#EBC7A8] bg-white text-[#2C1B12] shadow-[0_24px_70px_-32px_rgba(92,44,12,0.75)] ring-1 ring-white/70 dark:border-white/12 dark:bg-[#24160F] dark:text-[#FFF1E6] dark:ring-white/10">
                     <button
                       type="button"
                       role="menuitem"
@@ -267,7 +267,7 @@ export default function QueueDisplay() {
           </div>
         </div>
 
-        <div class="relative grid items-stretch gap-3 xl:grid-cols-[3fr_2fr]">
+        <div class="relative z-10 grid items-stretch gap-3 xl:grid-cols-[3fr_2fr]">
           <Card class="relative flex h-[clamp(40rem,82vh,58rem)] flex-col overflow-hidden border-[#EBC7A8]/80 bg-black shadow-[0_20px_64px_-50px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10">
           <CardHeader class="shrink-0 border-b border-white/20 bg-gradient-to-r from-[#21130C] via-[#3A2114] to-[#5B2916] py-2 text-white dark:border-white/10">
             <div class="flex flex-wrap items-center justify-between gap-3">
