@@ -54,7 +54,7 @@ export default function UIShowcasePage() {
               <ArrowLeft class="mr-1 h-4 w-4" />
               Kembali ke Dashboard
             </a>
-            <h1 class="text-2xl font-bold text-foreground md:text-3xl">UI Showcase</h1>
+            <h1 class="text-2xl font-semibold text-foreground md:text-3xl">UI Showcase</h1>
             <p class="mt-1 text-muted-foreground">Demonstrasi komponen UI dengan tema baru</p>
           </div>
           <div class="inline-flex items-center gap-2 rounded-lg border border-input bg-card text-card-foreground px-3 py-2 text-sm text-muted-foreground shadow-sm">

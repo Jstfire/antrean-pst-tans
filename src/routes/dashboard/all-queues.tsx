@@ -186,10 +186,10 @@ export default function AllQueuesPage() {
           .shadow-sm { box-shadow: none !important; }
         }
       `}</style>
-      <div class="mx-auto w-full max-w-7xl space-y-5 px-3 py-4 sm:px-5 lg:px-6">
+      <div class="w-full space-y-5 px-3 py-4 sm:px-5 lg:px-6">
         <section class="relative overflow-hidden rounded-[1.75rem] border border-white/75 bg-[radial-gradient(circle_at_18%_14%,rgba(247,144,57,0.22),transparent_22rem),linear-gradient(135deg,rgba(255,255,255,0.86),rgba(255,247,239,0.72))] p-5 shadow-[0_26px_80px_-54px_rgba(92,44,12,0.9)] backdrop-blur-xl dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(41,24,13,0.76),rgba(20,14,10,0.82))] sm:p-6">
-          <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Queue Archive</p>
-          <h1 class="text-[2.25rem] font-black leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Semua Antrean</h1>
+          <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Queue Archive</p>
+          <h1 class="text-[2.25rem] font-semibold leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Semua Antrean</h1>
           <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Telusuri seluruh histori antrean PST dengan pencarian cepat, status operasional, pagination, dan aksi detail.</p>
         </section>
 
@@ -220,12 +220,12 @@ export default function AllQueuesPage() {
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Periode</p>
                 <Select options={DATE_RANGE_OPTIONS} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[160px]" />
-                <Select options={queueYearOptions()} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[160px]" placeholder="Pilih Tahun" />
+                <Select options={queueYearOptions()} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[160px]" placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean" />
               </div>
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Status</p>
                 <div class="overflow-x-auto pb-1">
-                  <div class="inline-flex min-w-max rounded-lg border border-input bg-background p-1">
+                  <div class="flex w-full flex-wrap gap-1 rounded-lg border border-input bg-background p-1 sm:w-auto">
                     <For each={(['ALL','WAITING','SERVING','COMPLETED','CANCELED'] as const)}>{(value) => (
                       <button type="button" onClick={() => { setStatusFilter(value); setCurrentPage(1); }} class={`shrink-0 rounded-md px-3 py-2 text-sm whitespace-nowrap ${statusFilter() === value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}>
                         {value === 'ALL' ? 'Semua Status' : value === 'WAITING' ? 'Menunggu' : value === 'SERVING' ? 'Sedang Dilayani' : value === 'COMPLETED' ? 'Selesai' : 'Dibatalkan'}
@@ -236,19 +236,18 @@ export default function AllQueuesPage() {
               </div>
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3 xl:justify-end">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Per halaman</p>
-                <div class="overflow-x-auto pb-1">
-                  <div class="inline-flex min-w-max rounded-lg border border-input bg-background p-1">
-                    <For each={[10, 25, 50, 100]}>{(size) => (
-                      <button
-                        type="button"
-                        onClick={() => { setPageSize(size); setCurrentPage(1); }}
-                        class={`shrink-0 rounded-md px-3 py-2 text-sm whitespace-nowrap ${pageSize() === size ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}
-                      >
-                        {size}
-                      </button>
-                    )}</For>
-                  </div>
-                </div>
+                <Select
+                  options={[
+                    { value: '10', label: '10 / halaman' },
+                    { value: '25', label: '25 / halaman' },
+                    { value: '50', label: '50 / halaman' },
+                    { value: '100', label: '100 / halaman' },
+                  ]}
+                  value={String(pageSize())}
+                  onChange={(value) => { setPageSize(Number(value)); setCurrentPage(1); }}
+                  class="w-full sm:w-[150px]"
+                  ariaLabel="Jumlah baris per halaman"
+                />
               </div>
             </div>
           </div>

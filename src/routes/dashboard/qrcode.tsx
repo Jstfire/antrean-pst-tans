@@ -55,8 +55,8 @@ const QRCodePage: Component = () => {
       >
         <div class="mx-auto w-full max-w-4xl px-3 py-4 sm:px-5 lg:px-6">
           <section class="relative overflow-hidden rounded-[1.75rem] border border-white/75 bg-[radial-gradient(circle_at_18%_10%,rgba(247,144,57,0.24),transparent_20rem),linear-gradient(135deg,rgba(255,255,255,0.86),rgba(255,247,239,0.72))] p-5 text-center shadow-[0_26px_80px_-54px_rgba(92,44,12,0.9)] backdrop-blur-xl dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(41,24,13,0.76),rgba(20,14,10,0.82))] sm:p-7">
-            <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Visitor Access</p>
-            <h1 class="text-[2.25rem] font-black leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] md:text-[3rem]">
+            <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Visitor Access</p>
+            <h1 class="text-[2.25rem] font-semibold leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] md:text-[3rem]">
               QR Code PST {ORG_NAME}
             </h1>
             <p class="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Cetak atau tampilkan kode ini agar pengunjung langsung masuk ke alur layanan tanpa mengetik URL manual.</p>

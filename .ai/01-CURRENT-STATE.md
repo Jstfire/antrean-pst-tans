@@ -1,9 +1,20 @@
 # CURRENT STATE — Live Deployment Status
 
-**Last updated:** 2026-05-21 01:19 UTC  
+**Last updated:** 2026-05-23 01:15 UTC  
 **Compacted from:** 160 files in original `.ai/` folder
 
-**Session summary (2026-05-21 - MAJOR EXPANSION - COMPLETE):**
+**LATEST DEPLOY: `39ee7b05-9ede-49a4-87d7-60d94ff38d01` (2026-05-23 01:22 UTC)
+- Wrangler upgraded from v3 to v4 (fixed `entitlements.not_available` deploy blocker)
+- Dashboard content full-width (max-w-7xl removed)
+- Title font weight reduced (font-black → font-semibold)
+- Status controls flex-wrap (no clipping)
+- Dynamic year dropdown (only years with queue data)
+- Rows-per-page Select dropdown (not button group)
+- ARIA labels on search/sort/pagination/year/rows controls
+- Focus ring tokens (blue-600/blue-400 for contrast)
+- Service rating dark mode form card fixed
+
+Session summary (2026-05-21 - MAJOR EXPANSION - COMPLETE):**
 - Major new requirements received: frontend overhaul + 5 new features
 - **Phase 1 backend (database + API): COMPLETE ✅**
   - Schema: DisplayVideo + ServiceRating tables added

@@ -112,27 +112,29 @@ export default function ServiceRating() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSubmit} class="space-y-6">
+              <form onSubmit={handleSubmit} class="space-y-6" aria-describedby={error() ? 'rating-error' : undefined}>
                 <div>
-                  <label class="mb-3 block text-center text-sm font-medium">
+                  <div id="rating-label" class="mb-3 block text-center text-sm font-semibold text-[#2C1B12] dark:text-[#FFF7F0]">
                     Berikan Rating Anda
-                  </label>
-                  <div class="flex justify-center gap-2 rounded-[1.5rem] border border-orange-100/80 bg-orange-50/60 px-3 py-4 dark:border-orange-500/15 dark:bg-orange-500/10">
+                  </div>
+                  <div role="radiogroup" aria-labelledby="rating-label" class="flex justify-center gap-2 rounded-[1.5rem] border border-[#D97935]/35 bg-[#FFF4EA] px-3 py-4 dark:border-[#F79039]/35 dark:bg-[#2A1A12]">
                     <For each={[1, 2, 3, 4, 5]}>
                       {(value) => (
                         <button
                           type="button"
+                          role="radio"
+                          aria-checked={rating() === value}
                           onClick={() => handleStarClick(value)}
                           onMouseEnter={() => setHoverRating(value)}
                           onMouseLeave={() => setHoverRating(0)}
-                          class="rounded-full p-1 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                          class="rounded-full p-1 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-background dark:focus:ring-blue-400"
                           aria-label={`${value} bintang`}
                         >
                           <Star
                             class={`h-10 w-10 ${
                               value <= (hoverRating() || rating())
                                 ? 'fill-yellow-400 text-yellow-400'
-                                : 'text-muted-foreground'
+                                : 'text-[#6F5848] dark:text-[#D6BCA8]'
                             }`}
                           />
                         </button>
@@ -147,23 +149,24 @@ export default function ServiceRating() {
                 </div>
 
                 <div>
-                  <label class="mb-2 block text-sm font-medium">
-                    Saran & Masukan <span class="text-muted-foreground">(Opsional)</span>
+                  <label for="service-feedback" class="mb-2 block text-sm font-semibold text-[#2C1B12] dark:text-[#FFF7F0]">
+                    Saran & Masukan <span class="text-[#6F5848] dark:text-[#D6BCA8]">(Opsional)</span>
                   </label>
                   <textarea
+                    id="service-feedback"
                     value={feedback()}
                     onInput={(e) => setFeedback(e.currentTarget.value)}
-                    class="min-h-[112px] w-full rounded-[1.25rem] border border-[#D97935]/35 bg-white px-4 py-3 text-sm font-medium text-[#2C1B12] shadow-inner shadow-orange-950/5 outline-none transition placeholder:text-[#8B6B55] focus:border-[#C96B2C] focus:ring-4 focus:ring-orange-500/15 dark:border-[#F79039]/30 dark:bg-[#1A120E] dark:text-[#FFF7F0] dark:placeholder:text-[#D9B79E]"
+                    class="min-h-[112px] w-full rounded-[1.25rem] border border-[#D97935]/45 bg-white px-4 py-3 text-sm font-medium text-[#2C1B12] shadow-inner shadow-orange-950/5 outline-none transition placeholder:text-[#6F5848] focus:border-blue-600 focus:ring-4 focus:ring-blue-600/25 dark:border-[#F79039]/40 dark:bg-[#1A120E] dark:text-[#FFF7F0] dark:placeholder:text-[#D6BCA8] dark:focus:border-blue-400 dark:focus:ring-blue-400/25"
                     placeholder="Bagikan pengalaman Anda atau saran untuk perbaikan layanan..."
                     maxLength={500}
                   />
-                  <p class="mt-1 text-xs text-muted-foreground">
+                  <p class="mt-1 text-xs text-[#6F5848] dark:text-[#D6BCA8]">
                     {feedback().length}/500 karakter
                   </p>
                 </div>
 
                 <Show when={error()}>
-                  <div class="rounded-2xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                  <div id="rating-error" role="alert" class="rounded-2xl border border-destructive/35 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
                     {error()}
                   </div>
                 </Show>

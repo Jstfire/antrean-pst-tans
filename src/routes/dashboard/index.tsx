@@ -117,18 +117,18 @@ const DashboardIndex: Component = () => {
           .shadow-sm { box-shadow: none !important; }
         }
       `}</style>
-      <div class="mx-auto w-full max-w-7xl space-y-6 px-3 py-4 sm:px-5 lg:px-6">
+      <div class="w-full space-y-6 px-3 py-4 sm:px-5 lg:px-6">
       <section class="relative overflow-hidden rounded-[1.75rem] border border-white/75 bg-[radial-gradient(circle_at_20%_20%,rgba(247,144,57,0.24),transparent_22rem),linear-gradient(135deg,rgba(255,255,255,0.86),rgba(255,247,239,0.72))] p-5 shadow-[0_26px_80px_-54px_rgba(92,44,12,0.9)] backdrop-blur-xl dark:border-white/10 dark:bg-[radial-gradient(circle_at_20%_20%,rgba(247,144,57,0.14),transparent_22rem),linear-gradient(135deg,rgba(41,24,13,0.76),rgba(20,14,10,0.82))] sm:p-6">
         <div class="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#F79039]/25 blur-3xl" />
         <div class="relative flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Command Center</p>
-            <h1 class="text-[2.35rem] font-black leading-none tracking-[-0.065em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Dashboard PST</h1>
+            <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Command Center</p>
+            <h1 class="text-[2.35rem] font-semibold leading-none tracking-[-0.065em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Dashboard PST</h1>
             <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Pantau ritme layanan hari ini dari satu ruang kerja visual yang hangat, ringkas, dan mudah dipindai.</p>
           </div>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select options={DATE_RANGE_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" />
-          <Select options={queueYearOptions()} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" placeholder="Pilih Tahun" />
+          <Select options={queueYearOptions()} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean" />
           <Button
             onClick={() => loadStats(true)}
             disabled={loading()}
@@ -197,7 +197,7 @@ const DashboardIndex: Component = () => {
               <RefreshCcw class="h-5 w-5 text-primary" />
             </CardHeader>
             <CardContent>
-              <div class="text-2xl font-bold text-primary md:text-3xl">
+              <div class="text-2xl font-semibold text-primary md:text-3xl">
                 {minutes(stats()?.avgServiceTimeMinutes)} <span class="text-sm font-normal text-muted-foreground">menit</span>
               </div>
               <p class="mt-1 text-muted-foreground text-xs">Durasi rata-rata layanan per pengunjung</p>
@@ -213,7 +213,7 @@ const DashboardIndex: Component = () => {
                 <Users class="h-5 w-5 text-info" />
               </CardHeader>
               <CardContent>
-                <div class="text-2xl font-bold text-info md:text-3xl">
+                <div class="text-2xl font-semibold text-info md:text-3xl">
                   {value(stats()?.totalToday)} <span class="text-sm font-normal text-muted-foreground">pengunjung</span>
                 </div>
                 <p class="mt-1 text-muted-foreground text-xs">Jumlah total pengunjung pada periode {periodLabel(period()).toLowerCase()}</p>

@@ -238,12 +238,12 @@ export default function QueuePage() {
           .shadow-sm { box-shadow: none !important; }
         }
       `}</style>
-      <div class="mx-auto w-full max-w-7xl space-y-5 px-3 py-4 sm:px-5 lg:px-6">
+      <div class="w-full space-y-5 px-3 py-4 sm:px-5 lg:px-6">
         <section class="relative overflow-hidden rounded-[1.75rem] border border-white/75 bg-[radial-gradient(circle_at_18%_14%,rgba(247,144,57,0.22),transparent_22rem),linear-gradient(135deg,rgba(255,255,255,0.86),rgba(255,247,239,0.72))] p-5 shadow-[0_26px_80px_-54px_rgba(92,44,12,0.9)] backdrop-blur-xl dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(41,24,13,0.76),rgba(20,14,10,0.82))] sm:p-6">
           <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Queue Desk</p>
-              <h1 class="text-[2.25rem] font-black leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Manajemen Antrean</h1>
+              <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Queue Desk</p>
+              <h1 class="text-[2.25rem] font-semibold leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Manajemen Antrean</h1>
               <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Kelola antrean pengunjung PST secara langsung dengan kontrol status, SKD, tracking, dan pengingat layanan.</p>
               <div class="mt-3 inline-flex rounded-full border border-white/70 bg-white/62 px-3 py-1 text-xs font-medium text-[#765541] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#D9B79E]">
                 Data per: {lastUpdatedAt() ? formatDateTime(lastUpdatedAt()!.toISOString()) : loading() ? 'Memuat data awal...' : 'Belum ada data'}
@@ -261,7 +261,7 @@ export default function QueuePage() {
               value={dateFilter()}
               onChange={(v) => changeDateFilter(v as PeriodKey)}
               class="w-full sm:w-[160px]"
-              placeholder="Pilih Tahun"
+              placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean"
             />
             <button type="button" disabled={loading()} onClick={() => void fetchData()} class="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
               <svg class={`mr-2 h-4 w-4 ${loading() ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
