@@ -77,11 +77,11 @@
   - Deploy #37 live on production (Open Graph meta tags for 3 public pages)
   - Deploy #38-#49: favicon/PWA, theme aria localization, TS fixes, toast refactor, localization, theme polish, sitemap/manifest
   - Deploy #50-#59: gray token sweep, security headers, Suspense fallback, ARIA menu/dialog roles, skip link/sidebar WCAG, sub-12px sweep, aria-live/icon labels, clipboard error handling
-  - Deploy #60-#85: auth log hardening, JWT secret fail-fast, auth cookie Max-Age, root ErrorBoundary, iframe sandbox/noopener, WCAG fixes, auth console logs removed, staff export params typed, image/timer cleanup, videos delete dialog, service action labels, cross-origin headers, lint/import cleanup, visible UI overhaul foundation
-  - Latest version: `270f6449-0042-42b0-8d0f-cf8345f083f8`
+  - Deploy #60-#86: auth log hardening, JWT secret fail-fast, auth cookie Max-Age, root ErrorBoundary, iframe sandbox/noopener, WCAG fixes, auth console logs removed, staff export params typed, image/timer cleanup, videos delete dialog, service action labels, cross-origin headers, lint/import cleanup, visible UI overhaul foundation, internal dashboard hero surfaces
+  - Latest version: `4bf8e067-27ff-48e4-b8de-35166a264e92`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
-  - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
+  - Production verified: HTTP 200 on `/dashboard`, `/dashboard/analytics`, `/dashboard/qrcode`, `/dashboard/wa-bot`, `/queue-display`
   - **All features now live: WCAG + CSV/DOCX/PDF export + print polish (ALL dashboard pages) + secure logging + SEO meta descriptions + centralized branding constants**
 - **Live QA attempt: TOOL LIMITATION DISCOVERED**
   - Dev server started successfully (HTTP 200 on localhost:3000)

@@ -172,15 +172,15 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 85  
+**Total deployments:** 86  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `270f6449-0042-42b0-8d0f-cf8345f083f8` (Deploy #85)
+- Version: `4bf8e067-27ff-48e4-b8de-35166a264e92` (Deploy #86)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: visible UI overhaul foundation: glass/gradient shell, redesigned login, redesigned queue-display header/cards/empty states, rounded card/button system
+- Changes: internal dashboard hero-surface overhaul: dashboard landing, analytics, QR code, and WA Bot now use glass gradient header sections and wider content rhythm
 
 **See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 

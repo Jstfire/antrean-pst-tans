@@ -124,7 +124,8 @@
 || 82 | chore: remove unused UI imports | `48d8b211` | ✅ |
 || 83 | chore: remove unused route imports | `cdd70f80` | ✅ |
 || 84 | chore: clear remaining lint warnings | `180381d7` | ✅ |
-|| 85 | feat: visible UI overhaul foundation | `270f6449` | ✅ CURRENT |
+|| 85 | feat: visible UI overhaul foundation | `270f6449` | ✅ |
+|| 86 | feat: internal dashboard hero surfaces | `4bf8e067` | ✅ CURRENT |
 
 ---
 

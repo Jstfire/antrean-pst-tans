@@ -73,6 +73,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Route modules now remove unused imports, reducing ESLint warnings from 21 to 18
 - Remaining ESLint warnings are cleared; `bun run lint` now reports 0 errors and 0 warnings
 - Visible UI overhaul foundation: ambient gradient backgrounds, glass dashboard shell, redesigned login split hero, redesigned public queue board header/cards/empty states, and upgraded rounded card/button system
+- Internal dashboard hero-surface overhaul: dashboard landing, analytics, QR code, and WA Bot now use glass gradient header sections, stronger hierarchy, and wider responsive content rhythm
 
 ## [2.0.0] - 2026-05-21
 
