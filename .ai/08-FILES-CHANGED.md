@@ -112,7 +112,8 @@
 || 70 | security: remove remaining server auth console logs + unused helper | `1256a2ca` | ✅ |
 || 71 | refactor: typed staff performance export params | `b4e3e5b5` | ✅ |
 || 72 | perf: image dimensions/decoding + QR timeout cleanup | `8cad8b8d` | ✅ |
-|| 73 | fix: cleanup WA Bot toast + service rating redirect timers | `f6e6f2b6` | ✅ CURRENT |
+|| 73 | fix: cleanup WA Bot toast + service rating redirect timers | `f6e6f2b6` | ✅ |
+|| 74 | fix: cleanup dashboard queue/analytics toast timers | `c90a6478` | ✅ CURRENT |
 
 ---
 
