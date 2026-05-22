@@ -77,8 +77,8 @@
   - Deploy #37 live on production (Open Graph meta tags for 3 public pages)
   - Deploy #38-#49: favicon/PWA, theme aria localization, TS fixes, toast refactor, localization, theme polish, sitemap/manifest
   - Deploy #50-#59: gray token sweep, security headers, Suspense fallback, ARIA menu/dialog roles, skip link/sidebar WCAG, sub-12px sweep, aria-live/icon labels, clipboard error handling
-  - Deploy #60-#76: auth log hardening, JWT secret fail-fast, auth cookie Max-Age, root ErrorBoundary, iframe sandbox/noopener, WCAG fixes, auth console logs removed, staff export params typed, image/timer cleanup
-  - Latest version: `d2d76418-a115-4d72-a4ea-d30754caf6b5`
+  - Deploy #60-#77: auth log hardening, JWT secret fail-fast, auth cookie Max-Age, root ErrorBoundary, iframe sandbox/noopener, WCAG fixes, auth console logs removed, staff export params typed, image/timer cleanup, videos delete dialog
+  - Latest version: `60897650-e450-4e9c-b672-0b3e4e3a9613`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
   - Production verified: HTTP 200 on `/`, `/queue-display`, `/dashboard/qrcode`
