@@ -2,6 +2,9 @@ import { createContext, useContext, createSignal, onMount, type ParentComponent 
 import type { User, AuthState } from '~/lib/auth';
 import { loginAction, logoutAction, getSessionAction } from '~/server/api/auth';
 
+const ACCESS_TOKEN_MAX_AGE_SECONDS = 15 * 60;
+const REFRESH_TOKEN_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+
 interface AuthContextValue extends AuthState {
   login: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
@@ -42,10 +45,10 @@ export const AuthProvider: ParentComponent = (props) => {
 
       if (result.success && result.data?.user) {
         if ('accessToken' in result.data && typeof result.data.accessToken === 'string') {
-          document.cookie = `access_token=${result.data.accessToken}; Path=/; Secure; SameSite=Lax`;
+          document.cookie = `access_token=${result.data.accessToken}; Path=/; Max-Age=${ACCESS_TOKEN_MAX_AGE_SECONDS}; Secure; SameSite=Lax`;
         }
         if ('refreshToken' in result.data && typeof result.data.refreshToken === 'string') {
-          document.cookie = `refresh_token=${result.data.refreshToken}; Path=/; Secure; SameSite=Lax`;
+          document.cookie = `refresh_token=${result.data.refreshToken}; Path=/; Max-Age=${REFRESH_TOKEN_MAX_AGE_SECONDS}; Secure; SameSite=Lax`;
         }
 
         try {
