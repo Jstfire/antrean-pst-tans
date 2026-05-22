@@ -64,6 +64,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - WA Bot message auto-dismiss timer and Service Rating post-submit redirect timer now clear on route cleanup to avoid stale state/navigation after unmount
 - Queue, All Queues, and Analytics toast auto-dismiss timers now clear/restart safely on cleanup to prevent stale state updates
 - Notifications, Staff Performance, Services, and Users toast auto-dismiss timers now also clear/restart safely on cleanup
+- UI Showcase toast timer now clears on cleanup as the final dashboard timer sweep item
 
 ## [2.0.0] - 2026-05-21
 
