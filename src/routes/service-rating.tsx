@@ -1,5 +1,5 @@
 import { Title, Meta } from '@solidjs/meta';
-import { createSignal, Show, For } from 'solid-js';
+import { createSignal, For, onCleanup, Show } from 'solid-js';
 import { useNavigate, useSearchParams } from '@solidjs/router';
 import { Star, Send, CheckCircle } from 'lucide-solid';
 import { submitServiceRating } from '~/server/api/service-ratings';
@@ -17,6 +17,11 @@ export default function ServiceRating() {
   const [submitting, setSubmitting] = createSignal(false);
   const [submitted, setSubmitted] = createSignal(false);
   const [error, setError] = createSignal('');
+  let redirectTimer: number | undefined;
+
+  onCleanup(() => {
+    if (redirectTimer !== undefined) window.clearTimeout(redirectTimer);
+  });
 
   const queueId = Array.isArray(searchParams.queueId) ? searchParams.queueId[0] : searchParams.queueId;
   const adminId = Array.isArray(searchParams.adminId) ? searchParams.adminId[0] : searchParams.adminId;
@@ -53,7 +58,7 @@ export default function ServiceRating() {
 
       if (result.success) {
         setSubmitted(true);
-        setTimeout(() => {
+        redirectTimer = window.setTimeout(() => {
           navigate('/queue-display');
         }, 3000);
       } else {

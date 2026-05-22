@@ -1,4 +1,4 @@
-import { createSignal, onMount, Show } from 'solid-js';
+import { createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { getWaBotConfig, saveWaBotConfig, testWaBotConnection, type WaBotConfigView } from '~/server/api/wa-bot-config';
 import { APP_SHORT } from '~/lib/constants';
@@ -12,10 +12,16 @@ export default function WaBotConfigPage() {
   const [saving, setSaving] = createSignal(false);
   const [testing, setTesting] = createSignal(false);
   const [message, setMessage] = createSignal<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
+  let messageTimer: number | undefined;
+
+  onCleanup(() => {
+    if (messageTimer !== undefined) window.clearTimeout(messageTimer);
+  });
 
   const showMessage = (text: string, type: 'success' | 'error' | 'info' = 'success') => {
+    if (messageTimer !== undefined) window.clearTimeout(messageTimer);
     setMessage({ text, type });
-    setTimeout(() => setMessage(null), 5000);
+    messageTimer = window.setTimeout(() => setMessage(null), 5000);
   };
 
   const loadConfig = async () => {
