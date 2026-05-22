@@ -69,6 +69,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Services action icon buttons now have row-specific accessible labels for toggle, edit, and delete actions
 - Security headers now include `X-Permitted-Cross-Domain-Policies`, `X-DNS-Prefetch-Control`, and `Cross-Origin-Opener-Policy` in both static `_headers` and SSR route rules
 - UI Card and Skeleton prop definitions now use type aliases instead of empty interfaces, clearing the remaining ESLint errors
+- Shared UI/layout components now remove unused imports, reducing ESLint warnings from 26 to 21
 
 ## [2.0.0] - 2026-05-21
 
