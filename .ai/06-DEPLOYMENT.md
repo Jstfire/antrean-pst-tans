@@ -172,15 +172,15 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 81  
+**Total deployments:** 82  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `faf45fbf-7f81-413d-b560-aa6b589b1363` (Deploy #81)
+- Version: `48d8b211-7aa4-4d76-a692-c67751ccab6d` (Deploy #82)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: replace empty UI prop interfaces with type aliases so ESLint exits cleanly
+- Changes: remove unused imports in shared UI/layout components to reduce ESLint warnings
 
 **See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 
