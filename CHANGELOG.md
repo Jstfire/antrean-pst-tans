@@ -66,6 +66,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Notifications, Staff Performance, Services, and Users toast auto-dismiss timers now also clear/restart safely on cleanup
 - UI Showcase toast timer now clears on cleanup as the final dashboard timer sweep item
 - Video management delete action now uses an accessible in-app confirmation dialog instead of native `confirm()`
+- Services action icon buttons now have row-specific accessible labels for toggle, edit, and delete actions
 
 ## [2.0.0] - 2026-05-21
 
