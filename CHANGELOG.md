@@ -61,6 +61,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Remaining server auth `console.log` statements and unused legacy auth lookup helper removed from `auth.ts`; server/routes console scan now clean
 - Staff performance CSV export params now use exported `StaffPerformanceExportParams` instead of `any` for stricter route typing
 - Sidebar logo and QR Code images now include explicit dimensions plus async decoding; QR Code loading timeout now clears on cleanup to avoid stale timer updates
+- WA Bot message auto-dismiss timer and Service Rating post-submit redirect timer now clear on route cleanup to avoid stale state/navigation after unmount
 
 ## [2.0.0] - 2026-05-21
 
