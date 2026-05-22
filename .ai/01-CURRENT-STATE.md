@@ -75,23 +75,9 @@
   - Deploy #35 live on production (SEO meta descriptions for all visitor-form routes)
   - Deploy #36 live on production (robots.txt + sitemap.xml for public routes)
   - Deploy #37 live on production (Open Graph meta tags for 3 public pages)
-  - Deploy #38 live on production (favicon.ico generated from icon_pst.png)
-  - Deploy #39 live on production (PWA manifest, apple-touch-icon, theme-color meta)
-  - Deploy #40 live on production (a11y: localize aria-label 'Toggle theme' → 'Ganti tema')
-  - Deploy #41 live on production (fix: service-rating.tsx type error + docs sync)
-  - Deploy #42-#49: TypeScript fixes, toast refactor, localization, theme polish, sitemap, PWA manifest
-  - Deploy #50-#55: Gray token sweep, security headers (HSTS/X-Frame/X-Content-Type/Referrer/Permissions), Suspense fallback, ARIA menu/dialog roles
-  - Deploy #56 live on production (feat: skip-to-content link + sidebar WCAG text-xs + nav aria-label)
-  - Deploy #57 live on production (fix: replace sub-12px text classes with text-xs WCAG)
-  - Deploy #58 live on production (feat: aria-live polite + icon button aria-labels)
-  - Deploy #59 live on production (fix: clipboard write failure handling for tracking links)
-  - Deploy #60 live on production (security: remove sensitive console.log from auth.ts)
-  - Deploy #61 live on production (security: remove username from auth debug logs)
-  - Deploy #62 live on production (security: remove hardcoded JWT secret fallback)
-  - Deploy #63 live on production (security: add Max-Age to auth cookies matching JWT expiry)
-  - Deploy #64 live on production (feat: root ErrorBoundary with generic fallback)
-  - Deploy #65 live on production (security: iframe sandbox + window.open noopener)
-  - Deploy #66 live on production (WCAG: queue labels + pagination aria-labels)
+  - Deploy #38-#49: favicon/PWA, theme aria localization, TS fixes, toast refactor, localization, theme polish, sitemap/manifest
+  - Deploy #50-#59: gray token sweep, security headers, Suspense fallback, ARIA menu/dialog roles, skip link/sidebar WCAG, sub-12px sweep, aria-live/icon labels, clipboard error handling
+  - Deploy #60-#66: auth log hardening, JWT secret fail-fast, auth cookie Max-Age, root ErrorBoundary, iframe sandbox/noopener, queue label + pagination WCAG fixes
   - Latest version: `8bac0598-70e5-4fe0-ae0c-a35789d7c00e`
   - Domain: `antrean.buseldata.com/*`
   - Worker startup: 29ms
