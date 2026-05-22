@@ -119,7 +119,8 @@
 || 77 | fix: replace videos delete confirm with accessible dialog | `60897650` | ✅ |
 || 78 | fix: add accessible labels to service action buttons | `d1f6089b` | ✅ |
 || 79 | security: add cross-origin hardening headers in static _headers | `71cd74c0` | ✅ |
-|| 80 | security: align routeRules with cross-origin headers | `b32d25c2` | ✅ CURRENT |
+|| 80 | security: align routeRules with cross-origin headers | `b32d25c2` | ✅ |
+|| 81 | fix: replace empty UI prop interfaces with type aliases | `faf45fbf` | ✅ CURRENT |
 
 ---
 

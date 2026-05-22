@@ -172,15 +172,15 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 80  
+**Total deployments:** 81  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `b32d25c2-6452-45d2-b926-19c8e9b443e7` (Deploy #80)
+- Version: `faf45fbf-7f81-413d-b560-aa6b589b1363` (Deploy #81)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: align SSR routeRules with static `_headers` for cross-origin hardening headers
+- Changes: replace empty UI prop interfaces with type aliases so ESLint exits cleanly
 
 **See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 
