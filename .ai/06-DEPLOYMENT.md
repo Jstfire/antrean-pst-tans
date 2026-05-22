@@ -172,15 +172,15 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 79  
+**Total deployments:** 80  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `71cd74c0-f43d-4983-96f6-2f0d1294e622` (Deploy #79)
+- Version: `b32d25c2-6452-45d2-b926-19c8e9b443e7` (Deploy #80)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: add X-Permitted-Cross-Domain-Policies, X-DNS-Prefetch-Control, and Cross-Origin-Opener-Policy headers
+- Changes: align SSR routeRules with static `_headers` for cross-origin hardening headers
 
 **See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 

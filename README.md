@@ -46,7 +46,7 @@ Comprehensive documentation is available in the `.ai/` folder (10 files).
 
 **Production:** https://antrean.buseldata.com
 
-**Latest Version:** `71cd74c0-f43d-4983-96f6-2f0d1294e622` (Deploy #79)
+**Latest Version:** `b32d25c2-6452-45d2-b926-19c8e9b443e7` (Deploy #80)
 
 ## 📋 Project Structure
 

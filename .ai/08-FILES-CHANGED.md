@@ -118,7 +118,8 @@
 || 76 | fix: cleanup UI showcase toast timer | `d2d76418` | ✅ |
 || 77 | fix: replace videos delete confirm with accessible dialog | `60897650` | ✅ |
 || 78 | fix: add accessible labels to service action buttons | `d1f6089b` | ✅ |
-|| 79 | security: add cross-origin hardening headers | `71cd74c0` | ✅ CURRENT |
+|| 79 | security: add cross-origin hardening headers in static _headers | `71cd74c0` | ✅ |
+|| 80 | security: align routeRules with cross-origin headers | `b32d25c2` | ✅ CURRENT |
 
 ---
 
