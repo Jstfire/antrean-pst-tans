@@ -136,12 +136,13 @@ export default function TrackQueuePage() {
     <>
       <Title>Status Antrean - PST {ORG_NAME}</Title>
       <Meta name="description" content={`Cek status nomor antrean layanan PST ${ORG_NAME}. Pantau posisi antrean Anda secara real-time.`} />
-      <div class="relative flex min-h-screen items-center justify-center bg-background px-4 py-8">
+      <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-8">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.24),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(120,53,15,0.18),transparent_36%)]" />
         {/* Theme toggle */}
         <button
           type="button"
           onClick={toggleTheme}
-          class="absolute right-4 top-4 rounded-md border border-input p-2 text-muted-foreground hover:bg-muted"
+          class="absolute right-4 top-4 z-10 rounded-full border border-white/45 bg-white/70 p-2 text-muted-foreground shadow-lg shadow-orange-950/10 backdrop-blur-xl hover:bg-white/90 dark:border-white/10 dark:bg-zinc-950/70 dark:hover:bg-zinc-900/90"
           aria-label="Ganti tema"
         >
           <Show
@@ -158,11 +159,14 @@ export default function TrackQueuePage() {
           </Show>
         </button>
 
-        <div class="w-full max-w-md space-y-6">
+        <div class="relative w-full max-w-md space-y-5">
           {/* Search form */}
-          <Card>
+          <Card class="overflow-hidden border-white/45 bg-white/78 shadow-[0_24px_80px_-40px_rgba(120,53,15,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/72">
             <CardHeader class="text-center">
-              <CardTitle class="text-xl text-primary">Status Antrean</CardTitle>
+              <div class="mx-auto mb-2 inline-flex rounded-full border border-orange-200/70 bg-orange-50/80 px-3 py-1 text-xs font-semibold text-orange-800 dark:border-orange-500/25 dark:bg-orange-500/10 dark:text-orange-200">
+                Pelacakan Pengunjung
+              </div>
+              <CardTitle class="text-2xl font-semibold tracking-[-0.02em] text-primary">Status Antrean</CardTitle>
               <CardDescription>{ORG_NAME}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -218,7 +222,7 @@ export default function TrackQueuePage() {
           {/* Tracking result */}
           <Show when={trackingData()}>
             {(data) => (
-              <Card>
+              <Card class="overflow-hidden border-white/45 bg-white/78 shadow-[0_24px_80px_-40px_rgba(120,53,15,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/72">
                 <CardContent class="space-y-4 p-6">
                   {/* Queue number */}
                   <div class="text-center">
@@ -238,7 +242,7 @@ export default function TrackQueuePage() {
                   </div>
 
                   {/* Details */}
-                  <div class="space-y-3 rounded-lg bg-muted p-4">
+                  <div class="space-y-3 rounded-[1.25rem] border border-orange-100/80 bg-orange-50/55 p-4 dark:border-orange-500/15 dark:bg-orange-500/10">
                     <div class="flex justify-between">
                       <span class="text-sm text-muted-foreground">Layanan</span>
                       <span class="text-sm font-medium text-foreground">{data().serviceName}</span>
@@ -276,8 +280,8 @@ export default function TrackQueuePage() {
                   </div>
 
                   {/* SKD Survey section */}
-                  <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-center dark:border-blue-800 dark:bg-blue-900/20">
-                    <p class="mb-3 text-sm text-blue-700 dark:text-blue-300">
+                  <div class="rounded-[1.5rem] border border-orange-200/80 bg-orange-50/70 p-4 text-center dark:border-orange-500/20 dark:bg-orange-500/10">
+                    <p class="mb-3 text-sm text-orange-800 dark:text-orange-200">
                       Mohon isi Survei Kebutuhan Data (SKD) 2025 untuk membantu kami meningkatkan pelayanan.
                     </p>
                     <div class="flex flex-col items-center gap-2">

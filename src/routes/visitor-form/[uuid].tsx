@@ -94,11 +94,12 @@ export default function VisitorFormPage() {
     <>
       <Title>Form Pengunjung PST - {APP_SHORT}</Title>
       <Meta name="description" content={`Isi form pengunjung layanan PST ${ORG_NAME}. Daftarkan kunjungan Anda untuk mendapatkan nomor antrean.`} />
-      <div class="relative flex min-h-screen items-center justify-center bg-background px-4 py-8">
+      <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-8">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.24),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(120,53,15,0.18),transparent_36%)]" />
         <button
           type="button"
           onClick={toggleTheme}
-          class="absolute right-4 top-4 rounded-md border border-input p-2 text-muted-foreground hover:bg-muted"
+          class="absolute right-4 top-4 z-10 rounded-full border border-white/45 bg-white/70 p-2 text-muted-foreground shadow-lg shadow-orange-950/10 backdrop-blur-xl hover:bg-white/90 dark:border-white/10 dark:bg-zinc-950/70 dark:hover:bg-zinc-900/90"
           aria-label="Ganti tema"
         >
           <Show
@@ -156,9 +157,9 @@ export default function VisitorFormPage() {
                   </svg>
                 </div>
                 <h2 class="text-xl font-semibold text-foreground">Antrean Berhasil Dibuat</h2>
-                <div class="mt-4 rounded-lg bg-blue-50 p-4 dark:bg-blue-900/30">
-                  <p class="text-sm text-blue-600 dark:text-blue-300">Nomor Antrean Anda</p>
-                  <p class="text-5xl font-black text-blue-700 dark:text-blue-200">
+                <div class="mt-4 rounded-[1.5rem] border border-orange-200/80 bg-orange-50/75 p-4 dark:border-orange-500/20 dark:bg-orange-500/10">
+                  <p class="text-sm text-orange-700 dark:text-orange-200">Nomor Antrean Anda</p>
+                  <p class="text-5xl font-black text-accent">
                     {String(success().queueNumber).padStart(3, '0')}
                   </p>
                 </div>
@@ -180,9 +181,12 @@ export default function VisitorFormPage() {
         </Show>
 
         <Show when={!isValidating() && !validationError() && !submitSuccess()}>
-          <Card class="w-full max-w-md">
+          <Card class="relative w-full max-w-md overflow-hidden border-white/45 bg-white/78 shadow-[0_24px_80px_-40px_rgba(120,53,15,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/72">
             <CardHeader class="text-center">
-              <CardTitle class="text-xl text-primary">Form Pengunjung PST</CardTitle>
+              <div class="mx-auto mb-2 inline-flex rounded-full border border-orange-200/70 bg-orange-50/80 px-3 py-1 text-xs font-semibold text-orange-800 dark:border-orange-500/25 dark:bg-orange-500/10 dark:text-orange-200">
+                Registrasi Kunjungan
+              </div>
+              <CardTitle class="text-2xl font-semibold tracking-[-0.02em] text-primary">Form Pengunjung PST</CardTitle>
               <CardDescription>{ORG_FULL}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -210,12 +214,12 @@ export default function VisitorFormPage() {
                           type="button"
                           onClick={() => setServiceId(option.value)}
                           disabled={isSubmitting()}
-                          class={`rounded-lg border px-3 py-3 text-left text-sm transition ${serviceId() === option.value ? 'border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-600/20 dark:border-blue-400 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-400/20' : 'border-input bg-card text-card-foreground text-foreground hover:border-blue-400 hover:bg-blue-50 dark:hover:border-blue-500 dark:hover:bg-muted'}`}
+                          class={`rounded-[1.25rem] border px-3 py-3 text-left text-sm transition ${serviceId() === option.value ? 'border-orange-500 bg-orange-50 text-orange-800 ring-2 ring-orange-500/20 dark:border-orange-300 dark:bg-orange-500/10 dark:text-orange-100 dark:ring-orange-300/20' : 'border-input/80 bg-background/70 text-card-foreground text-foreground hover:border-orange-300 hover:bg-orange-50/70 dark:hover:border-orange-500/40 dark:hover:bg-orange-500/10'}`}
                         >
                           <div class="flex items-center justify-between gap-3">
                             <span class="font-medium">{option.label}</span>
                             <Show when={serviceId() === option.value}>
-                              <span class="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white dark:bg-blue-400 dark:text-blue-950">Dipilih</span>
+                              <span class="rounded-full bg-orange-600 px-2 py-0.5 text-xs font-semibold text-white dark:bg-orange-300 dark:text-orange-950">Dipilih</span>
                             </Show>
                           </div>
                         </button>

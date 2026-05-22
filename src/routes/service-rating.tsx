@@ -84,8 +84,9 @@ export default function ServiceRating() {
       <Meta name="twitter:card" content="summary" />
       <Meta name="twitter:title" content={`Nilai Layanan - ${ORG_NAME}`} />
       <Meta name="twitter:description" content={`Berikan penilaian untuk layanan PST ${ORG_NAME}. Rating bintang 1-5.`} />
-      <div class="flex min-h-screen items-center justify-center bg-background p-4">
-        <Card class="w-full max-w-md">
+      <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-4">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.28),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(120,53,15,0.20),transparent_34%)]" />
+        <Card class="relative w-full max-w-md overflow-hidden border-white/45 bg-white/78 shadow-[0_24px_80px_-40px_rgba(120,53,15,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/72">
           <Show
             when={!submitted()}
             fallback={
@@ -101,8 +102,11 @@ export default function ServiceRating() {
               </CardContent>
             }
           >
-            <CardHeader>
-              <CardTitle>Nilai Layanan Kami</CardTitle>
+            <CardHeader class="text-center">
+              <div class="mx-auto mb-3 inline-flex rounded-full border border-orange-200/70 bg-orange-50/80 px-3 py-1 text-xs font-semibold text-orange-800 dark:border-orange-500/25 dark:bg-orange-500/10 dark:text-orange-200">
+                Evaluasi Layanan PST
+              </div>
+              <CardTitle class="text-2xl font-semibold tracking-[-0.02em]">Nilai Layanan Kami</CardTitle>
               <CardDescription>
                 Bagaimana pengalaman Anda dengan layanan dari <strong>{adminName}</strong>?
               </CardDescription>
@@ -113,7 +117,7 @@ export default function ServiceRating() {
                   <label class="mb-3 block text-center text-sm font-medium">
                     Berikan Rating Anda
                   </label>
-                  <div class="flex justify-center gap-2">
+                  <div class="flex justify-center gap-2 rounded-[1.5rem] border border-orange-100/80 bg-orange-50/60 px-3 py-4 dark:border-orange-500/15 dark:bg-orange-500/10">
                     <For each={[1, 2, 3, 4, 5]}>
                       {(value) => (
                         <button
@@ -121,7 +125,7 @@ export default function ServiceRating() {
                           onClick={() => handleStarClick(value)}
                           onMouseEnter={() => setHoverRating(value)}
                           onMouseLeave={() => setHoverRating(0)}
-                          class="transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                          class="rounded-full p-1 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                           aria-label={`${value} bintang`}
                         >
                           <Star
@@ -149,7 +153,7 @@ export default function ServiceRating() {
                   <textarea
                     value={feedback()}
                     onInput={(e) => setFeedback(e.currentTarget.value)}
-                    class="min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    class="min-h-[112px] w-full rounded-[1.25rem] border border-input/80 bg-background/80 px-4 py-3 text-sm shadow-inner shadow-orange-950/5 outline-none transition focus:border-primary focus:ring-4 focus:ring-orange-500/10"
                     placeholder="Bagikan pengalaman Anda atau saran untuk perbaikan layanan..."
                     maxLength={500}
                   />
@@ -159,7 +163,7 @@ export default function ServiceRating() {
                 </div>
 
                 <Show when={error()}>
-                  <div class="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                  <div class="rounded-2xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                     {error()}
                   </div>
                 </Show>
