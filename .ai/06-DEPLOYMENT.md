@@ -172,15 +172,15 @@ bunx wrangler tail
 
 ## Deployment History
 
-**Total deployments:** 84  
+**Total deployments:** 85  
 **Success rate:** 100%  
 **Rollbacks:** 0
 
 **Latest deployment:**
-- Version: `180381d7-99ae-434e-a55d-8a8fc123c461` (Deploy #84)
+- Version: `270f6449-0042-42b0-8d0f-cf8345f083f8` (Deploy #85)
 - Date: 2026-05-21
 - Status: ✅ Live and verified
-- Changes: clear remaining ESLint warnings; lint now reports 0 errors and 0 warnings
+- Changes: visible UI overhaul foundation: glass/gradient shell, redesigned login, redesigned queue-display header/cards/empty states, rounded card/button system
 
 **See `08-FILES-CHANGED.md` for full deployment log (#1-46).**
 

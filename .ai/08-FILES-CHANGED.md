@@ -123,7 +123,8 @@
 || 81 | fix: replace empty UI prop interfaces with type aliases | `faf45fbf` | ✅ |
 || 82 | chore: remove unused UI imports | `48d8b211` | ✅ |
 || 83 | chore: remove unused route imports | `cdd70f80` | ✅ |
-|| 84 | chore: clear remaining lint warnings | `180381d7` | ✅ CURRENT |
+|| 84 | chore: clear remaining lint warnings | `180381d7` | ✅ |
+|| 85 | feat: visible UI overhaul foundation | `270f6449` | ✅ CURRENT |
 
 ---
 
