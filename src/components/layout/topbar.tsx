@@ -41,6 +41,10 @@ const Topbar: Component<TopbarProps> = (props) => {
       services: 'Layanan',
       users: 'Admin',
       qrcode: 'QR Code',
+      notifications: 'Notifikasi',
+      videos: 'Video',
+      'staff-performance': 'Kinerja Petugas',
+      'ui-showcase': 'UI Showcase',
       'wa-bot': 'API WA Bot',
     };
     return segments.map((seg) => labels[seg] || seg);

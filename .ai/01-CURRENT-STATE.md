@@ -1,6 +1,6 @@
 # CURRENT STATE — Live Deployment Status
 
-**Last updated:** 2026-05-23 01:15 UTC  
+**Last updated:** 2026-05-23 01:35 UTC  
 **Compacted from:** 160 files in original `.ai/` folder
 
 **LATEST DEPLOY: `8bc7c056-0321-4835-86d2-a2ccaef5fb11` (2026-05-23 01:27 UTC)
@@ -13,6 +13,11 @@
 - ARIA labels on search/sort/pagination/year/rows controls
 - Focus ring tokens (blue-600/blue-400 for contrast)
 - Service rating dark mode form card fixed
+- Breadcrumb labels localized (notifications, videos, staff-performance, ui-showcase)
+- WA Bot title casing normalized (WA BOT → WA Bot)
+- Year filter aria labels added to all Select components
+- Source WCAG audit: 0 violations (text-[10px/11px], text-gray-400/500, button type, nav aria-label)
+- All 13 dashboard routes QA verified (login, dashboard, queue, all-queues, analytics, service-rating, queue-display, services, qrcode, notifications, videos, wa-bot, staff-performance)
 
 Session summary (2026-05-21 - MAJOR EXPANSION - COMPLETE):**
 - Major new requirements received: frontend overhaul + 5 new features
