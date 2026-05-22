@@ -266,6 +266,7 @@ export default function QueueDisplay() {
                       class="h-full w-full"
                       allow="autoplay; encrypted-media"
                       allowfullscreen
+                      sandbox="allow-scripts allow-same-origin allow-presentation"
                       onError={() => setVideoError(true)}
                       title={video().title}
                     />

@@ -173,7 +173,7 @@ export default function QueuePage() {
     setSendingReminder(true);
     setReminderError(null);
     try {
-      window.open(`https://wa.me/${formatPhoneForWhatsApp(queue.visitorPhone)}?text=${encodeURIComponent(reminderMessage())}`, '_blank');
+      window.open(`https://wa.me/${formatPhoneForWhatsApp(queue.visitorPhone)}?text=${encodeURIComponent(reminderMessage())}`, '_blank', 'noopener,noreferrer');
       showToast('Link WhatsApp berhasil dibuka', 'success');
       setRemindQueue(null);
     } catch {
