@@ -56,6 +56,57 @@ function restHeaders(): Record<string, string> {
   };
 }
 
+
+function getAuthSupabaseUrl(): string | null {
+  return getRuntimeEnv().SUPABASE_URL ?? null;
+}
+
+function authRestHeaders(): Record<string, string> | null {
+  const key = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return null;
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    Accept: 'application/json',
+  };
+}
+
+type AppAdminRow = { id: string; name: string | null; username: string | null };
+
+function pickEmployeeName(row: Record<string, unknown> | undefined): string | null {
+  if (!row) return null;
+  const candidates = [row.nama_lengkap, row.nama_pegawai, row.nama, row.name, row.full_name, row.fullName];
+  for (const value of candidates) {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return null;
+}
+
+async function getEmployeeNamesByUsername(usernames: string[]): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  const uniqueUsernames = Array.from(new Set(usernames.filter(Boolean)));
+  const authUrl = getAuthSupabaseUrl();
+  const headers = authRestHeaders();
+  if (!authUrl || !headers || uniqueUsernames.length === 0) return result;
+
+  await Promise.all(uniqueUsernames.map(async (username) => {
+    try {
+      const res = await fetch(
+        `${authUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(username)}&select=*&limit=1`,
+        { headers }
+      );
+      if (!res.ok) return;
+      const rows = (await res.json()) as Array<Record<string, unknown>>;
+      const employeeName = pickEmployeeName(rows[0]);
+      if (employeeName) result.set(username, employeeName);
+    } catch {
+      // Keep visitor display resilient; fall back to app user name below.
+    }
+  }));
+
+  return result;
+}
+
 function toIso(date: Date | string | null): string | null {
   if (!date) return null;
   return typeof date === 'string' ? date : date.toISOString();
@@ -150,13 +201,17 @@ export async function getQueues(filters?: QueueFilters): Promise<QueueItem[]> {
 
   // Fetch admins
   const adminIds = Array.from(new Set(queueRows.map((q) => q.adminId).filter(Boolean)));
-  const adminsMap = new Map<string, { name: string; username: string }>();
+  const adminsMap = new Map<string, AppAdminRow>();
+  let employeeNamesByUsername = new Map<string, string>();
   if (adminIds.length > 0) {
     const aQuery = adminIds.map((id) => `id.eq.${id}`).join(',');
     const aRes = await fetch(`${url}/rest/v1/User?select=id,name,username&or=(${aQuery})`, { headers });
     if (aRes.ok) {
-      const aRows = (await aRes.json()) as Array<{ id: string; name: string; username: string }>;
+      const aRows = (await aRes.json()) as AppAdminRow[];
       for (const a of aRows) adminsMap.set(a.id, a);
+      employeeNamesByUsername = await getEmployeeNamesByUsername(
+        aRows.map((admin) => admin.username).filter((username): username is string => Boolean(username))
+      );
     }
   }
 
@@ -171,7 +226,13 @@ export async function getQueues(filters?: QueueFilters): Promise<QueueItem[]> {
     serviceName: servicesMap.get(q.serviceId as string)?.name ?? '',
     serviceId: q.serviceId as string,
     adminId: (q.adminId as string | null) ?? null,
-    adminName: q.adminId ? (adminsMap.get(q.adminId as string)?.name ?? null) : null,
+    adminName: q.adminId
+      ? (
+          employeeNamesByUsername.get(adminsMap.get(q.adminId as string)?.username ?? '')
+          ?? adminsMap.get(q.adminId as string)?.name
+          ?? null
+        )
+      : null,
     adminUsername: q.adminId ? (adminsMap.get(q.adminId as string)?.username ?? null) : null,
     trackingLink: (q.trackingLink as string | null) ?? null,
     tempUuid: (q.tempUuid as string | null) ?? null,

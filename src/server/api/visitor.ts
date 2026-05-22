@@ -79,6 +79,48 @@ function restHeaders(withJson = false): Record<string, string> {
   };
 }
 
+
+function getAuthSupabaseUrl(): string | null {
+  return getRuntimeEnv().SUPABASE_URL ?? null;
+}
+
+function authRestHeaders(): Record<string, string> | null {
+  const key = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return null;
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    Accept: 'application/json',
+  };
+}
+
+function pickEmployeeName(row: Record<string, unknown> | undefined): string | null {
+  if (!row) return null;
+  const candidates = [row.nama_lengkap, row.nama_pegawai, row.nama, row.name, row.full_name, row.fullName];
+  for (const value of candidates) {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return null;
+}
+
+async function getEmployeeNameByUsername(username: string | null | undefined): Promise<string | null> {
+  const authUrl = getAuthSupabaseUrl();
+  const headers = authRestHeaders();
+  if (!authUrl || !headers || !username) return null;
+
+  try {
+    const res = await fetch(
+      `${authUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(username)}&select=*&limit=1`,
+      { headers }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json() as Array<Record<string, unknown>>;
+    return pickEmployeeName(rows[0]);
+  } catch {
+    return null;
+  }
+}
+
 export async function validateQrUuid(staticUuid: string): Promise<ApiResponse<TempLinkResult>> {
   const url = getAppSupabaseUrl();
   const headers = restHeaders();
@@ -330,11 +372,11 @@ export async function trackQueue(tempUuid: string): Promise<ApiResponse<QueueTra
   let adminName: string | null = null;
   if (adminId) {
     const adminRes = await fetch(
-      `${url}/rest/v1/User?id=eq.${encodeURIComponent(adminId)}&select=name&limit=1`,
+      `${url}/rest/v1/User?id=eq.${encodeURIComponent(adminId)}&select=name,username&limit=1`,
       { headers: restHeaders() }
     );
-    const adminRows = adminRes.ok ? (await adminRes.json() as Array<{ name: string }>) : [];
-    adminName = adminRows[0]?.name ?? null;
+    const adminRows = adminRes.ok ? (await adminRes.json() as Array<{ name: string | null; username: string | null }>) : [];
+    adminName = (await getEmployeeNameByUsername(adminRows[0]?.username)) ?? adminRows[0]?.name ?? null;
   }
 
   return createApiSuccess({
