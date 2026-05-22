@@ -63,6 +63,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Sidebar logo and QR Code images now include explicit dimensions plus async decoding; QR Code loading timeout now clears on cleanup to avoid stale timer updates
 - WA Bot message auto-dismiss timer and Service Rating post-submit redirect timer now clear on route cleanup to avoid stale state/navigation after unmount
 - Queue, All Queues, and Analytics toast auto-dismiss timers now clear/restart safely on cleanup to prevent stale state updates
+- Notifications, Staff Performance, Services, and Users toast auto-dismiss timers now also clear/restart safely on cleanup
 
 ## [2.0.0] - 2026-05-21
 
