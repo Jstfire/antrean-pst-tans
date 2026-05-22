@@ -60,6 +60,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Mobile sidebar backdrop is now a labelled `button` instead of a clickable `div`, improving keyboard/screen-reader semantics
 - Remaining server auth `console.log` statements and unused legacy auth lookup helper removed from `auth.ts`; server/routes console scan now clean
 - Staff performance CSV export params now use exported `StaffPerformanceExportParams` instead of `any` for stricter route typing
+- Sidebar logo and QR Code images now include explicit dimensions plus async decoding; QR Code loading timeout now clears on cleanup to avoid stale timer updates
 
 ## [2.0.0] - 2026-05-21
 
