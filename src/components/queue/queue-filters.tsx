@@ -148,16 +148,18 @@ export const QueueFiltersBar: Component<QueueFiltersProps> = (props) => {
       {datePeriod() === 'custom' && (
         <>
           <div class="flex flex-col gap-1.5">
-            <label class="text-sm font-medium text-muted-foreground">Dari</label>
+            <label for="date-from" class="text-sm font-medium text-muted-foreground">Dari</label>
             <input
+              id="date-from"
               type="date"
               class="rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
               onChange={handleCustomDateFrom}
             />
           </div>
           <div class="flex flex-col gap-1.5">
-            <label class="text-sm font-medium text-muted-foreground">Sampai</label>
+            <label for="date-to" class="text-sm font-medium text-muted-foreground">Sampai</label>
             <input
+              id="date-to"
               type="date"
               class="rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
               onChange={handleCustomDateTo}
