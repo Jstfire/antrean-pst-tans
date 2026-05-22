@@ -116,7 +116,8 @@
 || 74 | fix: cleanup dashboard queue/analytics toast timers | `c90a6478` | ✅ |
 || 75 | fix: cleanup remaining dashboard toast timers | `a3670ac7` | ✅ |
 || 76 | fix: cleanup UI showcase toast timer | `d2d76418` | ✅ |
-|| 77 | fix: replace videos delete confirm with accessible dialog | `60897650` | ✅ CURRENT |
+|| 77 | fix: replace videos delete confirm with accessible dialog | `60897650` | ✅ |
+|| 78 | fix: add accessible labels to service action buttons | `d1f6089b` | ✅ CURRENT |
 
 ---
 
