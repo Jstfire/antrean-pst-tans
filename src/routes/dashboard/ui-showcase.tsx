@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from 'solid-js';
+import { createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { ArrowLeft, Check, Moon, Palette, Sparkles, Sun } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
@@ -24,10 +24,16 @@ const badgeItems = [
 export default function UIShowcasePage() {
   const [toast, setToast] = createSignal<string | null>(null);
   const [themeName, setThemeName] = createSignal('Light');
+  let toastTimer: number | undefined;
+
+  onCleanup(() => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+  });
 
   const showToast = (message: string) => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
     setToast(message);
-    setTimeout(() => setToast(null), 2600);
+    toastTimer = window.setTimeout(() => setToast(null), 2600);
   };
 
   onMount(() => {
