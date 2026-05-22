@@ -250,13 +250,13 @@ const ServicesPage: Component = () => {
                             <td class="px-2 py-2 align-middle">{format(new Date(service.createdAt), 'dd/MM/yyyy')}</td>
                             <td class="px-2 py-2 align-middle">
                               <div class="flex space-x-2">
-                                <Button variant="outline" size="icon" onClick={() => void handleToggleStatus(service)} title={`${service.status === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'} layanan`} disabled={submitting()}>
+                                <Button variant="outline" size="icon" onClick={() => void handleToggleStatus(service)} title={`${service.status === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'} layanan`} aria-label={`${service.status === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan'} layanan ${service.name}`} disabled={submitting()}>
                                   {service.status === 'ACTIVE' ? <PowerOff class="h-4 w-4 text-red-500" /> : <Power class="h-4 w-4 text-green-500" />}
                                 </Button>
-                                <Button variant="outline" size="icon" onClick={() => openEditDialog(service)}>
+                                <Button variant="outline" size="icon" onClick={() => openEditDialog(service)} aria-label={`Edit layanan ${service.name}`}>
                                   <Pencil class="h-4 w-4" />
                                 </Button>
-                                <Button variant="destructive" size="icon" onClick={() => openDeleteDialog(service)}>
+                                <Button variant="destructive" size="icon" onClick={() => openDeleteDialog(service)} aria-label={`Hapus layanan ${service.name}`}>
                                   <Trash2 class="h-4 w-4" />
                                 </Button>
                               </div>
