@@ -111,7 +111,8 @@
 || 69 | fix: mobile sidebar overlay as labelled button | `044a2f2b` | ✅ |
 || 70 | security: remove remaining server auth console logs + unused helper | `1256a2ca` | ✅ |
 || 71 | refactor: typed staff performance export params | `b4e3e5b5` | ✅ |
-|| 72 | perf: image dimensions/decoding + QR timeout cleanup | `8cad8b8d` | ✅ CURRENT |
+|| 72 | perf: image dimensions/decoding + QR timeout cleanup | `8cad8b8d` | ✅ |
+|| 73 | fix: cleanup WA Bot toast + service rating redirect timers | `f6e6f2b6` | ✅ CURRENT |
 
 ---
 
