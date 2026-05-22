@@ -39,7 +39,7 @@ const Topbar: Component<TopbarProps> = (props) => {
   };
 
   return (
-    <header class="sticky top-0 z-30 flex h-[4.25rem] items-center gap-3 border-b border-input/90 bg-card/95 text-card-foreground px-4 backdrop-blur sm:px-5 lg:px-6">
+    <header class="sticky top-0 z-30 mx-3 mt-3 flex h-[4.25rem] items-center gap-3 rounded-[1.35rem] border border-white/70 bg-white/70 px-4 text-card-foreground shadow-[0_18px_55px_-38px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055] sm:px-5 lg:mx-4 lg:px-6">
       {/* Mobile menu button */}
       <button
         aria-label="Menu Utama"

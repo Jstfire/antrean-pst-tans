@@ -76,7 +76,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
       {/* Sidebar */}
       <aside
         class={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col border-r border-input/90 bg-card text-card-foreground transition-transform duration-300 lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 m-3 flex w-[18.5rem] flex-col overflow-hidden rounded-[1.6rem] border border-white/70 bg-white/72 text-card-foreground shadow-[0_28px_80px_-54px_rgba(92,44,12,0.85)] backdrop-blur-xl transition-transform duration-300 dark:border-white/10 dark:bg-white/[0.055] lg:static lg:translate-x-0',
           props.open ? 'translate-x-0' : '-translate-x-full'
         )}
       >

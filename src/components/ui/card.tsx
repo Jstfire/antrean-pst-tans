@@ -8,7 +8,7 @@ const Card: Component<CardProps> = (props) => {
   return (
     <div
       class={cn(
-        'rounded-md border border-input/90 bg-card text-card-foreground shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]',
+        'rounded-[1.35rem] border border-white/70 bg-white/78 text-card-foreground shadow-[0_20px_55px_-38px_rgba(92,44,12,0.62)] ring-1 ring-black/[0.025] backdrop-blur-xl transition-[border-color,box-shadow,transform] dark:border-white/10 dark:bg-[#241914]/82 dark:shadow-[0_22px_60px_-42px_rgba(0,0,0,0.9)]',
         local.class
       )}
       {...others}

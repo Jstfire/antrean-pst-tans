@@ -39,21 +39,30 @@ export default function LoginPage() {
     <>
       <Title>Login - {APP_NAME}</Title>
       <Meta name="description" content={`Login ke ${APP_NAME} ${ORG_FULL}. Sistem manajemen antrean layanan PST.`} />
-      <div class="relative flex h-screen w-full items-center justify-center bg-background px-4">
+      <div class="relative grid min-h-screen w-full overflow-hidden bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.24),transparent_30rem),linear-gradient(135deg,#FFF8F1_0%,#FFEFE0_48%,#FFD9BA_100%)] px-4 py-8 dark:bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.16),transparent_30rem),linear-gradient(135deg,#100B08_0%,#1A120E_52%,#2B1A10_100%)] lg:grid-cols-[1.08fr_0.92fr] lg:px-10">
+        <div class="pointer-events-none absolute -right-20 top-16 h-80 w-80 rounded-full bg-[#F79039]/20 blur-3xl" />
         <button
           type="button"
           onClick={toggleTheme}
-          class="absolute right-4 top-4 z-10 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm hover:bg-muted"
+          class="absolute right-4 top-4 z-10 rounded-full border border-white/70 bg-white/64 px-4 py-2 text-sm font-semibold text-[#6A3B24] shadow-[0_16px_40px_-26px_rgba(92,44,12,0.7)] backdrop-blur hover:bg-white/86 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F7C8A5]"
           aria-label="Ganti tema"
         >
           {theme() === 'dark' ? 'Terang' : 'Gelap'}
         </button>
 
-        <div class="w-full max-w-[26rem]">
-          <Card class="shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
-            <CardHeader class="space-y-2.5 pb-5 text-center">
-              <CardTitle class="text-[1.4rem] font-semibold leading-snug tracking-[-0.01em] text-primary sm:text-[1.5rem]">{APP_NAME}</CardTitle>
-              <CardDescription class="text-[0.8125rem] leading-relaxed">{ORG_FULL}</CardDescription>
+        <section class="relative hidden items-center lg:flex">
+          <div class="max-w-2xl pl-6">
+            <p class="mb-4 inline-flex rounded-full border border-[#F0C6A4] bg-white/60 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.05] dark:text-[#F6C39C]">PST Buton Selatan</p>
+            <h1 class="text-6xl font-black leading-[0.93] tracking-[-0.07em] text-[#2C1B12] dark:text-[#FFF5EC]">Panel antrean yang terasa hidup.</h1>
+            <p class="mt-6 max-w-xl text-base leading-8 text-[#765541] dark:text-[#D9B79E]">Kelola nomor antrean, layanan, petugas, video informasi, dan evaluasi layanan dari satu ruang kerja visual yang hangat dan mudah dipindai.</p>
+          </div>
+        </section>
+
+        <div class="relative flex w-full items-center justify-center">
+          <Card class="w-full max-w-[28rem] border-white/80 bg-white/76 shadow-[0_35px_100px_-58px_rgba(92,44,12,0.86)] dark:border-white/10 dark:bg-white/[0.06]">
+            <CardHeader class="space-y-3 pb-5 text-center">
+              <CardTitle class="text-[2rem] font-black leading-none tracking-[-0.05em] text-[#3B2417] dark:text-[#FFF1E6] sm:text-[2.25rem]">{APP_NAME}</CardTitle>
+              <CardDescription class="text-sm leading-relaxed text-[#7A5C49] dark:text-[#D8B9A2]">{ORG_FULL}</CardDescription>
             </CardHeader>
             <CardContent class="pb-5">
               <form onSubmit={handleSubmit} class="space-y-4">

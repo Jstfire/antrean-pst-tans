@@ -1,6 +1,6 @@
 import { Title, Meta } from '@solidjs/meta';
 import { createSignal, onMount, Show, For, createEffect } from 'solid-js';
-import { ArrowRight, Calendar, ChevronDown, LayoutGrid, RefreshCw, UserCog } from 'lucide-solid';
+import { ArrowRight, Calendar, ChevronDown, LayoutGrid, Radio, RefreshCw, UserCog } from 'lucide-solid';
 import { getQueueDisplayAdmins, getQueues, type QueueDisplayAdmin, type QueueItem } from '~/server/api/queue';
 import { getDisplayVideos } from '~/server/api/display-videos';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
@@ -148,17 +148,26 @@ export default function QueueDisplay() {
       <Meta name="twitter:card" content="summary" />
       <Meta name="twitter:title" content={`Informasi Antrean - ${ORG_NAME}`} />
       <Meta name="twitter:description" content={`Pantau nomor antrean layanan PST ${ORG_NAME} secara real-time.`} />
-      <div class="flex min-h-screen flex-col overflow-x-hidden bg-background p-4 md:p-8">
-        <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div class="ml-0 flex items-center gap-4 md:ml-5">
-            <LayoutGrid class="size-8 text-primary opacity-90" />
-            <div>
-              <h1 class="text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] md:text-[2rem]">Informasi Antrean</h1>
-              <p class="text-[0.8125rem] leading-relaxed text-muted-foreground">Tampilan nomor antrean yang sedang dilayani</p>
+      <div class="relative flex min-h-screen flex-col overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(247,144,57,0.22),transparent_34rem),linear-gradient(135deg,#FFF9F4_0%,#FFF0E3_48%,#FFE1C8_100%)] p-3 text-[#2D241E] dark:bg-[radial-gradient(circle_at_top_left,rgba(247,144,57,0.16),transparent_34rem),linear-gradient(135deg,#110C09_0%,#1A120E_52%,#2B1A10_100%)] dark:text-[#FFF7F0] sm:p-5 md:p-7">
+        <div class="pointer-events-none absolute -right-24 top-16 h-72 w-72 rounded-full bg-[#F79039]/20 blur-3xl" />
+        <div class="pointer-events-none absolute -bottom-28 left-8 h-80 w-80 rounded-full bg-[#9A0501]/10 blur-3xl" />
+        <div class="relative mb-6 overflow-hidden rounded-[2rem] border border-white/70 bg-white/68 px-4 py-4 shadow-[0_26px_80px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05] sm:px-6 sm:py-5">
+          <div class="flex flex-wrap items-center justify-between gap-5">
+            <div class="flex items-center gap-4">
+              <div class="relative flex h-14 w-14 items-center justify-center rounded-[1.2rem] bg-gradient-to-br from-[#F79039] via-[#C96B2C] to-[#9A0501] text-white shadow-[0_18px_36px_-22px_rgba(154,5,1,0.9)]">
+                <LayoutGrid class="size-7" />
+                <span class="absolute -right-1 -top-1 flex h-4 w-4 rounded-full bg-emerald-400 ring-4 ring-white dark:ring-[#1A120E]" />
+              </div>
+              <div>
+                <div class="mb-1 inline-flex items-center gap-2 rounded-full border border-[#F0C6A4] bg-[#FFF4EA] px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F5C6A2]">
+                  <Radio class="h-3.5 w-3.5" /> Live queue board
+                </div>
+                <h1 class="text-[2rem] font-black leading-none tracking-[-0.055em] text-[#2C1B12] dark:text-[#FFF5EC] md:text-[3rem]">Informasi Antrean</h1>
+                <p class="mt-2 max-w-xl text-sm leading-relaxed text-[#735744] dark:text-[#DABAA2]">Tampilan nomor antrean yang sedang dilayani, petugas aktif, dan status layanan PST secara real-time.</p>
+              </div>
             </div>
-          </div>
 
-          <div class="flex max-w-full flex-col items-end gap-4 md:flex-row md:items-center">
+            <div class="flex max-w-full flex-col items-end gap-4 md:flex-row md:items-center">
             <div class="flex flex-wrap justify-end gap-4">
               <div class="flex overflow-hidden rounded-md border border-input bg-background">
                 <button
@@ -239,6 +248,7 @@ export default function QueueDisplay() {
                 </Show>
               </Button>
             </div>
+            </div>
           </div>
         </div>
 
@@ -298,19 +308,27 @@ export default function QueueDisplay() {
           </Card>
         </Show>
 
-        <div class="grid flex-grow gap-6 md:grid-cols-2">
-          <Card class="flex h-full flex-col border-2 border-input/70">
-            <CardHeader class="bg-muted/50 pb-4">
-              <CardTitle class="text-xl font-semibold">Antrean Berikutnya</CardTitle>
-              <CardDescription class="text-[0.8125rem]">Antrean yang akan dilayani selanjutnya</CardDescription>
+        <div class="relative grid flex-grow gap-5 md:grid-cols-[0.92fr_1.08fr]">
+          <Card class="flex h-full min-h-[24rem] flex-col overflow-hidden border-[#EBC7A8]/80 bg-white/72 dark:border-white/10 dark:bg-white/[0.045]">
+            <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 pb-4 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <CardTitle class="text-xl font-black tracking-[-0.03em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</CardTitle>
+                  <CardDescription class="text-[0.8125rem]">Antrean yang akan dilayani selanjutnya</CardDescription>
+                </div>
+                <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">NEXT</span>
+              </div>
             </CardHeader>
             <CardContent class="flex flex-grow items-center justify-center p-6" aria-live="polite" aria-atomic="true">
               <Show
                 when={nextQueue()}
                 fallback={
-                  <div class="py-12 text-center text-muted-foreground">
-                    <ArrowRight class="mx-auto mb-3 h-20 w-20 opacity-40" />
-                    <p class="text-base">Tidak ada antrean berikutnya</p>
+                  <div class="max-w-sm py-12 text-center text-[#8B6B55] dark:text-[#D1B199]">
+                    <div class="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-[2rem] border border-dashed border-[#E0B58F] bg-[#FFF4EA]/80 dark:border-white/10 dark:bg-white/[0.04]">
+                      <ArrowRight class="h-12 w-12 opacity-55" />
+                    </div>
+                    <p class="text-lg font-bold tracking-[-0.02em] text-[#4A2D1D] dark:text-[#FBE7D8]">Tidak ada antrean berikutnya</p>
+                    <p class="mt-2 text-sm leading-relaxed">Board akan menampilkan nomor besar saat antrean baru masuk.</p>
                   </div>
                 }
               >
@@ -335,18 +353,28 @@ export default function QueueDisplay() {
             </CardContent>
           </Card>
 
-          <Card class="flex h-full flex-col border-[3px] border-primary/80">
-            <CardHeader class="bg-primary/5 pb-4 text-primary">
-              <CardTitle class="text-xl font-semibold">Sedang Dilayani</CardTitle>
-              <CardDescription class="text-[0.8125rem]">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
+          <Card class="flex h-full min-h-[24rem] flex-col overflow-hidden border-[#D97935]/70 bg-gradient-to-br from-[#FFF8F2]/88 via-white/72 to-[#FFE1C8]/72 shadow-[0_28px_90px_-50px_rgba(154,5,1,0.85)] dark:border-[#F79039]/35 dark:from-[#2A1A12]/88 dark:via-[#221611]/72 dark:to-[#3A2114]/66">
+            <CardHeader class="border-b border-[#E8B487]/70 bg-gradient-to-r from-[#C96B2C] via-[#E6833D] to-[#F7A85A] pb-4 text-white dark:border-[#F79039]/25 dark:from-[#C96B2C]/88 dark:via-[#A94F22]/82 dark:to-[#5B2916]/80">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <CardTitle class="text-2xl font-black tracking-[-0.035em] text-white">Sedang Dilayani</CardTitle>
+                  <CardDescription class="text-[0.8125rem] text-white/82">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
+                </div>
+                <span class="inline-flex items-center gap-2 rounded-full bg-white/18 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white ring-1 ring-white/25">
+                  <span class="h-2 w-2 rounded-full bg-emerald-300" /> Live
+                </span>
+              </div>
             </CardHeader>
             <CardContent class="flex-grow py-6" aria-live="polite" aria-atomic="true">
               <Show
                 when={servingQueues().length > 0}
                 fallback={
-                  <div class="flex h-full flex-col items-center justify-center py-12 text-center text-muted-foreground">
-                    <UserCog class="mb-3 h-20 w-20 opacity-40" />
-                    <p class="text-base">Tidak ada antrean yang sedang dilayani</p>
+                  <div class="flex h-full flex-col items-center justify-center px-4 py-12 text-center text-[#8B6B55] dark:text-[#D1B199]">
+                    <div class="mb-5 flex h-28 w-28 items-center justify-center rounded-[2.2rem] bg-gradient-to-br from-[#FFF0E3] to-[#FFD4B4] text-[#B85D22] shadow-inner dark:from-white/[0.08] dark:to-white/[0.03] dark:text-[#F6C39C]">
+                      <UserCog class="h-14 w-14 opacity-70" />
+                    </div>
+                    <p class="text-xl font-black tracking-[-0.03em] text-[#4A2D1D] dark:text-[#FBE7D8]">Belum ada antrean aktif</p>
+                    <p class="mt-2 max-w-sm text-sm leading-relaxed">Saat petugas mulai melayani, nomor antrean akan muncul besar di panel utama ini.</p>
                   </div>
                 }
               >
