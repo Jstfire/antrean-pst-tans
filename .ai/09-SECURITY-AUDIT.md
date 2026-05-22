@@ -46,3 +46,15 @@
 
 - `/track/:code` could receive route-specific SEO meta if public sharing becomes important.
 - Automated contrast measurement can be added later; current verification is source + visual QA based.
+
+## Dependency Audit (2026-05-23)
+
+**7 vulnerabilities found (3 high, 4 moderate):**
+
+| Package | Severity | Advisory | Path |
+|---------|----------|----------|------|
+| h3 <1.15.6 | 2 high, 3 moderate | Path traversal, SSE injection, request smuggling | vinxi → unstorage → h3 |
+| drizzle-orm <0.45.2 | high | SQL injection via escaped identifiers | direct + vinxi → unstorage → db0 → drizzle-orm |
+| esbuild <=0.24.2 | moderate | Dev server request bypass | drizzle-kit, vinxi, vite, wrangler |
+
+**Status:** Transitive dependencies (h3, esbuild) require upstream package updates. drizzle-orm is a direct dependency but upgrading from 0.39 → 0.45 may require schema/API changes. Documented for future maintenance window.
