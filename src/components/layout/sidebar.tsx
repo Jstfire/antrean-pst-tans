@@ -1,5 +1,5 @@
 import { A, useLocation } from '@solidjs/router';
-import { createSignal, Show, For, type Component } from 'solid-js';
+import { Show, For, type Component } from 'solid-js';
 import {
   LayoutDashboard,
   ListOrdered,

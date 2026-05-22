@@ -1,5 +1,5 @@
 import { Select as KobalteSelect } from '@kobalte/core/select';
-import { type Component, For, Show } from 'solid-js';
+import { type Component, Show } from 'solid-js';
 import { ChevronDown, Check } from 'lucide-solid';
 
 export interface SelectOption {

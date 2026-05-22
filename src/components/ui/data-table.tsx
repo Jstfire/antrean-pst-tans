@@ -10,9 +10,8 @@ import {
   type ColumnFiltersState,
   type VisibilityState,
   type RowSelectionState,
-  type Table,
 } from '@tanstack/solid-table';
-import { createSignal, For, Show, type Component } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, Columns, Search } from 'lucide-solid';
 
 export interface DataTableProps<TData> {

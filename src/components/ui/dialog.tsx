@@ -1,5 +1,5 @@
 import Dialog from 'corvu/dialog';
-import { type ParentComponent, type Component, splitProps, type JSX } from 'solid-js';
+import { type ParentComponent, type Component, type JSX } from 'solid-js';
 
 export const DialogRoot = Dialog;
 export const DialogTrigger = Dialog.Trigger;
