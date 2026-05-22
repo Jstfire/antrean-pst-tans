@@ -114,7 +114,8 @@
 || 72 | perf: image dimensions/decoding + QR timeout cleanup | `8cad8b8d` | ✅ |
 || 73 | fix: cleanup WA Bot toast + service rating redirect timers | `f6e6f2b6` | ✅ |
 || 74 | fix: cleanup dashboard queue/analytics toast timers | `c90a6478` | ✅ |
-|| 75 | fix: cleanup remaining dashboard toast timers | `a3670ac7` | ✅ CURRENT |
+|| 75 | fix: cleanup remaining dashboard toast timers | `a3670ac7` | ✅ |
+|| 76 | fix: cleanup UI showcase toast timer | `d2d76418` | ✅ CURRENT |
 
 ---
 
