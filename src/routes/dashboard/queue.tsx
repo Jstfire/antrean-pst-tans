@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from 'solid-js';
+import { createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { getQueues, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
 import { updateSkdStatus } from '~/server/api/visitor';
@@ -78,10 +78,16 @@ export default function QueuePage() {
   const [sendingReminder, setSendingReminder] = createSignal(false);
 
   const activeMeta = () => STATUSES.find((s) => s.value === activeTab()) ?? STATUSES[0];
+  let toastTimer: number | undefined;
+
+  onCleanup(() => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+  });
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    toastTimer = window.setTimeout(() => setToast(null), 3000);
   };
 
   const fetchData = async (status = activeTab(), filter = dateFilter()) => {

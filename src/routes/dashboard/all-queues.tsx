@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, onMount, Show } from 'solid-js';
+import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { getAllQueues, serveQueue, completeQueue, cancelQueue, type QueueItem, type QueueStatus } from '~/server/api/queue';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-solid';
@@ -73,10 +73,16 @@ export default function AllQueuesPage() {
   const [selectedQueue, setSelectedQueue] = createSignal<QueueItem | null>(null);
   const [showDetail, setShowDetail] = createSignal(false);
   const [toast, setToast] = createSignal<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  let toastTimer: number | undefined;
+
+  onCleanup(() => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+  });
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    toastTimer = window.setTimeout(() => setToast(null), 3000);
   };
 
   const fetchData = async () => {

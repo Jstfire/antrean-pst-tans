@@ -1,4 +1,4 @@
-import { createSignal, Show, For, onMount, type Component } from 'solid-js';
+import { createSignal, Show, For, onCleanup, onMount, type Component } from 'solid-js';
 import { Title as MetaTitle } from '@solidjs/meta';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
@@ -132,9 +132,16 @@ const AnalyticsPage: Component = () => {
     void loadAnalytics(startDate());
   };
 
+  let toastTimer: number | undefined;
+
+  onCleanup(() => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+  });
+
   const showToast = (message: string, type: 'success' | 'error') => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    toastTimer = window.setTimeout(() => setToast(null), 3000);
   };
 
   // Stats calculations
