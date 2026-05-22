@@ -58,6 +58,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Users, Videos, and WA Bot forms now have explicit `for`/`id` or grouped radio/checkbox label associations for WCAG compliance
 - DataTable search input now has an explicit accessible name; Users role checkboxes now reference role names with `aria-labelledby`
 - Mobile sidebar backdrop is now a labelled `button` instead of a clickable `div`, improving keyboard/screen-reader semantics
+- Remaining server auth `console.log` statements and unused legacy auth lookup helper removed from `auth.ts`; server/routes console scan now clean
 
 ## [2.0.0] - 2026-05-21
 
