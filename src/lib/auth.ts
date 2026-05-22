@@ -30,9 +30,13 @@ export interface TokenPayload extends JWTPayload {
 }
 
 // Constants
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'CnZr9REaNTMW6GOCbo7QkrLn3tQ5lG8McrX9HoPSg63XqTjIXhy6AgJttS8qs298'
-);
+function getJWTSecret(): Uint8Array {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('Missing JWT_SECRET runtime secret');
+  }
+  return new TextEncoder().encode(secret);
+}
 
 export const ACCESS_TOKEN_EXPIRY = '15m';
 export const REFRESH_TOKEN_EXPIRY = '7d';
@@ -53,7 +57,7 @@ export async function signJWT(
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(expiresIn)
-    .sign(JWT_SECRET);
+    .sign(getJWTSecret());
 
   return token;
 }
@@ -63,7 +67,7 @@ export async function signJWT(
  */
 export async function verifyJWT(token: string): Promise<TokenPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET, {
+    const { payload } = await jwtVerify(token, getJWTSecret(), {
       algorithms: ['HS256'],
     });
     return payload as TokenPayload;
