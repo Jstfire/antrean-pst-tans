@@ -8,6 +8,7 @@
 
 | Version | Date | Description |
 |---------|------|-------------|
+| `e03adf28` | 2026-05-23 11:43 | Login: bg solid fallback full-height, headline text-5xl/600, footer text explicit dark contrast #C4A08A |
 | `70add66b` | 2026-05-23 17:45 | Queue display titles verified at 36px/text-4xl via plain h3; login grid proportional two-column + WCAG aria label/text bump |
 | `82a978e7` | 2026-05-23 15:55 | Branding correction: single sidebar logo, smaller login/sidebar logos, login system info/benefits |
 | `4818b315` | 2026-05-23 15:25 | Topbar employee-name source cleanup; removed final frontend hardcoded name mapping |
