@@ -56,7 +56,7 @@ export default function LoginPage() {
 
         <section class="relative hidden items-center lg:flex">
           <div class="max-w-2xl pl-6">
-            <div class="mb-7 max-w-[25rem] rounded-2xl border border-[#F0C6A4]/70 bg-white/70 px-5 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
+            <div class="mb-7 max-w-[10rem] rounded-2xl border border-[#F0C6A4]/70 bg-white/70 px-5 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
               <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
               <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
             </div>
@@ -107,14 +107,24 @@ export default function LoginPage() {
         <div class="relative flex w-full items-center justify-center">
           <Card class="w-full max-w-[28rem] border-white/80 bg-white/76 shadow-[0_35px_100px_-58px_rgba(92,44,12,0.86)] dark:border-white/10 dark:bg-white/[0.06]">
             <CardHeader class="space-y-4 pb-5 text-center">
-              <div class="mx-auto flex w-full max-w-[18rem] items-center justify-center">
+              <div class="mx-auto flex w-full max-w-[8.5rem] items-center justify-center">
                 <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
                 <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
               </div>
               <CardTitle class="sr-only">{APP_NAME}</CardTitle>
               <CardDescription class="text-sm leading-relaxed text-[#7A5C49] dark:text-[#D8B9A2]">{ORG_FULL}</CardDescription>
+              <div class="mx-auto max-w-sm rounded-xl border border-[#EED5C2]/80 bg-[#FFF8F1]/75 px-4 py-3 text-left dark:border-white/10 dark:bg-white/[0.045]">
+                <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Sistem Antrean PST BPS Kabupaten Buton Selatan</p>
+                <p class="mt-1 text-xs leading-relaxed text-[#7A5C49] dark:text-[#D9B79E]">Mengelola antrean layanan, display publik, survei kepuasan, dan evaluasi kinerja petugas dalam satu dashboard.</p>
+              </div>
             </CardHeader>
             <CardContent class="pb-5">
+              <div class="mb-5 grid grid-cols-1 gap-2 text-xs text-[#5C3D2A] dark:text-[#D9B79E] sm:grid-cols-2">
+                <div class="rounded-lg border border-[#EED5C2]/70 bg-white/58 px-3 py-2 dark:border-white/10 dark:bg-white/[0.035]">Antrean real-time</div>
+                <div class="rounded-lg border border-[#EED5C2]/70 bg-white/58 px-3 py-2 dark:border-white/10 dark:bg-white/[0.035]">Display TV lobby</div>
+                <div class="rounded-lg border border-[#EED5C2]/70 bg-white/58 px-3 py-2 dark:border-white/10 dark:bg-white/[0.035]">SKD digital</div>
+                <div class="rounded-lg border border-[#EED5C2]/70 bg-white/58 px-3 py-2 dark:border-white/10 dark:bg-white/[0.035]">Analitik layanan</div>
+              </div>
               <form onSubmit={handleSubmit} class="space-y-4">
                 <Input
                   id="username"

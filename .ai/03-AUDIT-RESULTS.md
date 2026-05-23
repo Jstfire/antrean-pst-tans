@@ -369,6 +369,14 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 - Removed it so profile/topbar cannot mask DB-induk lookup regressions; authoritative source remains `akun_pengguna.pegawai_id` -> `mst_pegawai.nama_pegawai` through server API/session shaping.
 - Verified no remaining hardcoded employee-name identifiers in `src`.
 
+## 2026-05-23 15:55 WITA — Branding Regression QA
+
+- User reported double sidebar logo, oversized Antrean PST logo, missing sidebar context text, oversized login logo, and missing login system/benefit information.
+- Patched sidebar header to a single official logo plus explicit context copy below it.
+- Patched both login surfaces (`/login` and `/`) so the logo is smaller and the page explains what the system does before the form.
+- Live browser verification confirmed login/root copy and reduced logo dimensions; protected sidebar screenshot remains queued with SUPERADMIN session, but source-level sidebar regression is fixed.
+
+
 
 
 

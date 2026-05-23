@@ -63,14 +63,24 @@ export default function LoginPage() {
         <div class="w-full max-w-[26rem]">
           <Card class="shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
             <CardHeader class="space-y-4 pb-5 text-center">
-              <div class="mx-auto flex w-full max-w-[18rem] items-center justify-center">
+              <div class="mx-auto flex w-full max-w-[8.5rem] items-center justify-center">
                 <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
                 <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
               </div>
               <CardTitle class="sr-only">{APP_NAME}</CardTitle>
               <CardDescription class="text-[0.8125rem] leading-relaxed">{ORG_FULL}</CardDescription>
+              <div class="mx-auto max-w-sm rounded-xl border border-input/80 bg-muted/40 px-4 py-3 text-left">
+                <p class="text-sm font-semibold text-foreground">Sistem Antrean PST BPS Kabupaten Buton Selatan</p>
+                <p class="mt-1 text-xs leading-relaxed text-muted-foreground">Mengelola antrean layanan, display publik, survei kepuasan, dan evaluasi kinerja petugas dalam satu dashboard.</p>
+              </div>
             </CardHeader>
             <CardContent class="pb-5">
+              <div class="mb-5 grid grid-cols-1 gap-2 text-xs text-muted-foreground sm:grid-cols-2">
+                <div class="rounded-lg border border-input/70 bg-card px-3 py-2">Antrean real-time</div>
+                <div class="rounded-lg border border-input/70 bg-card px-3 py-2">Display TV lobby</div>
+                <div class="rounded-lg border border-input/70 bg-card px-3 py-2">SKD digital</div>
+                <div class="rounded-lg border border-input/70 bg-card px-3 py-2">Analitik layanan</div>
+              </div>
               <form onSubmit={handleSubmit} class="space-y-4">
                 <Input
                   id="username"

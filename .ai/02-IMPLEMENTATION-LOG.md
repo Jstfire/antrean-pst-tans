@@ -581,6 +581,29 @@ Catatan DB:
 - HTTP smoke returned 200 for `/dashboard/users`, `/dashboard`, `/login`, and `/`.
 - Full authenticated topbar/DataTable row visual QA remains queued until a fresh SUPERADMIN session is available.
 
+## 2026-05-23 15:55 WITA — Branding Correction: Sidebar Single Logo + Login Context
+
+**Deploy:** `82a978e7-37b2-4d86-b5b4-6c52a47c85dc`
+
+**User correction addressed:** sidebar showed double logo and oversized Antrean PST logo; login logo was too large and login page lacked concise system/context information.
+
+**Changes:**
+- Sidebar branding now uses only the official full Antrean PST logo (no separate `/icon_pst.png` block beside it), eliminating double-logo appearance.
+- Sidebar logo max width reduced to `7.75rem`.
+- Sidebar now restores visible context text under the logo: `Sistem Antrean PST`, `Pelayanan Statistik Terpadu`, `BPS Kabupaten Buton Selatan`.
+- Login/root logo reduced significantly: card logo `8.5rem`, login hero logo `10rem`.
+- Login/root now include concise system description and four benefits: Antrean real-time, Display TV lobby, SKD digital, Analitik layanan.
+
+**Validation:**
+- `.ai` reread first; folder remains exactly 10 markdown files and no subfolders.
+- `bunx tsc --noEmit` passed.
+- `bun run lint` passed.
+- Build/deploy succeeded with known non-fatal Vinxi/Cloudflare warnings.
+- Browser QA `/login?v=82a978e7`: visible logo dimensions now ~118x58 on hero and ~136x67 on card; info copy and all four benefits present.
+- Browser QA `/?v=82a978e7`: visible card logo ~136x67; info copy and benefits present.
+- Sidebar authenticated visual QA still depends on dashboard session, but source confirms only `/antrean_light.png`/`/antrean_dark.png` remain in sidebar header and `/icon_pst.png` is no longer rendered there.
+
+
 
 
 
