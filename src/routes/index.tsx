@@ -45,13 +45,19 @@ export default function LoginPage() {
         Lewati ke formulir login
       </a>
 
-      <div class="flex min-h-screen w-full bg-[#FFF8F1] dark:bg-[#0F0A07]">
+      <div class="relative flex min-h-screen w-full flex-col items-center justify-center bg-[#FFF8F1] px-5 py-12 dark:bg-[#0F0A07]">
+
+        {/* Background decoration */}
+        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div class="absolute -right-40 -top-40 h-[480px] w-[480px] rounded-full bg-[#FDDFC4]/50 blur-3xl dark:bg-[#3D1F0A]/50" />
+          <div class="absolute -bottom-40 -left-40 h-[480px] w-[480px] rounded-full bg-[#F0C6A4]/35 blur-3xl dark:bg-[#2A1205]/60" />
+        </div>
 
         {/* Theme toggle */}
         <button
           type="button"
           onClick={toggleTheme}
-          class="absolute right-4 top-4 z-10 rounded-lg p-2 text-[#6B4C3B] transition-colors hover:bg-[#F0D9C8] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:text-[#C4A08A] dark:hover:bg-white/10 dark:focus:ring-offset-[#0F0A07]"
+          class="absolute right-5 top-5 z-10 rounded-lg p-2 text-[#6B4C3B] transition-colors hover:bg-[#F0D9C8] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:text-[#C4A08A] dark:hover:bg-white/10 dark:focus:ring-offset-[#0F0A07]"
           aria-label={theme() === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
         >
           <Show when={theme() === 'dark'} fallback={<Moon size={18} aria-hidden="true" />}>
@@ -59,155 +65,99 @@ export default function LoginPage() {
           </Show>
         </button>
 
-        {/* Left panel — branding, hidden on mobile */}
-        <section
-          aria-label="Informasi sistem"
-          class="hidden lg:flex lg:w-[52%] flex-col justify-center px-12 xl:px-16 bg-[#FFF0E4] border-r border-[#F0D9C8] dark:bg-[#160E09] dark:border-white/[0.06]"
-        >
+        {/* Card wrapper */}
+        <div class="relative z-10 w-full max-w-[440px]">
+
           {/* Logo */}
-          <div class="mb-10 w-36">
-            <div class="rounded-xl border border-[#F0C6A4]/70 bg-white/80 px-4 py-3 dark:border-white/10 dark:bg-white/[0.06]">
-              <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
-              <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
+          <div class="mb-7 flex justify-center">
+            <div class="rounded-xl border border-[#F0C6A4]/70 bg-white/90 px-6 py-3.5 shadow-sm dark:border-white/10 dark:bg-white/[0.07]">
+              <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-9 w-auto object-contain dark:hidden" />
+              <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-9 w-auto object-contain dark:block" />
             </div>
           </div>
 
-          {/* Headline */}
-          <h1 class="text-4xl font-semibold leading-tight tracking-tight text-[#1C0F08] dark:text-[#FFF5EC]">
-            Panel antrean<br />yang terasa hidup.
-          </h1>
-          <p class="mt-4 max-w-md text-base leading-7 text-[#6B4C3B] dark:text-[#C4A08A]">
-            Kelola nomor antrean, layanan, petugas, dan evaluasi layanan dari satu ruang kerja yang hangat.
-          </p>
+          {/* Login card */}
+          <div class="rounded-2xl border border-[#E8C9B0]/60 bg-white px-10 py-9 shadow-[0_4px_28px_-8px_rgba(36,24,16,0.13)] dark:border-white/[0.08] dark:bg-[#1A0F09]">
 
-          {/* Feature list */}
-          <ul class="mt-10 space-y-5" aria-label="Fitur sistem">
-            <li class="flex items-center gap-3">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
-                <Users size={16} />
-              </span>
-              <div>
-                <p class="text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]">Multi-Role</p>
-                <p class="text-sm text-[#6B4C3B] dark:text-[#B08E78]">SUPERADMIN, Admin, dan Petugas</p>
-              </div>
-            </li>
-            <li class="flex items-center gap-3">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
-                <Monitor size={16} />
-              </span>
-              <div>
-                <p class="text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]">Display TV</p>
-                <p class="text-sm text-[#6B4C3B] dark:text-[#B08E78]">Tampilan antrean real-time untuk lobby</p>
-              </div>
-            </li>
-            <li class="flex items-center gap-3">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
-                <ClipboardList size={16} />
-              </span>
-              <div>
-                <p class="text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]">SKD Digital</p>
-                <p class="text-sm text-[#6B4C3B] dark:text-[#B08E78]">Survei Kepuasan Digital dengan QR Code</p>
-              </div>
-            </li>
-            <li class="flex items-center gap-3">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
-                <BarChart2 size={16} />
-              </span>
-              <div>
-                <p class="text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]">Analitik</p>
-                <p class="text-sm text-[#6B4C3B] dark:text-[#B08E78]">Statistik kunjungan harian hingga tahunan</p>
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        {/* Right panel — login form */}
-        <main
-          id="login-form"
-          class="flex flex-1 flex-col items-center justify-center px-6 py-12 lg:px-12"
-        >
-          {/* Mobile logo */}
-          <div class="mb-8 w-32 lg:hidden">
-            <div class="rounded-xl border border-[#F0C6A4]/70 bg-white/80 px-4 py-3 dark:border-white/10 dark:bg-white/[0.06]">
-              <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
-              <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
-            </div>
-          </div>
-
-          <div class="w-full max-w-sm">
-            <div class="mb-8 text-center">
-              <h2 class="text-2xl font-semibold text-[#1C0F08] dark:text-[#FFF5EC]">Masuk ke sistem</h2>
-              <p class="mt-2 text-sm text-[#6B4C3B] dark:text-[#C4A08A]">{ORG_FULL}</p>
+            {/* Heading */}
+            <div class="mb-7 text-center">
+              <h1 class="text-[1.375rem] font-semibold tracking-tight text-[#1C0F08] dark:text-[#FFF5EC]">
+                Masuk ke sistem
+              </h1>
+              <p class="mt-1.5 text-sm leading-relaxed text-[#6B4C3B] dark:text-[#C4A08A]">{ORG_FULL}</p>
             </div>
 
-            <form onSubmit={handleSubmit} novalidate class="space-y-5">
-              {/* Username */}
-              <div>
-                <label
-                  for="username"
-                  class="mb-1.5 block text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]"
-                >
-                  Username
-                </label>
-                <input
-                  id="username"
-                  type="text"
-                  name="username"
-                  autocomplete="username"
-                  required
-                  aria-required="true"
-                  placeholder="Masukkan username"
-                  value={username()}
-                  onInput={(e) => setUsername(e.currentTarget.value)}
-                  disabled={isSubmitting()}
-                  class="w-full rounded-lg border border-[#D4B39A] bg-white px-3.5 py-2.5 text-sm text-[#1C0F08] placeholder:text-[#A07860] transition-colors focus:border-[#C05621] focus:outline-none focus:ring-2 focus:ring-[#C05621]/30 disabled:opacity-50 dark:border-white/20 dark:bg-white/[0.06] dark:text-[#FFF5EC] dark:placeholder:text-[#9A8272] dark:focus:border-[#F0B46D] dark:focus:ring-[#F0B46D]/20"
-                />
-              </div>
+            <main id="login-form">
+              <form onSubmit={handleSubmit} novalidate class="space-y-5">
 
-              {/* Password */}
-              <div>
-                <label
-                  for="password"
-                  class="mb-1.5 block text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]"
-                >
-                  Password
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  name="password"
-                  autocomplete="current-password"
-                  required
-                  aria-required="true"
-                  placeholder="Masukkan password"
-                  value={password()}
-                  onInput={(e) => setPassword(e.currentTarget.value)}
-                  disabled={isSubmitting()}
-                  class="w-full rounded-lg border border-[#D4B39A] bg-white px-3.5 py-2.5 text-sm text-[#1C0F08] placeholder:text-[#A07860] transition-colors focus:border-[#C05621] focus:outline-none focus:ring-2 focus:ring-[#C05621]/30 disabled:opacity-50 dark:border-white/20 dark:bg-white/[0.06] dark:text-[#FFF5EC] dark:placeholder:text-[#9A8272] dark:focus:border-[#F0B46D] dark:focus:ring-[#F0B46D]/20"
-                />
-              </div>
-
-              {/* Error alert */}
-              <Show when={error()}>
-                <div
-                  role="alert"
-                  aria-live="assertive"
-                  class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800/40 dark:bg-red-900/20 dark:text-red-400"
-                >
-                  {error()}
+                {/* Username */}
+                <div>
+                  <label
+                    for="username"
+                    class="mb-1.5 block text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]"
+                  >
+                    Username
+                  </label>
+                  <input
+                    id="username"
+                    type="text"
+                    name="username"
+                    autocomplete="username"
+                    required
+                    aria-required="true"
+                    placeholder="Masukkan username"
+                    value={username()}
+                    onInput={(e) => setUsername(e.currentTarget.value)}
+                    disabled={isSubmitting()}
+                    class="w-full rounded-lg border border-[#D4B39A] bg-[#FFFAF7] px-4 py-3 text-sm text-[#1C0F08] placeholder:text-[#A07860] transition-colors focus:border-[#B04E1E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B04E1E]/25 disabled:opacity-50 dark:border-white/20 dark:bg-white/[0.06] dark:text-[#FFF5EC] dark:placeholder:text-[#9A8272] dark:focus:border-[#F0B46D] dark:focus:bg-white/[0.09] dark:focus:ring-[#F0B46D]/20"
+                  />
                 </div>
-              </Show>
 
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={isSubmitting()}
-                aria-busy={isSubmitting()}
-                class="w-full rounded-lg bg-[#B04E1E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#8E3D14] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus:ring-offset-[#0F0A07]"
-              >
-                {isSubmitting() ? 'Memproses...' : 'Masuk'}
-              </button>
-            </form>
+                {/* Password */}
+                <div>
+                  <label
+                    for="password"
+                    class="mb-1.5 block text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]"
+                  >
+                    Password
+                  </label>
+                  <input
+                    id="password"
+                    type="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                    aria-required="true"
+                    placeholder="Masukkan password"
+                    value={password()}
+                    onInput={(e) => setPassword(e.currentTarget.value)}
+                    disabled={isSubmitting()}
+                    class="w-full rounded-lg border border-[#D4B39A] bg-[#FFFAF7] px-4 py-3 text-sm text-[#1C0F08] placeholder:text-[#A07860] transition-colors focus:border-[#B04E1E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B04E1E]/25 disabled:opacity-50 dark:border-white/20 dark:bg-white/[0.06] dark:text-[#FFF5EC] dark:placeholder:text-[#9A8272] dark:focus:border-[#F0B46D] dark:focus:bg-white/[0.09] dark:focus:ring-[#F0B46D]/20"
+                  />
+                </div>
+
+                {/* Error alert */}
+                <Show when={error()}>
+                  <div
+                    role="alert"
+                    aria-live="assertive"
+                    class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800/40 dark:bg-red-900/20 dark:text-red-400"
+                  >
+                    {error()}
+                  </div>
+                </Show>
+
+                {/* Submit */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting()}
+                  aria-busy={isSubmitting()}
+                  class="mt-1 w-full rounded-lg bg-[#B04E1E] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8E3D14] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus:ring-offset-[#1A0F09]"
+                >
+                  {isSubmitting() ? 'Memproses...' : 'Masuk'}
+                </button>
+              </form>
+            </main>
 
             <div class="mt-6 text-center">
               <button
@@ -219,7 +169,27 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
-        </main>
+
+          {/* Feature badges */}
+          <div class="mt-5 flex flex-wrap justify-center gap-2.5" aria-label="Fitur sistem">
+            <span class="flex items-center gap-1.5 rounded-full border border-[#E8C9B0]/70 bg-white/75 px-3.5 py-1.5 text-xs text-[#6B4C3B] dark:border-white/10 dark:bg-white/[0.05] dark:text-[#B08E78]">
+              <Users size={11} aria-hidden="true" />
+              Multi-Role
+            </span>
+            <span class="flex items-center gap-1.5 rounded-full border border-[#E8C9B0]/70 bg-white/75 px-3.5 py-1.5 text-xs text-[#6B4C3B] dark:border-white/10 dark:bg-white/[0.05] dark:text-[#B08E78]">
+              <Monitor size={11} aria-hidden="true" />
+              Display TV
+            </span>
+            <span class="flex items-center gap-1.5 rounded-full border border-[#E8C9B0]/70 bg-white/75 px-3.5 py-1.5 text-xs text-[#6B4C3B] dark:border-white/10 dark:bg-white/[0.05] dark:text-[#B08E78]">
+              <ClipboardList size={11} aria-hidden="true" />
+              SKD Digital
+            </span>
+            <span class="flex items-center gap-1.5 rounded-full border border-[#E8C9B0]/70 bg-white/75 px-3.5 py-1.5 text-xs text-[#6B4C3B] dark:border-white/10 dark:bg-white/[0.05] dark:text-[#B08E78]">
+              <BarChart2 size={11} aria-hidden="true" />
+              Analitik
+            </span>
+          </div>
+        </div>
       </div>
     </>
   );
