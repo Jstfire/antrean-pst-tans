@@ -8,6 +8,7 @@
 
 | Version | Date | Description |
 |---------|------|-------------|
+| `c7b6d5e9` | 2026-05-23 15:05 | Shared DataTable mobile toolbar/pagination hardening |
 | `67dc3de3` | 2026-05-23 14:45 | Kelola Admin DataTable official-name/source fallback hardening |
 | `207e56d8` | 2026-05-23 14:25 | Analytics chart mobile guards + staff-performance row wrapping/labels |
 | `6195ba07` | 2026-05-23 14:05 | Official login/sidebar logo assets with light/dark variants |

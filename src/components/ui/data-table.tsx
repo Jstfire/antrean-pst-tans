@@ -93,17 +93,17 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
         </Show>
 
         <Show when={props.enableColumnVisibility}>
-          <div class="relative">
+          <div class="relative w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setShowColumnVisibility(!showColumnVisibility())}
-              class="inline-flex items-center gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm font-medium text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm font-medium text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground sm:w-auto"
             >
               <Columns class="h-4 w-4" />
               Kolom
             </button>
             <Show when={showColumnVisibility()}>
-              <div class="absolute right-0 top-full z-10 mt-1 w-48 rounded-md border border-input/90 bg-card p-2 text-card-foreground shadow-[0_12px_28px_-18px_rgba(36,24,16,0.5)]">
+              <div class="absolute right-0 top-full z-10 mt-1 w-full min-w-48 rounded-md border border-input/90 bg-card p-2 text-card-foreground shadow-[0_12px_28px_-18px_rgba(36,24,16,0.5)] sm:w-48">
                 <For each={table.getAllLeafColumns()}>
                   {(column) => (
                     <Show when={column.getCanHide()}>
@@ -266,7 +266,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               {globalFilter() || columnFilters().length > 0 ? `${table.getFilteredRowModel().rows.length} cocok` : 'Semua baris'}
             </span>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
             <Select
               options={[
                 { value: '10', label: '10 / halaman' },
@@ -276,7 +276,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               ]}
               value={String(table.getState().pagination.pageSize)}
               onChange={(v) => table.setPageSize(Number(v))}
-              class="w-[128px]"
+              class="w-full min-w-[128px] sm:w-[128px]"
               ariaLabel="Baris per halaman"
             />
             <span class="text-sm text-muted-foreground">

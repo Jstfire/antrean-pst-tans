@@ -546,5 +546,24 @@ Catatan DB:
 - HTTP smoke returned 200 for `/dashboard/users`, `/dashboard`, and `/`.
 - Browser unauthenticated probe to `/dashboard/users?v=67dc3de3` redirected to login/root with empty cookies/storage, so protected-route guard remains active. Full SUPERADMIN visual DataTable QA is still queued until a fresh SUPERADMIN session/credentials are available.
 
+## 2026-05-23 15:05 WITA — Shared DataTable Mobile Toolbar Hardening
+
+**Deploy:** `c7b6d5e9-36bf-4cc2-9572-22447441cc7c`
+
+**Changes:**
+- Shared `DataTable` column-visibility control is now full-width on narrow screens and compact again from `sm` upward.
+- Column visibility popup now follows the trigger width on mobile (`w-full min-w-48`) and returns to fixed compact width on desktop.
+- Pagination controls now wrap safely: right-side page-size/page navigation group uses `w-full flex-wrap justify-between` on mobile and `sm:w-auto sm:justify-end` on wider screens.
+- Page-size Select is now `w-full min-w-[128px] sm:w-[128px]`, preventing cramped toolbar layout on Kelola Admin and Layanan DataTables.
+
+**Validation:**
+- `.ai` reread first; count stayed 10 and no subfolders were found.
+- `bunx tsc --noEmit` passed.
+- `bun run lint` passed.
+- Build/deploy succeeded with only known non-fatal Vinxi/Cloudflare warnings.
+- HTTP smoke returned 200 for `/dashboard/users`, `/dashboard/services`, `/dashboard`, and `/`.
+- Browser unauthenticated probe for `/dashboard/users?v=c7b6d5e9` redirected to login/root with empty cookies/storage; DataTable JS chunks loaded, but full SUPERADMIN visual QA remains queued until a fresh SUPERADMIN session exists.
+
+
 
 

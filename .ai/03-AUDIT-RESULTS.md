@@ -355,4 +355,12 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 - Replaced raw dash placeholders with explicit Indonesian fallback text; this aligns with the existing no-raw-`-` profile card pattern.
 - Authenticated visual proof remains pending because the current browser has no SUPERADMIN cookie/session; unauthenticated navigation is correctly guarded and redirects to login.
 
+## 2026-05-23 15:05 WITA — Shared DataTable Mobile Toolbar Source QA
+
+- Source QA focused on shared `src/components/ui/data-table.tsx`, which affects Kelola Admin and Kelola Layanan.
+- Found mobile risk in the column-visibility button/popup and pagination control cluster: controls were compact/fixed-width and could cramp beside search/pagination on narrow screens.
+- Patched shared toolbar/pagination classes to use full-width mobile controls and compact desktop layout.
+- Live authenticated DataTable interaction proof remains pending because the current browser session is unauthenticated; protected-route redirect is confirmed healthy.
+
+
 
