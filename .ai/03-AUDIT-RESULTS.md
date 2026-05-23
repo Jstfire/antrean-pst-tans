@@ -348,3 +348,11 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 - Live authenticated chart/data-row QA is still pending because the current browser session has no auth cookies/session; direct navigation to protected analytics redirects to login as expected.
 - Public/protected HTTP smoke on deploy `207e56d8` returned 200 for target routes, and unauthenticated browser probe confirmed the dashboard guard redirects to `/`.
 
+## 2026-05-23 14:45 WITA — Kelola Admin Source QA While SUPERADMIN Session Unavailable
+
+- Source QA found a stale route-local canonicalization fallback for `ikhsanuddin` in `src/routes/dashboard/users.tsx`; removed it so Kelola Admin does not diverge from the DB-induk resolver.
+- DataTable/display audit hardened the first column and employee info modal to prefer official employee name while still exposing username as secondary account identity.
+- Replaced raw dash placeholders with explicit Indonesian fallback text; this aligns with the existing no-raw-`-` profile card pattern.
+- Authenticated visual proof remains pending because the current browser has no SUPERADMIN cookie/session; unauthenticated navigation is correctly guarded and redirects to login.
+
+

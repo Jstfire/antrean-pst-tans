@@ -528,4 +528,23 @@ Catatan DB:
 - HTTP smoke after deploy returned 200 for `/`, `/dashboard`, `/dashboard/analytics`, `/dashboard/staff-performance`, and `/queue-display`.
 - Browser unauthenticated probe of `/dashboard/analytics?v=207e56d8` redirected to login/root with empty cookies and no auth storage, confirming protected-route guard is still active; authenticated visual QA remains queued until a fresh session/credentials are available.
 
+## 2026-05-23 14:45 WITA — Kelola Admin Offline DataTable Hardening
+
+**Deploy:** `67dc3de3-c978-4b62-903b-0ad218672a35`
+
+**Changes:**
+- Removed the stale UI-only hardcoded canonicalization for `ikhsanuddin` in `/dashboard/users`; Kelola Admin now relies on the server/API employee resolver as the source of truth.
+- Kelola Admin DataTable now prioritizes official DB-induk employee name in the first column while keeping `Username: ...` as explicit secondary identity.
+- Replaced raw `-` placeholders in employee info/modals/delete confirmation with clear Indonesian fallback text (`Belum terdeteksi dari DB induk`, `Belum tersedia`, `Jabatan/unit belum tersedia`).
+- Added `break-words`/max-width guards around official names, NIP, jabatan, unit, and dialog rows so long BPS names remain readable on narrow screens.
+- Updated page copy to clarify that access is managed by username but employee display data comes from the official `akun_pengguna`/`mst_pegawai` relation.
+
+**Validation:**
+- `bunx tsc --noEmit` passed.
+- `bun run lint` passed.
+- Build/deploy succeeded with only known non-fatal Vinxi/Cloudflare warnings.
+- HTTP smoke returned 200 for `/dashboard/users`, `/dashboard`, and `/`.
+- Browser unauthenticated probe to `/dashboard/users?v=67dc3de3` redirected to login/root with empty cookies/storage, so protected-route guard remains active. Full SUPERADMIN visual DataTable QA is still queued until a fresh SUPERADMIN session/credentials are available.
+
+
 

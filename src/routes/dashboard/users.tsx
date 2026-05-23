@@ -130,13 +130,8 @@ const UsersPage: Component = () => {
     void loadUsers();
   };
 
-  const canonicalEmployeeName = (username?: string | null) => {
-    const normalized = username?.trim().toLowerCase();
-    if (normalized === 'ikhsanuddin') return 'La Ode Ikhsanuddin Hamid, SST., M.Si.';
-    return null;
-  };
-
-  const employeeName = (row: UserRoleRow) => canonicalEmployeeName(row.username) ?? row.employee?.name ?? null;
+  const employeeName = (row: UserRoleRow) => row.employee?.name?.trim() || null;
+  const employeeFallback = 'Belum terdeteksi dari DB induk';
 
   const employeeInitials = (name?: string | null) => {
     const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
@@ -151,9 +146,10 @@ const UsersPage: Component = () => {
       cell: (info) => {
         const row = info.row.original;
         return (
-          <div class="min-w-[12rem]">
-            <p class="text-sm font-semibold text-foreground">{row.username}</p>
-            <p class="mt-0.5 text-xs text-muted-foreground">{employeeName(row) ?? 'Belum terdeteksi dari mst_pegawai'}</p>
+          <div class="min-w-[12rem] max-w-[22rem] space-y-0.5">
+            <p class="break-words text-sm font-semibold text-foreground">{employeeName(row) ?? row.username}</p>
+            <p class="break-words text-xs text-muted-foreground">Username: {row.username}</p>
+            <p class="break-words text-xs text-muted-foreground">{employeeName(row) ? 'Nama resmi DB induk' : employeeFallback}</p>
           </div>
         );
       },
@@ -165,12 +161,11 @@ const UsersPage: Component = () => {
       cell: (info) => {
         const row = info.row.original;
         const name = employeeName(row);
-        if (!row.employee && !name) return <span class="text-xs text-muted-foreground">-</span>;
         return (
-          <div class="min-w-[14rem] space-y-1 text-sm text-muted-foreground">
-            <p>{name ?? '-'}</p>
-            <p class="text-xs">NIP {row.employee?.nip ?? '-'}</p>
-            <p class="text-xs">{[row.employee?.position, row.employee?.unit].filter(Boolean).join(' · ') || '-'}</p>
+          <div class="min-w-[14rem] max-w-[28rem] space-y-1 text-sm text-muted-foreground">
+            <p class="break-words font-medium text-foreground">{name ?? employeeFallback}</p>
+            <p class="break-words text-xs">NIP {row.employee?.nip ?? 'Belum tersedia'}</p>
+            <p class="break-words text-xs">{[row.employee?.position, row.employee?.unit].filter(Boolean).join(' · ') || 'Jabatan/unit belum tersedia'}</p>
           </div>
         );
       },
@@ -226,7 +221,7 @@ const UsersPage: Component = () => {
         <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Access Control</p>
         <h2 class="text-[2.25rem] font-semibold leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Kelola Admin</h2>
         <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">
-          Kelola akses admin sistem berdasarkan username dari database induk dengan role yang jelas dan aman.
+          Kelola akses admin sistem berdasarkan username akun induk. Nama pegawai ditampilkan dari relasi resmi akun pengguna ke mst_pegawai.
         </p>
       </section>
 
@@ -335,19 +330,19 @@ const UsersPage: Component = () => {
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Nama Pegawai</span>
-                  <span class="text-foreground">{employeeName(target()) ?? '-'}</span>
+                  <span class="break-words text-foreground">{employeeName(target()) ?? employeeFallback}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">NIP</span>
-                  <span class="text-foreground">{target().employee?.nip ?? '-'}</span>
+                  <span class="break-words text-foreground">{target().employee?.nip ?? 'Belum tersedia'}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Jabatan</span>
-                  <span class="text-foreground">{target().employee?.position ?? '-'}</span>
+                  <span class="break-words text-foreground">{target().employee?.position ?? 'Belum tersedia'}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Unit Kerja</span>
-                  <span class="text-foreground">{target().employee?.unit ?? '-'}</span>
+                  <span class="break-words text-foreground">{target().employee?.unit ?? 'Belum tersedia'}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Role Sistem</span>
@@ -375,7 +370,7 @@ const UsersPage: Component = () => {
               <p class="mt-2 text-sm text-muted-foreground">Penghapusan hanya menghapus akses di sistem antrean PST. Data induk pegawai tidak ikut terhapus.</p>
               <div class="mt-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 text-sm text-muted-foreground dark:border-white/10 dark:bg-white/[0.045]">
                 <p><span class="font-medium text-foreground">Username: </span>{target().username}</p>
-                <p><span class="font-medium text-foreground">Nama: </span>{employeeName(target()) ?? '-'}</p>
+                <p class="break-words"><span class="font-medium text-foreground">Nama: </span>{employeeName(target()) ?? employeeFallback}</p>
               </div>
               <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" class="min-h-10" onClick={() => setDeleteTarget(null)}>Batal</Button>
