@@ -362,5 +362,13 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 - Patched shared toolbar/pagination classes to use full-width mobile controls and compact desktop layout.
 - Live authenticated DataTable interaction proof remains pending because the current browser session is unauthenticated; protected-route redirect is confirmed healthy.
 
+## 2026-05-23 15:25 WITA — Employee Display Source Audit Follow-up
+
+- Searched `src` for residual UI-only employee-name mappings after Kelola Admin DataTable cleanup.
+- Found one remaining `canonicalEmployeeName()` in `src/components/layout/topbar.tsx` mapping `ikhsanuddin` to a fixed display name.
+- Removed it so profile/topbar cannot mask DB-induk lookup regressions; authoritative source remains `akun_pengguna.pegawai_id` -> `mst_pegawai.nama_pegawai` through server API/session shaping.
+- Verified no remaining hardcoded employee-name identifiers in `src`.
+
+
 
 

@@ -8,6 +8,7 @@
 
 | Version | Date | Description |
 |---------|------|-------------|
+| `4818b315` | 2026-05-23 15:25 | Topbar employee-name source cleanup; removed final frontend hardcoded name mapping |
 | `c7b6d5e9` | 2026-05-23 15:05 | Shared DataTable mobile toolbar/pagination hardening |
 | `67dc3de3` | 2026-05-23 14:45 | Kelola Admin DataTable official-name/source fallback hardening |
 | `207e56d8` | 2026-05-23 14:25 | Analytics chart mobile guards + staff-performance row wrapping/labels |

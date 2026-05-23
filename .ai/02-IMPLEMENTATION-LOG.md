@@ -564,6 +564,24 @@ Catatan DB:
 - HTTP smoke returned 200 for `/dashboard/users`, `/dashboard/services`, `/dashboard`, and `/`.
 - Browser unauthenticated probe for `/dashboard/users?v=c7b6d5e9` redirected to login/root with empty cookies/storage; DataTable JS chunks loaded, but full SUPERADMIN visual QA remains queued until a fresh SUPERADMIN session exists.
 
+## 2026-05-23 15:25 WITA — Topbar Employee Name Source Cleanup
+
+**Deploy:** `4818b315-60ba-43e5-b0f4-394397c693aa`
+
+**Changes:**
+- Removed the last frontend hardcoded `canonicalEmployeeName()` mapping from `src/components/layout/topbar.tsx`.
+- Topbar/profile display now follows the same source order as the rest of the hardened app: `employeeInfo().name` from server-side DB-induk lookup → session name → username → `Petugas`.
+- Source search now reports zero occurrences of `canonicalEmployeeName`, `ikhsanuddin`, `dhinda`, or `mahbubbillah` in `src`, preventing stale UI-only identity correction from hiding server-side DB lookup issues.
+
+**Validation:**
+- `.ai` reread first; folder remains exactly 10 markdown files and has no subfolders.
+- `bunx tsc --noEmit` passed.
+- `bun run lint` passed.
+- Build/deploy succeeded with known non-fatal Vinxi/Cloudflare warnings.
+- HTTP smoke returned 200 for `/dashboard/users`, `/dashboard`, `/login`, and `/`.
+- Full authenticated topbar/DataTable row visual QA remains queued until a fresh SUPERADMIN session is available.
+
+
 
 
 
