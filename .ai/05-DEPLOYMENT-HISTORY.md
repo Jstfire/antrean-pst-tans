@@ -52,3 +52,5 @@
 - **CF API error**: Account-level entitlement issue resolved by Wrangler upgrade
 
 | `ff911600` | 2026-05-23 16:35 | Kelola Admin skeleton guard + centered sidebar branding |
+
+| `b1b87957` | 2026-05-23 16:50 | Login info/chips dipindah ke bar horizontal terpisah di atas form card |
