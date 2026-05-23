@@ -61,6 +61,15 @@
 
 ---
 
+## Auth/Logout/Period QA — 2026-05-23 13:10 WITA
+
+- Direct unauthenticated navigation to `/dashboard?v=b3f02541` redirected/rendered login/root; browser state showed empty cookie, no stale auth local/session keys besides `theme`.
+- HTTP smoke: root/dashboard/queue-display all returned 200. Dashboard route returns app shell then client redirects to login when unauthenticated.
+- Response headers on dashboard retained security posture: HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, X-Content-Type-Options. No broad Access-Control-Allow-Origin exposed on dashboard HTML.
+- Queue display period source check: double-encoding already fixed earlier; this batch moved shared frontend week/month boundaries to Asia/Jakarta. Live dropdown click verification was limited by browser tool artifact (`about:blank` after menu item click), so final user-interaction proof remains queued.
+
+---
+
 ## Accessibility Audit
 
 **Status:** ✅ PASSED (1 fix deployed)  

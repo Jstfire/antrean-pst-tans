@@ -46,29 +46,51 @@ export const PERIOD_OPTIONS: SelectOption[] = [
   ...YEAR_OPTIONS,
 ];
 
+function getJakartaDateParts(date = new Date()): { year: number; month: number; day: number; weekday: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+  }).formatToParts(date);
+
+  return {
+    year: Number(parts.find((p) => p.type === 'year')?.value ?? '1970'),
+    month: Number(parts.find((p) => p.type === 'month')?.value ?? '01'),
+    day: Number(parts.find((p) => p.type === 'day')?.value ?? '01'),
+    weekday: parts.find((p) => p.type === 'weekday')?.value ?? 'Sun',
+  };
+}
+
+function jakartaStartIso(year: number, month: number, day: number): string {
+  return new Date(Date.UTC(year, month - 1, day, -7, 0, 0, 0)).toISOString();
+}
+
 export function isDateRangeKey(value: PeriodKey): value is DateRangeKey {
   return value === 'today' || value === 'week' || value === 'month' || value === 'all';
 }
 
 export function resolvePeriodBounds(period: PeriodKey): PeriodBounds {
   const now = new Date();
+  const jakartaNow = getJakartaDateParts(now);
 
   if (period === 'today') return getJakartaDayBounds();
   if (period === 'all') return {};
 
   if (period === 'week') {
-    const start = new Date(now);
-    start.setDate(now.getDate() - now.getDay());
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start);
-    end.setDate(start.getDate() + 7);
+    const weekdayIndex = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(jakartaNow.weekday);
+    const offset = weekdayIndex >= 0 ? weekdayIndex : 0;
+    const start = new Date(Date.UTC(jakartaNow.year, jakartaNow.month - 1, jakartaNow.day - offset, -7, 0, 0, 0));
+    const end = new Date(Date.UTC(jakartaNow.year, jakartaNow.month - 1, jakartaNow.day - offset + 7, -7, 0, 0, 0));
     return { dateFrom: start.toISOString(), dateTo: end.toISOString() };
   }
 
   if (period === 'month') {
-    const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-    const end = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
-    return { dateFrom: start.toISOString(), dateTo: end.toISOString() };
+    return {
+      dateFrom: jakartaStartIso(jakartaNow.year, jakartaNow.month, 1),
+      dateTo: jakartaStartIso(jakartaNow.year, jakartaNow.month + 1, 1),
+    };
   }
 
   if (period.startsWith('year-')) {

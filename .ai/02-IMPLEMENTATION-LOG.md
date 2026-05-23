@@ -422,6 +422,30 @@
 
 
 
+
+## 2026-05-23 13:10 WITA — Auth Logout Hardening + Jakarta Period Bounds
+
+**Deploy:** `b3f02541-c945-43a0-ad71-8e9ef3ef72d8`
+
+Perbaikan:
+- Logout client kini juga menghapus cookie `access_token` dan `refresh_token` di browser setelah server logout action. Ini mencegah stale client cookie/session saat action server gagal/terhambat dan memperkuat flow logout -> redirect login.
+- `resolvePeriodBounds()` untuk `Minggu Ini` dan `Bulan Ini` dipindahkan ke boundary Asia/Jakarta, bukan timezone environment/browser. Ini menyamakan filter frontend dengan ekspektasi operasional PST/WITA/WIB dan mencegah off-by-one date window.
+- Filter periode di dashboard Analitik disederhanakan menjadi satu Select gabungan (`Hari Ini`, `Minggu Ini`, `Bulan Ini`, `Semua Waktu`, dan tahun dinamis), sehingga tidak ada dua dropdown yang saling memakai `timeRange()` dan membingungkan state tahun/periode.
+
+Validasi:
+- `.ai` dibaca ulang; jumlah file tetap 10 dan tidak ada subfolder.
+- `bunx tsc --noEmit` pass.
+- `bun run lint` pass.
+- `bun run build` pass; peringatan Vinxi `use server` sourcemap tetap non-blocking seperti sebelumnya.
+- Deploy Cloudflare Workers sukses.
+- HTTP smoke produksi: `/`, `/dashboard`, `/queue-display` semuanya 200; security headers utama masih hadir (`HSTS`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`).
+- Unauthenticated browser navigation ke `/dashboard?v=b3f02541` redirect/render ke login/root dengan cookie kosong dan tanpa stale local/session auth keys.
+- Browser QA `/queue-display?v=b3f02541&period=week` tidak memunculkan console error; catatan: route masih default ke `Hari Ini` karena state periode tidak dibaca dari query param, sehingga verifikasi pilihan menu via browser tool terbatas oleh dropdown-click artifact yang sempat mengarah ke `about:blank`.
+
+Follow-up aktif:
+- Perlu fresh authenticated SUPERADMIN session untuk visual QA akhir `analytics`, `staff-performance`, dan `users` DataTable.
+- Source-level audit analytics/staff-performance sudah menunjukkan nama petugas memakai `adminName` dari API yang telah diperbaiki resolver DB-induk; live visual authenticated proof masih queued.
+
 ## 2026-05-23 12:20 WITA — Queue Display Names/Period/Layout Fix
 
 **Deploy:** `59b3c815-b1b9-47a4-a660-4b2e86fb8198`

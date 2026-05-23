@@ -284,24 +284,14 @@ const AnalyticsPage: Component = () => {
             </p>
           </div>
         <div class="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
-          <div class="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:w-auto">
-            <div class="w-full sm:w-[168px]">
-              <Select
-                options={DATE_RANGE_OPTIONS}
-                value={timeRange()}
-                onChange={(v) => handleRangeChange(v as PeriodKey)}
-                placeholder="Pilih rentang waktu"
-              />
-            </div>
-            <div class="w-full sm:w-[168px]">
-              <Select
-                options={queueYearOptions()}
-                value={timeRange()}
-                onChange={(v) => handleRangeChange(v as PeriodKey)}
-                placeholder="Pilih Tahun"
-                ariaLabel="Filter tahun antrean"
-              />
-            </div>
+          <div class="w-full sm:w-[220px] lg:w-[240px]">
+            <Select
+              options={[...DATE_RANGE_OPTIONS, ...queueYearOptions()]}
+              value={timeRange()}
+              onChange={(v) => handleRangeChange(v as PeriodKey)}
+              placeholder="Pilih periode"
+              ariaLabel="Filter periode analitik antrean"
+            />
           </div>
             <div class="flex flex-wrap gap-2 no-print">
             <Button

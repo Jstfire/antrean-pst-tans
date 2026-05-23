@@ -81,6 +81,8 @@ export const AuthProvider: ParentComponent = (props) => {
     try {
       await logoutAction();
     } finally {
+      document.cookie = 'access_token=; Path=/; Max-Age=0; Secure; SameSite=Lax';
+      document.cookie = 'refresh_token=; Path=/; Max-Age=0; Secure; SameSite=Lax';
       setUser(null);
       setIsAuthenticated(false);
     }
