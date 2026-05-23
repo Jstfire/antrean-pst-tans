@@ -348,6 +348,24 @@
 - Build/lint success. Deploy Cloudflare Workers version `61dc14df-8dbf-4edc-b8cb-a5b5b9f1775e`.
    349|- Live QA: header berada di atas iframe, terpisah jelas, tidak menimpa video.
 
+## 2026-05-23 05:10 UTC — Dashboard Auth Guard Regression Fix
+
+**Deploy:** `5d04fddf-480a-4b2a-aac1-a60fafd89b88`
+
+- Finding: after logout, direct navigation to `/dashboard/analytics` still rendered protected dashboard shell as Petugas even though cookies/storage were cleared.
+- Root cause: `src/routes/dashboard.tsx` wrapped dashboard children directly without checking `AuthProvider` state.
+- Fix: `src/routes/dashboard.tsx` now uses `useAuth()` + `createEffect()` + `useNavigate()` to redirect unauthenticated users to `/`.
+- Validation: no-auth `/dashboard/analytics?v=5d04fddf` redirects to `/`, body shows login form, `hasMain=false`, cookies empty, storage clean except theme.
+
+## 2026-05-23 05:25 UTC — Analytics Header Responsive Control Polish
+
+**Deploy:** `71f5f9a3-dd87-4cc2-98d5-3a8d5216ae62`
+
+- `src/routes/dashboard/analytics.tsx`: period/year Select controls separated into responsive grid with explicit gap.
+- Export/action buttons now use mobile-safe widths (`Perbarui Data` full-width below `sm`, CSV/JSON flex evenly below `sm`).
+- `bunx tsc --noEmit && bun run lint` passed; build/deploy passed.
+- Authenticated screenshot QA is queued because the new dashboard auth guard correctly blocks protected routes without fresh credentials/session.
+
 ## Key Files Changed (from 08-FILES-CHANGED.md)
 
 - `src/components/layout/sidebar.tsx` — dark active shadow, glow fix
