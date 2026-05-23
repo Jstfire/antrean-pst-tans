@@ -47,7 +47,7 @@ export default function LoginPage() {
       <Meta name="twitter:card" content="summary" />
       <Meta name="twitter:title" content={`${APP_NAME} ${ORG_FULL}`} />
       <Meta name="twitter:description" content="Sistem manajemen antrean layanan PST untuk pelayanan publik yang lebih tertib dan terukur." />
-      <div class="relative flex h-screen w-full items-center justify-center bg-background px-4">
+      <div class="relative flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-background px-4 py-8">
         <button
           type="button"
           onClick={toggleTheme}
@@ -60,6 +60,21 @@ export default function LoginPage() {
           </Show>
         </button>
 
+        <section class="w-full max-w-[54rem] rounded-2xl border border-input/80 bg-card px-4 py-3">
+          <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div class="min-w-0 md:max-w-[22rem]">
+              <p class="text-sm font-semibold text-foreground">Sistem Antrean PST BPS Kabupaten Buton Selatan</p>
+              <p class="mt-1 text-xs leading-relaxed text-muted-foreground">Mengelola antrean layanan, display publik, survei kepuasan, dan evaluasi kinerja petugas.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs text-muted-foreground md:justify-end">
+              <span class="rounded-lg border border-input/70 bg-background px-3 py-2">Antrean real-time</span>
+              <span class="rounded-lg border border-input/70 bg-background px-3 py-2">Display TV lobby</span>
+              <span class="rounded-lg border border-input/70 bg-background px-3 py-2">SKD digital</span>
+              <span class="rounded-lg border border-input/70 bg-background px-3 py-2">Analitik layanan</span>
+            </div>
+          </div>
+        </section>
+
         <div class="w-full max-w-[26rem]">
           <Card class="shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
             <CardHeader class="space-y-4 pb-5 text-center">
@@ -69,18 +84,8 @@ export default function LoginPage() {
               </div>
               <CardTitle class="sr-only">{APP_NAME}</CardTitle>
               <CardDescription class="text-[0.8125rem] leading-relaxed">{ORG_FULL}</CardDescription>
-              <div class="mx-auto max-w-sm rounded-xl border border-input/80 bg-muted/40 px-4 py-3 text-left">
-                <p class="text-sm font-semibold text-foreground">Sistem Antrean PST BPS Kabupaten Buton Selatan</p>
-                <p class="mt-1 text-xs leading-relaxed text-muted-foreground">Mengelola antrean layanan, display publik, survei kepuasan, dan evaluasi kinerja petugas dalam satu dashboard.</p>
-              </div>
             </CardHeader>
             <CardContent class="pb-5">
-              <div class="mb-5 grid grid-cols-1 gap-2 text-xs text-muted-foreground sm:grid-cols-2">
-                <div class="rounded-lg border border-input/70 bg-card px-3 py-2">Antrean real-time</div>
-                <div class="rounded-lg border border-input/70 bg-card px-3 py-2">Display TV lobby</div>
-                <div class="rounded-lg border border-input/70 bg-card px-3 py-2">SKD digital</div>
-                <div class="rounded-lg border border-input/70 bg-card px-3 py-2">Analitik layanan</div>
-              </div>
               <form onSubmit={handleSubmit} class="space-y-4">
                 <Input
                   id="username"
