@@ -40,7 +40,7 @@ export default function LoginPage() {
     <>
       <Title>Login - {APP_NAME}</Title>
       <Meta name="description" content={`Login ke ${APP_NAME} ${ORG_FULL}. Sistem manajemen antrean layanan PST.`} />
-      <div class="relative grid min-h-screen w-full overflow-hidden bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.24),transparent_30rem),linear-gradient(135deg,#FFF8F1_0%,#FFEFE0_48%,#FFD9BA_100%)] px-4 py-8 dark:bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.16),transparent_30rem),linear-gradient(135deg,#100B08_0%,#1A120E_52%,#2B1A10_100%)] lg:grid-cols-[1.08fr_0.92fr] lg:px-10">
+      <div class="relative grid min-h-screen w-full overflow-hidden bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.24),transparent_30rem),linear-gradient(135deg,#FFF8F1_0%,#FFEFE0_48%,#FFD9BA_100%)] px-4 py-8 dark:bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.16),transparent_30rem),linear-gradient(135deg,#100B08_0%,#1A120E_52%,#2B1A10_100%)] lg:grid-cols-2 lg:gap-6 lg:px-8">
         <div class="pointer-events-none absolute -right-20 top-16 h-80 w-80 rounded-full bg-[#F79039]/20 blur-3xl" />
         <button
           type="button"
@@ -54,8 +54,8 @@ export default function LoginPage() {
           </Show>
         </button>
 
-        <section class="relative flex flex-col justify-center py-8 lg:py-0">
-          <div class="max-w-2xl pl-6">
+        <section aria-label="Informasi sistem" class="relative flex flex-col justify-center px-4 py-8 lg:px-8 lg:py-0">
+          <div class="max-w-xl">
             <div class="mb-7 max-w-[10rem] rounded-2xl border border-[#F0C6A4]/70 bg-white/70 px-5 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
               <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
               <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
@@ -70,7 +70,7 @@ export default function LoginPage() {
                 </div>
                 <div>
                   <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Multi-Role</p>
-                  <p class="mt-0.5 text-xs leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Akses SUPERADMIN, Admin, dan Petugas dengan izin berbeda</p>
+                  <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Akses SUPERADMIN, Admin, dan Petugas dengan izin berbeda</p>
                 </div>
               </div>
               <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
@@ -79,7 +79,7 @@ export default function LoginPage() {
                 </div>
                 <div>
                   <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Display TV</p>
-                  <p class="mt-0.5 text-xs leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Tampilan antrean real-time untuk TV lobby dengan video informasi</p>
+                  <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Tampilan antrean real-time untuk TV lobby dengan video informasi</p>
                 </div>
               </div>
               <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
@@ -88,7 +88,7 @@ export default function LoginPage() {
                 </div>
                 <div>
                   <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">SKD Digital</p>
-                  <p class="mt-0.5 text-xs leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Survei Kepuasan Digital terintegrasi dengan QR Code</p>
+                  <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Survei Kepuasan Digital terintegrasi dengan QR Code</p>
                 </div>
               </div>
               <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
@@ -97,7 +97,7 @@ export default function LoginPage() {
                 </div>
                 <div>
                   <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Analitik</p>
-                  <p class="mt-0.5 text-xs leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Grafik dan statistik kunjungan harian hingga tahunan</p>
+                  <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Grafik dan statistik kunjungan harian hingga tahunan</p>
                 </div>
               </div>
             </div>

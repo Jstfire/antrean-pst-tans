@@ -420,7 +420,7 @@ export default function QueueDisplay() {
               <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle class="text-3xl font-extrabold tracking-[-0.035em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</CardTitle>
+                  <h3 class="text-4xl font-black leading-snug tracking-[-0.04em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</h3>
                   <CardDescription class="text-xs">Antrean yang akan dilayani selanjutnya</CardDescription>
                 </div>
                 <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">NEXT</span>
@@ -464,7 +464,7 @@ export default function QueueDisplay() {
               <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle class="text-3xl font-extrabold tracking-[-0.035em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</CardTitle>
+                  <h3 class="text-4xl font-black leading-snug tracking-[-0.04em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</h3>
                   <CardDescription class="text-xs">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
                 </div>
                 <span class="inline-flex items-center gap-2 rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">
