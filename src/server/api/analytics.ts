@@ -102,16 +102,56 @@ async function fetchQueuesFrom(startIso?: string, endIso?: string) {
   return await res.json() as Array<Record<string, unknown>>;
 }
 
+function getAuthSupabaseUrl(): string | null {
+  return getRuntimeEnv().SUPABASE_URL ?? null;
+}
+
+function authRestHeaders(): Record<string, string> | null {
+  const key = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return null;
+  return { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' };
+}
+
+function pickEmployeeName(row: Record<string, unknown> | undefined): string | null {
+  if (!row) return null;
+  const candidates = [row.nama_pegawai, row.nama_lengkap, row.nama, row.name, row.full_name, row.fullName];
+  for (const value of candidates) {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return null;
+}
+
+async function resolveEmployeeName(username: string | null | undefined): Promise<string | null> {
+  const authUrl = getAuthSupabaseUrl();
+  const headers = authRestHeaders();
+  const normalized = username?.trim();
+  if (!authUrl || !headers || !normalized) return null;
+  try {
+    const accountRes = await fetch(`${authUrl}/rest/v1/akun_pengguna?username=eq.${encodeURIComponent(normalized)}&select=pegawai_id&limit=1`, { headers });
+    const accounts = accountRes.ok ? (await accountRes.json() as Array<{ pegawai_id?: string | null }>) : [];
+    const pegawaiId = accounts[0]?.pegawai_id?.trim();
+    if (!pegawaiId) return null;
+    const pegawaiRes = await fetch(`${authUrl}/rest/v1/mst_pegawai?or=(nip_baru.eq.${encodeURIComponent(pegawaiId)},nip_lama.eq.${encodeURIComponent(pegawaiId)})&select=*&limit=1`, { headers });
+    const rows = pegawaiRes.ok ? (await pegawaiRes.json() as Array<Record<string, unknown>>) : [];
+    return pickEmployeeName(rows[0]);
+  } catch {
+    return null;
+  }
+}
+
 async function fetchNameMap(table: 'Service' | 'User', ids: string[]): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   if (ids.length === 0) return map;
   const url = getAppSupabaseUrl();
   const headers = restHeaders();
   const orQuery = ids.map((id) => `id.eq.${id}`).join(',');
-  const res = await fetch(`${url}/rest/v1/${table}?select=id,name&or=(${orQuery})`, { headers });
+  const select = table === 'User' ? 'id,name,username' : 'id,name';
+  const res = await fetch(`${url}/rest/v1/${table}?select=${select}&or=(${orQuery})`, { headers });
   if (!res.ok) return map;
-  const rows = await res.json() as Array<{ id: string; name: string }>;
-  rows.forEach((r) => map.set(r.id, r.name));
+  const rows = await res.json() as Array<{ id: string; name: string; username?: string | null }>;
+  await Promise.all(rows.map(async (r) => {
+    map.set(r.id, table === 'User' ? ((await resolveEmployeeName(r.username)) ?? r.name) : r.name);
+  }));
   return map;
 }
 

@@ -75,7 +75,7 @@ type AppAdminRow = { id: string; name: string | null; username: string | null };
 
 function pickEmployeeName(row: Record<string, unknown> | undefined): string | null {
   if (!row) return null;
-  const candidates = [row.nama_lengkap, row.nama_pegawai, row.nama, row.name, row.full_name, row.fullName];
+  const candidates = [row.nama_pegawai, row.nama_lengkap, row.nama, row.name, row.full_name, row.fullName];
   for (const value of candidates) {
     if (typeof value === 'string' && value.trim()) return value.trim();
   }
@@ -84,19 +84,28 @@ function pickEmployeeName(row: Record<string, unknown> | undefined): string | nu
 
 async function getEmployeeNamesByUsername(usernames: string[]): Promise<Map<string, string>> {
   const result = new Map<string, string>();
-  const uniqueUsernames = Array.from(new Set(usernames.filter(Boolean)));
+  const uniqueUsernames = Array.from(new Set(usernames.map((u) => u.trim()).filter(Boolean)));
   const authUrl = getAuthSupabaseUrl();
   const headers = authRestHeaders();
   if (!authUrl || !headers || uniqueUsernames.length === 0) return result;
 
   await Promise.all(uniqueUsernames.map(async (username) => {
     try {
-      const res = await fetch(
-        `${authUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(username)}&select=*&limit=1`,
+      const accountRes = await fetch(
+        `${authUrl}/rest/v1/akun_pengguna?username=eq.${encodeURIComponent(username)}&select=pegawai_id&limit=1`,
         { headers }
       );
-      if (!res.ok) return;
-      const rows = (await res.json()) as Array<Record<string, unknown>>;
+      if (!accountRes.ok) return;
+      const accounts = (await accountRes.json()) as Array<{ pegawai_id?: string | null }>;
+      const pegawaiId = accounts[0]?.pegawai_id?.trim();
+      if (!pegawaiId) return;
+
+      const pegawaiRes = await fetch(
+        `${authUrl}/rest/v1/mst_pegawai?or=(nip_baru.eq.${encodeURIComponent(pegawaiId)},nip_lama.eq.${encodeURIComponent(pegawaiId)})&select=*&limit=1`,
+        { headers }
+      );
+      if (!pegawaiRes.ok) return;
+      const rows = (await pegawaiRes.json()) as Array<Record<string, unknown>>;
       const employeeName = pickEmployeeName(rows[0]);
       if (employeeName) result.set(username, employeeName);
     } catch {
@@ -154,7 +163,7 @@ export async function getQueues(filters?: QueueFilters): Promise<QueueItem[]> {
   params.set('order', 'createdAt.desc');
 
   if (filters?.status) {
-    params.append('status', `eq.${encodeURIComponent(filters.status)}`);
+    params.append('status', `eq.${filters.status}`);
   }
   if (filters?.serviceId) {
     params.append('serviceId', `eq.${encodeURIComponent(filters.serviceId)}`);
@@ -164,11 +173,11 @@ export async function getQueues(filters?: QueueFilters): Promise<QueueItem[]> {
   }
   if (filters?.dateFrom) {
     const from = new Date(filters.dateFrom).toISOString();
-    params.append('createdAt', `gte.${encodeURIComponent(from)}`);
+    params.append('createdAt', `gte.${from}`);
   }
   if (filters?.dateTo) {
     const to = new Date(filters.dateTo).toISOString();
-    params.append('createdAt', `lt.${encodeURIComponent(to)}`);
+    params.append('createdAt', `lt.${to}`);
   }
 
   const res = await fetch(`${url}/rest/v1/Queue?${params.toString()}`, { headers });
@@ -355,9 +364,17 @@ export async function getQueueDisplayAdmins(): Promise<QueueDisplayAdmin[]> {
   const url = getAppSupabaseUrl();
   const headers = restHeaders();
   const res = await fetch(
-    `${url}/rest/v1/User?select=id,name,role&or=(role.eq.ADMIN,role.eq.SUPERADMIN)&order=role.asc,name.asc`,
+    `${url}/rest/v1/User?select=id,name,username,role&or=(role.eq.ADMIN,role.eq.SUPERADMIN)&order=role.asc,name.asc`,
     { headers }
   );
   if (!res.ok) return [];
-  return (await res.json()) as QueueDisplayAdmin[];
+  const rows = (await res.json()) as Array<QueueDisplayAdmin & { username?: string | null }>;
+  const employeeNames = await getEmployeeNamesByUsername(
+    rows.map((row) => row.username).filter((username): username is string => Boolean(username))
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    name: employeeNames.get(row.username ?? '') ?? row.name,
+    role: row.role,
+  }));
 }

@@ -489,23 +489,25 @@ export default function QueueDisplay() {
                   <For each={servingQueues()}>
                     {(queue) => (
                       <div class="flex h-full w-full flex-col justify-center rounded-[1.35rem] border-2 border-[#E7B78D]/80 bg-white/88 px-6 py-5 shadow-[0_18px_54px_-42px_rgba(92,44,12,0.72)] dark:border-white/10 dark:bg-white/[0.06]">
-                        <div class="flex items-start justify-between gap-5">
-                          <div>
-                            <p class="text-base text-muted-foreground">Nomor Antrean</p>
-                            <p class="text-5xl font-black tracking-[-0.05em] md:text-7xl">
-                              {queue.queueNumber}-{formatQueueTime(queue.createdAt)}
-                            </p>
-                            <div class="mt-3">{queueTypeBadge(queue.queueType)}</div>
-                            <div class="mt-4 rounded-[1.25rem] border border-[#F0C6A4]/90 bg-[#FFF4EA]/92 px-4 py-3 text-[#3B2417] shadow-inner dark:border-white/10 dark:bg-white/[0.07] dark:text-[#FFF1E6]">
-                              <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#9A4E1E] dark:text-[#F6C39C]">Dilayani oleh</p>
-                              <p class="mt-1 text-2xl font-black leading-tight tracking-[-0.03em] md:text-3xl">
-                                {queue.adminName || 'Petugas PST'}
+                        <div class="flex flex-col gap-4">
+                          <div class="flex items-start justify-between gap-5">
+                            <div>
+                              <p class="text-base text-muted-foreground">Nomor Antrean</p>
+                              <p class="text-5xl font-black tracking-[-0.05em] md:text-7xl">
+                                {queue.queueNumber}-{formatQueueTime(queue.createdAt)}
                               </p>
+                              <div class="mt-3">{queueTypeBadge(queue.queueType)}</div>
+                            </div>
+                            <div class="text-right">
+                              <p class="text-xl text-muted-foreground">Layanan</p>
+                              <p class="mt-1 text-xl font-medium">{queue.serviceName}</p>
                             </div>
                           </div>
-                          <div class="text-right">
-                            <p class="text-xl text-muted-foreground">Layanan</p>
-                            <p class="mt-1 text-xl font-medium">{queue.serviceName}</p>
+                          <div class="flex w-full flex-row flex-wrap items-baseline gap-x-3 gap-y-1 text-[#5B3521] dark:text-[#FFE1CC]">
+                            <span class="shrink-0 text-xs font-semibold uppercase tracking-[0.14em] text-[#9A4E1E] dark:text-[#F6C39C]">Dilayani oleh</span>
+                            <span class="min-w-0 flex-1 text-xl font-normal leading-tight tracking-[-0.01em] md:text-2xl">
+                              {queue.adminName || 'Petugas PST'}
+                            </span>
                           </div>
                         </div>
                       </div>

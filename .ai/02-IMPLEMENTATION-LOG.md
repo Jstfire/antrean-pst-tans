@@ -421,6 +421,28 @@
 
 
 
+
+## 2026-05-23 12:20 WITA — Queue Display Names/Period/Layout Fix
+
+**Deploy:** `59b3c815-b1b9-47a4-a660-4b2e86fb8198`
+
+Perbaikan:
+- Queue display tidak lagi memakai `User.name`/username mentah untuk nama petugas. Resolver sekarang membaca DB induk via `akun_pengguna.username -> akun_pengguna.pegawai_id -> mst_pegawai.nip_baru/nip_lama` dan mengambil nama resmi pegawai.
+- Pattern serupa ikut diperbaiki pada API antrean, visitor, analytics, dan service ratings agar menu lain yang menampilkan nama admin/petugas tidak jatuh ke username bila data induk tersedia.
+- Bug filter `Minggu Ini`/`Bulan Ini` diperbaiki: parameter PostgREST `createdAt=gte/lt` tidak lagi di-double-encode (`:` tidak menjadi `%253A`), sehingga antrean 2 hari lalu muncul pada rentang minggu/bulan.
+- Tampilan `Dilayani oleh` pada queue display dibuat horizontal/full-width di dalam kartu, nama petugas diturunkan dari font-bold ke `font-normal`.
+
+Validasi:
+- `bunx tsc --noEmit` pass.
+- `bun run lint` pass.
+- `bun run build` pass.
+- Deploy Cloudflare Workers sukses.
+- Browser QA produksi `/queue-display?v=6997dc79`: filter `Minggu Ini` menampilkan antrean lama (contoh 19/05), dan nama petugas berubah dari `ahnaf.raes` menjadi `Muhammad Ahnaf Raes, S.Tr.Stat.`.
+
+Catatan DB:
+- Query DB induk hanya read-only; tidak ada perubahan schema/data.
+- Secret tetap tidak dicatat.
+
 ## 2026-05-23 06:35 UTC — Employee Identity Root-Cause Fix + Sidebar Logo Restore
 
 **Deploy:** `96d26baa-4042-4423-91e1-61ba425ff4f8`

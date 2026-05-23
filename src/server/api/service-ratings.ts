@@ -207,24 +207,47 @@ export async function getAllAdminRatingStats(): Promise<ApiResponse<{
   }
 
   const employeeNameMap = new Map<string, string | null>();
-  const uniqueUsernames = Array.from(new Set(Array.from(adminMap.keys()).filter(Boolean)));
+  const adminIds = Array.from(new Set(Array.from(adminMap.keys()).filter(Boolean)));
+  const appUrl = getAppSupabaseUrl();
+  const appHeaders = restHeaders();
   const authUrl = getAuthSupabaseUrl();
-  const headers: Record<string, string> = {
+  const authHeaders: Record<string, string> = {
     apikey: getAuthSupabaseKey(),
     Authorization: `Bearer ${getAuthSupabaseKey()}`,
     Accept: 'application/json',
   };
 
-  await Promise.all(uniqueUsernames.map(async (username) => {
+  const userRows = await Promise.all(adminIds.map(async (adminId) => {
+    const res = await fetch(`${appUrl}/rest/v1/User?id=eq.${encodeURIComponent(adminId)}&select=id,name,username&limit=1`, { headers: appHeaders });
+    const rows = res.ok ? (await res.json() as Array<{ id: string; name: string | null; username: string | null }>) : [];
+    return rows[0] ?? { id: adminId, name: null, username: null };
+  }));
+
+  await Promise.all(userRows.map(async (user) => {
+    const username = user.username?.trim();
+    if (!username) {
+      employeeNameMap.set(user.id, user.name ?? null);
+      return;
+    }
     try {
-      const res = await fetch(
-        `${authUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(username)}&select=*&limit=1`,
-        { headers },
+      const accountRes = await fetch(
+        `${authUrl}/rest/v1/akun_pengguna?username=eq.${encodeURIComponent(username)}&select=pegawai_id&limit=1`,
+        { headers: authHeaders },
       );
-      const rows = res.ok ? (await res.json() as Array<Record<string, unknown>>) : [];
-      employeeNameMap.set(username, pickEmployeeName(rows[0]) ?? null);
+      const accounts = accountRes.ok ? (await accountRes.json() as Array<{ pegawai_id?: string | null }>) : [];
+      const pegawaiId = accounts[0]?.pegawai_id?.trim();
+      if (!pegawaiId) {
+        employeeNameMap.set(user.id, user.name ?? null);
+        return;
+      }
+      const pegawaiRes = await fetch(
+        `${authUrl}/rest/v1/mst_pegawai?or=(nip_baru.eq.${encodeURIComponent(pegawaiId)},nip_lama.eq.${encodeURIComponent(pegawaiId)})&select=*&limit=1`,
+        { headers: authHeaders },
+      );
+      const rows = pegawaiRes.ok ? (await pegawaiRes.json() as Array<Record<string, unknown>>) : [];
+      employeeNameMap.set(user.id, pickEmployeeName(rows[0]) ?? user.name ?? null);
     } catch {
-      employeeNameMap.set(username, null);
+      employeeNameMap.set(user.id, user.name ?? null);
     }
   }));
 
