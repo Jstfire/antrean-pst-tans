@@ -420,7 +420,7 @@ export default function QueueDisplay() {
               <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle class="text-2xl font-bold tracking-[-0.025em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</CardTitle>
+                  <CardTitle class="text-3xl font-extrabold tracking-[-0.035em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</CardTitle>
                   <CardDescription class="text-xs">Antrean yang akan dilayani selanjutnya</CardDescription>
                 </div>
                 <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">NEXT</span>
@@ -464,7 +464,7 @@ export default function QueueDisplay() {
               <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle class="text-2xl font-bold tracking-[-0.025em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</CardTitle>
+                  <CardTitle class="text-3xl font-extrabold tracking-[-0.035em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</CardTitle>
                   <CardDescription class="text-xs">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
                 </div>
                 <span class="inline-flex items-center gap-2 rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">
@@ -489,7 +489,7 @@ export default function QueueDisplay() {
                   <For each={servingQueues()}>
                     {(queue) => (
                       <div class="flex h-full w-full flex-col justify-center rounded-lg border px-4 py-3">
-                        <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-3">
                           <div class="flex items-start justify-between gap-5">
                             <div>
                               <p class="text-base text-muted-foreground">Nomor Antrean</p>
@@ -498,16 +498,14 @@ export default function QueueDisplay() {
                               </p>
                               <div class="mt-3">{queueTypeBadge(queue.queueType)}</div>
                             </div>
-                            <div class="text-right">
+                            <div class="max-w-[48%] text-right">
                               <p class="text-xl text-muted-foreground">Layanan</p>
                               <p class="mt-1 text-xl font-medium">{queue.serviceName}</p>
+                              <p class="mt-3 text-base text-muted-foreground">Dilayani oleh</p>
+                              <p class="mt-1 text-xl font-medium leading-tight tracking-[-0.01em]">
+                                {queue.adminName || 'Petugas PST'}
+                              </p>
                             </div>
-                          </div>
-                          <div class="flex w-full flex-row flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-[#EBC7A8]/70 pt-3 text-[#5B3521] dark:border-white/10 dark:text-[#FFE1CC]">
-                            <span class="shrink-0 text-base text-muted-foreground">Dilayani oleh</span>
-                            <span class="min-w-0 flex-1 text-xl font-medium leading-tight tracking-[-0.01em] md:text-2xl">
-                              {queue.adminName || 'Petugas PST'}
-                            </span>
                           </div>
                         </div>
                       </div>
