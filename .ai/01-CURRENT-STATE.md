@@ -1,6 +1,9 @@
 # CURRENT STATE — Live Deployment Status
 
-**Last updated:** 2026-05-23 01:35 UTC  
+**Last updated:** 2026-05-23 04:50 UTC
+
+**Latest deploy:** `1a5e4b00-28bd-460b-afb2-ac694fd2725b` — queue-display responsive header
+**Latest local commit:** `6b4d6f4` (queue-display mobile) + `16c0b68` (wa-bot role guard)
 **Compacted from:** 160 files in original `.ai/` folder
 
 **LATEST DEPLOY: `c277578a-9f62-4c36-9259-ed9811dc6d15` (2026-05-23 01:35 UTC)
