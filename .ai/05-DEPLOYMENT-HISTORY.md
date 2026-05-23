@@ -9,6 +9,7 @@
 | Version | Date | Description |
 |---------|------|-------------|
 | `2f00963` | 2026-05-23 03:35 | UI Showcase checkbox PST theme polish (commit only) |
+| `5d04fddf` | 2026-05-23 05:10 | Dashboard route auth guard / post-logout protected-route redirect fix |
 | `1a5e4b00` | 2026-05-23 04:45 | Queue display responsive header hardening |
 | `08134fdd` | 2026-05-23 04:20 | WA Bot client-side SUPERADMIN role UX guard |
 | `89576f29` | 2026-05-23 03:35 | UI Showcase checkbox PST theme polish (deploy) |
