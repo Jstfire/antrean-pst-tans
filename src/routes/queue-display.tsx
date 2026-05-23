@@ -420,7 +420,7 @@ export default function QueueDisplay() {
               <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle class="text-xl font-semibold tracking-[-0.02em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</CardTitle>
+                  <CardTitle class="text-2xl font-bold tracking-[-0.025em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</CardTitle>
                   <CardDescription class="text-xs">Antrean yang akan dilayani selanjutnya</CardDescription>
                 </div>
                 <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">NEXT</span>
@@ -460,19 +460,19 @@ export default function QueueDisplay() {
             </CardContent>
           </Card>
 
-            <Card class="flex min-h-[12.5rem] flex-col overflow-hidden border-[#B85D22]/70 bg-gradient-to-br from-[#FFF8F2]/94 via-white/82 to-[#FFE4CE]/78 shadow-[0_24px_72px_-50px_rgba(154,5,1,0.8)] dark:border-[#F79039]/35 dark:from-[#2A1A12]/88 dark:via-[#221611]/72 dark:to-[#3A2114]/66 xl:min-h-0">
-              <CardHeader class="border-b border-[#D97935]/45 bg-gradient-to-r from-[#FFF4EA] via-[#FFE8D4] to-[#FFD5B4] py-2.5 text-[#3B2417] dark:border-[#F79039]/25 dark:from-[#3A2114] dark:via-[#4A2614] dark:to-[#5B2916] dark:text-[#FFF1E6]">
+            <Card class="flex min-h-[12.5rem] flex-col overflow-hidden border-[#EBC7A8]/80 bg-white/72 dark:border-white/10 dark:bg-white/[0.045] xl:min-h-0">
+              <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle class="text-xl font-semibold tracking-[-0.02em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</CardTitle>
-                  <CardDescription class="text-xs text-[#7A4A2C] dark:text-[#F7D2B6]">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
+                  <CardTitle class="text-2xl font-bold tracking-[-0.025em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</CardTitle>
+                  <CardDescription class="text-xs">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
                 </div>
-                <span class="inline-flex items-center gap-2 rounded-full border border-[#C96B2C]/35 bg-white/72 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#7A2F12] ring-1 ring-white/60 dark:border-white/15 dark:bg-white/12 dark:text-[#FFE8D4]">
+                <span class="inline-flex items-center gap-2 rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">
                   <span class="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-300" /> Live
                 </span>
               </div>
             </CardHeader>
-              <CardContent class="flex-grow py-3" aria-live="polite" aria-atomic="true">
+              <CardContent class="flex flex-grow items-center justify-center p-3" aria-live="polite" aria-atomic="true">
               <Show
                 when={servingQueues().length > 0}
                 fallback={
@@ -485,7 +485,7 @@ export default function QueueDisplay() {
                   </div>
                 }
               >
-                <div class="flex h-full flex-col justify-center space-y-6">
+                <div class="flex h-full w-full flex-col justify-center space-y-3">
                   <For each={servingQueues()}>
                     {(queue) => (
                       <div class="flex h-full w-full flex-col justify-center rounded-lg border px-4 py-3">
@@ -503,9 +503,9 @@ export default function QueueDisplay() {
                               <p class="mt-1 text-xl font-medium">{queue.serviceName}</p>
                             </div>
                           </div>
-                          <div class="flex w-full flex-row flex-wrap items-baseline gap-x-3 gap-y-1 text-[#5B3521] dark:text-[#FFE1CC]">
-                            <span class="shrink-0 text-xs font-semibold uppercase tracking-[0.14em] text-[#9A4E1E] dark:text-[#F6C39C]">Dilayani oleh</span>
-                            <span class="min-w-0 flex-1 text-xl font-normal leading-tight tracking-[-0.01em] md:text-2xl">
+                          <div class="flex w-full flex-row flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-[#EBC7A8]/70 pt-3 text-[#5B3521] dark:border-white/10 dark:text-[#FFE1CC]">
+                            <span class="shrink-0 text-base text-muted-foreground">Dilayani oleh</span>
+                            <span class="min-w-0 flex-1 text-xl font-medium leading-tight tracking-[-0.01em] md:text-2xl">
                               {queue.adminName || 'Petugas PST'}
                             </span>
                           </div>

@@ -56,3 +56,4 @@
 | `b1b87957` | 2026-05-23 16:50 | Login info/chips dipindah ke bar horizontal terpisah di atas form card |
 | `29d61d50` | 2026-05-23 | Queue display: Sedang Dilayani inner card disederhanakan, title font-size naik/weight turun |
 | `b3231c41` | 2026-05-23 | Root `/` (index.tsx) diganti jadi layout dua kolom: kiri logo+info+keunggulan, kanan form login |
+| `8e7d6ce7` | 2026-05-23 | Queue display: Sedang Dilayani card disamakan visual dengan Antrean Berikutnya; title keduanya text-2xl font-bold; badge Live disamakan; "Dilayani oleh" row pakai border-t separator |
