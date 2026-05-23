@@ -54,7 +54,7 @@ export default function LoginPage() {
           </Show>
         </button>
 
-        <section class="relative hidden items-center lg:flex">
+        <section class="relative flex flex-col justify-center py-8 lg:py-0">
           <div class="max-w-2xl pl-6">
             <div class="mb-7 max-w-[10rem] rounded-2xl border border-[#F0C6A4]/70 bg-white/70 px-5 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
               <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
@@ -104,21 +104,7 @@ export default function LoginPage() {
           </div>
         </section>
 
-        <div class="relative flex w-full flex-col items-center justify-center gap-4">
-          <section class="w-full max-w-[46rem] rounded-2xl border border-[#EED5C2]/80 bg-white/62 px-4 py-3 dark:border-white/10 dark:bg-white/[0.045]">
-            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div class="min-w-0 lg:max-w-[19rem]">
-                <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Sistem Antrean PST BPS Kabupaten Buton Selatan</p>
-                <p class="mt-1 text-xs leading-relaxed text-[#7A5C49] dark:text-[#D9B79E]">Mengelola antrean layanan, display publik, survei kepuasan, dan evaluasi kinerja petugas.</p>
-              </div>
-              <div class="flex flex-wrap gap-2 text-xs text-[#5C3D2A] dark:text-[#D9B79E] lg:justify-end">
-                <span class="rounded-lg border border-[#EED5C2]/70 bg-white/58 px-3 py-2 dark:border-white/10 dark:bg-white/[0.035]">Antrean real-time</span>
-                <span class="rounded-lg border border-[#EED5C2]/70 bg-white/58 px-3 py-2 dark:border-white/10 dark:bg-white/[0.035]">Display TV lobby</span>
-                <span class="rounded-lg border border-[#EED5C2]/70 bg-white/58 px-3 py-2 dark:border-white/10 dark:bg-white/[0.035]">SKD digital</span>
-                <span class="rounded-lg border border-[#EED5C2]/70 bg-white/58 px-3 py-2 dark:border-white/10 dark:bg-white/[0.035]">Analitik layanan</span>
-              </div>
-            </div>
-          </section>
+        <div class="relative flex w-full items-center justify-center">
           <Card class="w-full max-w-[28rem] border-white/80 bg-white/76 shadow-[0_35px_100px_-58px_rgba(92,44,12,0.86)] dark:border-white/10 dark:bg-white/[0.06]">
             <CardHeader class="space-y-4 pb-5 text-center">
               <div class="mx-auto flex w-full max-w-[8.5rem] items-center justify-center">

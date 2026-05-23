@@ -420,7 +420,7 @@ export default function QueueDisplay() {
               <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle class="text-base font-black tracking-[-0.03em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</CardTitle>
+                  <CardTitle class="text-xl font-semibold tracking-[-0.02em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</CardTitle>
                   <CardDescription class="text-xs">Antrean yang akan dilayani selanjutnya</CardDescription>
                 </div>
                 <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">NEXT</span>
@@ -464,7 +464,7 @@ export default function QueueDisplay() {
               <CardHeader class="border-b border-[#D97935]/45 bg-gradient-to-r from-[#FFF4EA] via-[#FFE8D4] to-[#FFD5B4] py-2.5 text-[#3B2417] dark:border-[#F79039]/25 dark:from-[#3A2114] dark:via-[#4A2614] dark:to-[#5B2916] dark:text-[#FFF1E6]">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <CardTitle class="text-lg font-black tracking-[-0.035em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</CardTitle>
+                  <CardTitle class="text-xl font-semibold tracking-[-0.02em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</CardTitle>
                   <CardDescription class="text-xs text-[#7A4A2C] dark:text-[#F7D2B6]">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
                 </div>
                 <span class="inline-flex items-center gap-2 rounded-full border border-[#C96B2C]/35 bg-white/72 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#7A2F12] ring-1 ring-white/60 dark:border-white/15 dark:bg-white/12 dark:text-[#FFE8D4]">
@@ -488,7 +488,7 @@ export default function QueueDisplay() {
                 <div class="flex h-full flex-col justify-center space-y-6">
                   <For each={servingQueues()}>
                     {(queue) => (
-                      <div class="flex h-full w-full flex-col justify-center rounded-[1.35rem] border-2 border-[#E7B78D]/80 bg-white/88 px-6 py-5 shadow-[0_18px_54px_-42px_rgba(92,44,12,0.72)] dark:border-white/10 dark:bg-white/[0.06]">
+                      <div class="flex h-full w-full flex-col justify-center rounded-lg border px-4 py-3">
                         <div class="flex flex-col gap-4">
                           <div class="flex items-start justify-between gap-5">
                             <div>

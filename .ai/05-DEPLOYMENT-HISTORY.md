@@ -54,3 +54,5 @@
 | `ff911600` | 2026-05-23 16:35 | Kelola Admin skeleton guard + centered sidebar branding |
 
 | `b1b87957` | 2026-05-23 16:50 | Login info/chips dipindah ke bar horizontal terpisah di atas form card |
+| `29d61d50` | 2026-05-23 | Queue display: Sedang Dilayani inner card disederhanakan, title font-size naik/weight turun |
+| `b3231c41` | 2026-05-23 | Root `/` (index.tsx) diganti jadi layout dua kolom: kiri logo+info+keunggulan, kanan form login |
