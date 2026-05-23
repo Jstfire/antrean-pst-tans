@@ -176,6 +176,13 @@ export default function StaffPerformance() {
 
   const isSuperadmin = () => auth.user?.role === 'SUPERADMIN';
 
+  const selectedPeriodLabel = () => {
+    const period = selectedPeriod();
+    if (period === 'month') return 'Bulanan';
+    if (period === 'quarter') return 'Triwulan';
+    return 'Tahunan';
+  };
+
   return (
     <>
       <Title>Kinerja Petugas - {APP_SHORT}</Title>
@@ -294,7 +301,7 @@ export default function StaffPerformance() {
             <CardHeader>
               <CardTitle>Statistik Petugas</CardTitle>
               <CardDescription>
-                Rating dan performa per petugas (periode: {selectedPeriod()})
+                Rating dan performa per petugas (periode: {selectedPeriodLabel()})
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -309,10 +316,10 @@ export default function StaffPerformance() {
                 <div class="space-y-4">
                   <For each={stats()}>
                     {(admin) => (
-                      <div class="rounded-lg border p-4">
+                      <div class="rounded-lg border border-input/80 p-4">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                          <div class="flex-1">
-                            <h3 class="font-semibold">{admin.adminName}</h3>
+                          <div class="min-w-0 flex-1">
+                            <h3 class="break-words font-semibold leading-snug">{admin.adminName}</h3>
                             <div class="mt-2 flex flex-wrap items-center gap-3 text-sm sm:gap-4">
                               <div class="flex items-center gap-1">
                                 <Star class="h-4 w-4 fill-yellow-400 text-yellow-400" />
@@ -320,14 +327,14 @@ export default function StaffPerformance() {
                               </div>
                               <Badge variant="secondary">{admin.totalRatings} rating</Badge>
                             </div>
-                            <div class="mt-3 flex gap-1">
+                            <div class="mt-3 grid grid-cols-5 gap-1 sm:gap-2">
                               <For each={[1, 2, 3, 4, 5]}>
                                 {(rating) => {
                                   const dist = admin.ratingDistribution.find((d) => d.rating === rating);
                                   const count = dist?.count || 0;
                                   const percentage = admin.totalRatings > 0 ? (count / admin.totalRatings) * 100 : 0;
                                   return (
-                                    <div class="flex-1">
+                                    <div class="min-w-0">
                                       <div class="mb-1 text-xs text-muted-foreground">{rating}★</div>
                                       <div class="h-2 overflow-hidden rounded-full bg-muted">
                                         <div

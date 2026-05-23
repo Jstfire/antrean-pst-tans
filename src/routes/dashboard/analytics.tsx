@@ -206,6 +206,9 @@ const AnalyticsPage: Component = () => {
     };
   };
 
+  const chartCardClass = 'rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]';
+  const chartBoxClass = 'h-72 min-w-[32rem] sm:min-w-0';
+
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -391,7 +394,7 @@ const AnalyticsPage: Component = () => {
       >
         <div class="grid gap-6 lg:grid-cols-2">
           {/* Bar Chart: Queue per Service */}
-          <Card>
+          <Card class={chartCardClass}>
             <CardHeader>
               <CardTitle class="flex items-center gap-2 text-base font-medium">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V21H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
@@ -399,8 +402,8 @@ const AnalyticsPage: Component = () => {
               </CardTitle>
               <CardDescription class="text-[0.8125rem] leading-relaxed">Persentase pengunjung berdasarkan jenis layanan</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div class="h-64">
+            <CardContent class="overflow-x-auto">
+              <div class={chartBoxClass}>
                 <Show
                   when={serviceChartData().labels.length > 0}
                   fallback={
@@ -416,7 +419,7 @@ const AnalyticsPage: Component = () => {
           </Card>
 
           {/* Pie Chart: Queue Type Distribution */}
-          <Card>
+          <Card class={chartCardClass}>
             <CardHeader>
               <CardTitle class="flex items-center gap-2 text-base font-medium">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
@@ -424,8 +427,8 @@ const AnalyticsPage: Component = () => {
               </CardTitle>
               <CardDescription>Persentase pengunjung berdasarkan tipe antrean (Online/Offline)</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div class="h-64">
+            <CardContent class="overflow-x-auto">
+              <div class="h-72 min-w-[20rem] sm:min-w-0">
                 <Show
                   when={typeChartData().labels.length > 0}
                   fallback={
@@ -441,15 +444,15 @@ const AnalyticsPage: Component = () => {
           </Card>
 
           {/* Line Chart: Daily Trends */}
-          <Card>
+          <Card class={chartCardClass}>
             <CardHeader>
-              <CardTitle>Tren Layanan per Hari</CardTitle>
+              <CardTitle class="text-base font-medium">Tren Layanan per Hari</CardTitle>
               <CardDescription>
                 Jumlah antrean per hari berdasarkan status
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div class="h-64">
+            <CardContent class="overflow-x-auto">
+              <div class={chartBoxClass}>
                 <Show
                   when={trendChartData().labels.length > 0}
                   fallback={
@@ -465,21 +468,21 @@ const AnalyticsPage: Component = () => {
           </Card>
 
           {/* Bar Chart: Admin Performance */}
-          <Card>
+          <Card class={chartCardClass}>
             <CardHeader>
               <CardTitle class="flex items-center gap-2 text-base font-medium">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
-                Kinerja Admin
+                Kinerja Petugas
               </CardTitle>
-              <CardDescription>Jumlah layanan yang diselesaikan per admin</CardDescription>
+              <CardDescription>Jumlah layanan yang diselesaikan per petugas</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div class="h-64">
+            <CardContent class="overflow-x-auto">
+              <div class={chartBoxClass}>
                 <Show
                   when={adminChartData().labels.length > 0}
                   fallback={
                     <div class="flex h-full items-center justify-center text-sm text-muted-foreground">
-                      Tidak ada data kinerja admin
+                      Tidak ada data kinerja petugas
                     </div>
                   }
                 >

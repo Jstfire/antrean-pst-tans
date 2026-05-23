@@ -510,3 +510,22 @@ Catatan DB:
 - Production browser QA `/login` on deploy `6195ba07`: dark mode renders `/antrean_dark.png` in both hero and card; light logo is hidden by theme class.
 - Build/deploy completed with known non-fatal Vinxi/Cloudflare warnings only.
 
+## 2026-05-23 14:25 WITA — Analytics/Staff Performance Lower Section Hardening
+
+**Deploy:** `207e56d8-148e-4f7f-b178-bf65aa34046d`
+
+**Changes:**
+- Analytics lower chart cards now use consistent bordered card styling and taller chart boxes.
+- Analytics bar/line chart containers now have horizontal overflow guards with `min-w` only on narrow screens, preventing label/axis compression on mobile.
+- Analytics wording normalized from `Kinerja Admin` to `Kinerja Petugas` to match app terminology and avoid admin/user-name leakage in UI copy.
+- Staff-performance data rows now use `min-w-0`, `break-words`, consistent borders, and a 5-column rating distribution grid so long official names and rating bars remain mobile-safe.
+- Staff-performance period subtitle now uses Indonesian labels (`Bulanan`, `Triwulan`, `Tahunan`) instead of raw internal keys.
+
+**Validation:**
+- `bunx tsc --noEmit` passed.
+- `bun run lint` passed.
+- Build/deploy succeeded with only known non-fatal Vinxi/Cloudflare warnings.
+- HTTP smoke after deploy returned 200 for `/`, `/dashboard`, `/dashboard/analytics`, `/dashboard/staff-performance`, and `/queue-display`.
+- Browser unauthenticated probe of `/dashboard/analytics?v=207e56d8` redirected to login/root with empty cookies and no auth storage, confirming protected-route guard is still active; authenticated visual QA remains queued until a fresh session/credentials are available.
+
+

@@ -341,3 +341,10 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 - Responsive breakpoints: `sm:`, `md:`, `lg:` throughout ✅
 
 **Conclusion:** No mobile fixes needed. App is fully responsive.
+
+## 2026-05-23 14:25 WITA — Analytics/Staff Lower-Section Source QA
+
+- Source audit verified analytics/staff lower sections render names from API `adminName`; API resolver had already been changed to DB-induk employee names. This batch focused on presentation hardening: mobile-safe chart containers, wording normalization, and staff row wrapping.
+- Live authenticated chart/data-row QA is still pending because the current browser session has no auth cookies/session; direct navigation to protected analytics redirects to login as expected.
+- Public/protected HTTP smoke on deploy `207e56d8` returned 200 for target routes, and unauthenticated browser probe confirmed the dashboard guard redirects to `/`.
+
