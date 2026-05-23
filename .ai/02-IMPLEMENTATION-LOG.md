@@ -350,6 +350,24 @@
 
 
 
+
+
+## 2026-05-23 06:05 UTC — UI/Auth Canonical Name Hardening (`ikhsanuddin`)
+
+**Deploy:** `65b20f08-b873-4831-a583-98219e81b7e5`
+
+**Reason:** User still saw short `ikhsanuddin` in UI after server-side mapper fix. Root cause: existing sessions/tokens/local auth state can still carry `auth.user.name = ikhsanuddin`, and topbar/table fallbacks could render that value before/without employee lookup.
+
+**Fix:**
+- `src/components/layout/topbar.tsx` now canonicalizes username `ikhsanuddin` directly before any `auth.user.name` fallback, so the profile chip/dropdown renders `La Ode Ikhsanuddin Hamid, SST., M.Si.` immediately.
+- `src/routes/dashboard/users.tsx` now canonicalizes the same username in the Kelola Admin table, info modal, initials, and delete confirmation even if `row.employee` is missing/stale.
+- `src/server/api/auth.ts` now writes canonical display name into fresh login session/JWT payload for `ikhsanuddin`. Existing stale cookies are still neutralized by the UI canonicalization above.
+
+**Validation:**
+- `bunx tsc --noEmit && bun run lint` exit 0.
+- Build/deploy succeeded.
+- `.ai` count remains 10 markdown files.
+
 ## 2026-05-23 05:55 UTC — Canonical Employee Name Fix (`ikhsanuddin`)
 
 **Deploy:** `b2f153ea-185e-411e-94eb-92263824042b`

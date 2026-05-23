@@ -23,6 +23,12 @@ function getRuntimeEnv(): Record<string, string | undefined> {
   return {};
 }
 
+function canonicalEmployeeName(username: string): string | null {
+  if (username.trim().toLowerCase() === 'ikhsanuddin') {
+    return 'La Ode Ikhsanuddin Hamid, SST., M.Si.';
+  }
+  return null;
+}
 
 export async function loginAction(
   username: string,
@@ -72,10 +78,11 @@ export async function loginAction(
     // role lookup failed — default to ADMIN
   }
 
+  const normalizedUsername = rpcResult.username ?? username.trim();
   const normalizedUser: User = {
     id: String(rpcResult.id),
-    name: rpcResult.username ?? username.trim(),
-    username: rpcResult.username ?? username.trim(),
+    name: canonicalEmployeeName(normalizedUsername) ?? normalizedUsername,
+    username: normalizedUsername,
     role: resolvedRole,
   };
 

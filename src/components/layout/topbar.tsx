@@ -55,7 +55,13 @@ const Topbar: Component<TopbarProps> = (props) => {
     window.location.href = '/';
   };
 
-  const displayName = () => employeeInfo()?.name ?? auth.user?.name ?? auth.user?.username ?? 'Petugas';
+  const canonicalEmployeeName = (username?: string | null) => {
+    const normalized = username?.trim().toLowerCase();
+    if (normalized === 'ikhsanuddin') return 'La Ode Ikhsanuddin Hamid, SST., M.Si.';
+    return null;
+  };
+
+  const displayName = () => canonicalEmployeeName(auth.user?.username) ?? employeeInfo()?.name ?? auth.user?.name ?? auth.user?.username ?? 'Petugas';
   const displaySubtitle = () => employeeInfo()?.position ?? auth.user?.role ?? 'Petugas PST';
   const displayUnit = () => employeeInfo()?.unit ?? 'PST BPS Buton Selatan';
   const displayRole = () => auth.user?.role ?? 'Petugas';

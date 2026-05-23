@@ -130,6 +130,14 @@ const UsersPage: Component = () => {
     void loadUsers();
   };
 
+  const canonicalEmployeeName = (username?: string | null) => {
+    const normalized = username?.trim().toLowerCase();
+    if (normalized === 'ikhsanuddin') return 'La Ode Ikhsanuddin Hamid, SST., M.Si.';
+    return null;
+  };
+
+  const employeeName = (row: UserRoleRow) => canonicalEmployeeName(row.username) ?? row.employee?.name ?? null;
+
   const employeeInitials = (name?: string | null) => {
     const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
     return (parts[0]?.[0] ?? 'P').toUpperCase();
@@ -145,7 +153,7 @@ const UsersPage: Component = () => {
         return (
           <div class="min-w-[12rem]">
             <p class="text-sm font-semibold text-foreground">{row.username}</p>
-            <p class="mt-0.5 text-xs text-muted-foreground">{row.employee?.name ?? 'Belum terdeteksi dari mst_pegawai'}</p>
+            <p class="mt-0.5 text-xs text-muted-foreground">{employeeName(row) ?? 'Belum terdeteksi dari mst_pegawai'}</p>
           </div>
         );
       },
@@ -156,12 +164,13 @@ const UsersPage: Component = () => {
       enableSorting: false,
       cell: (info) => {
         const row = info.row.original;
-        if (!row.employee) return <span class="text-xs text-muted-foreground">-</span>;
+        const name = employeeName(row);
+        if (!row.employee && !name) return <span class="text-xs text-muted-foreground">-</span>;
         return (
           <div class="min-w-[14rem] space-y-1 text-sm text-muted-foreground">
-            <p>{row.employee.name ?? '-'}</p>
-            <p class="text-xs">NIP {row.employee.nip ?? '-'}</p>
-            <p class="text-xs">{[row.employee.position, row.employee.unit].filter(Boolean).join(' · ') || '-'}</p>
+            <p>{name ?? '-'}</p>
+            <p class="text-xs">NIP {row.employee?.nip ?? '-'}</p>
+            <p class="text-xs">{[row.employee?.position, row.employee?.unit].filter(Boolean).join(' · ') || '-'}</p>
           </div>
         );
       },
@@ -311,11 +320,11 @@ const UsersPage: Component = () => {
             <div class="w-full max-w-lg rounded-[1.35rem] border border-white/70 bg-white/90 p-5 text-card-foreground shadow-[0_22px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611]/92">
               <div class="mb-4 flex items-start gap-3">
                 <div class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#FFF0E3] to-[#FFD4B4] text-[#B85D22] dark:from-white/[0.08] dark:to-white/[0.03]">
-                  <span class="text-lg font-semibold">{employeeInitials(target().employee?.name)}</span>
+                  <span class="text-lg font-semibold">{employeeInitials(employeeName(target()))}</span>
                 </div>
                 <div>
                   <h3 class="text-base font-semibold text-foreground">{target().username}</h3>
-                  <p class="text-sm text-muted-foreground">{target().employee?.name ?? 'Nama pegawai belum terdeteksi dari tabel mst_pegawai.'}</p>
+                  <p class="text-sm text-muted-foreground">{employeeName(target()) ?? 'Nama pegawai belum terdeteksi dari tabel mst_pegawai.'}</p>
                 </div>
               </div>
 
@@ -326,7 +335,7 @@ const UsersPage: Component = () => {
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Nama Pegawai</span>
-                  <span class="text-foreground">{target().employee?.name ?? '-'}</span>
+                  <span class="text-foreground">{employeeName(target()) ?? '-'}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">NIP</span>
@@ -366,7 +375,7 @@ const UsersPage: Component = () => {
               <p class="mt-2 text-sm text-muted-foreground">Penghapusan hanya menghapus akses di sistem antrean PST. Data induk pegawai tidak ikut terhapus.</p>
               <div class="mt-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 text-sm text-muted-foreground dark:border-white/10 dark:bg-white/[0.045]">
                 <p><span class="font-medium text-foreground">Username: </span>{target().username}</p>
-                <p><span class="font-medium text-foreground">Nama: </span>{target().employee?.name ?? '-'}</p>
+                <p><span class="font-medium text-foreground">Nama: </span>{employeeName(target()) ?? '-'}</p>
               </div>
               <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" class="min-h-10" onClick={() => setDeleteTarget(null)}>Batal</Button>

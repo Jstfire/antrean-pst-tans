@@ -9,6 +9,7 @@
 | Version | Date | Description |
 |---------|------|-------------|
 | `2f00963` | 2026-05-23 03:35 | UI Showcase checkbox PST theme polish (commit only) |
+| `65b20f08` | 2026-05-23 06:05 | UI/auth canonical name hardening for `ikhsanuddin` |
 | `b2f153ea` | 2026-05-23 05:55 | Canonical employee display name fix for `ikhsanuddin` |
 | `71f5f9a3` | 2026-05-23 05:25 | Analytics header responsive Select/action control polish |
 | `5d04fddf` | 2026-05-23 05:10 | Dashboard route auth guard / post-logout protected-route redirect fix |
