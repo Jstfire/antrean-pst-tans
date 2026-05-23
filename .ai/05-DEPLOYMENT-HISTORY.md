@@ -8,6 +8,7 @@
 
 | Version | Date | Description |
 |---------|------|-------------|
+| `7faf03ae` | 2026-05-23 03:20 | Shared disabled button visual state polish after visitor tracking QA |
 | `0b71b442` | 2026-05-23 03:00 | Kelola Video badge normalization + source QA sweep |
 | `49a9964f` | 2026-05-23 02:45 | Notifications badge localization: Pusat Notifikasi |
 | `e3010610` | 2026-05-23 02:05 | Sidebar active dark fix, employee fallback, admin skeleton fix, DataTable polish, login system info |
