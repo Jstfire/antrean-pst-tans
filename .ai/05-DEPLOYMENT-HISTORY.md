@@ -8,6 +8,7 @@
 
 | Version | Date | Description |
 |---------|------|-------------|
+| `89576f29` | 2026-05-23 03:35 | UI Showcase checkbox PST theme polish |
 | `7faf03ae` | 2026-05-23 03:20 | Shared disabled button visual state polish after visitor tracking QA |
 | `0b71b442` | 2026-05-23 03:00 | Kelola Video badge normalization + source QA sweep |
 | `49a9964f` | 2026-05-23 02:45 | Notifications badge localization: Pusat Notifikasi |

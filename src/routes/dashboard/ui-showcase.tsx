@@ -112,7 +112,7 @@ export default function UIShowcasePage() {
                 <Input id="showcase-email" type="email" placeholder="nama@example.com" />
               </div>
               <label class="flex items-center gap-2 text-sm text-foreground">
-                <input type="checkbox" class="h-4 w-4 rounded border-input text-primary focus:ring-primary" />
+                <input type="checkbox" class="h-4 w-4 rounded border-[#D97935]/55 bg-[#FFF8F1] text-[#B85620] accent-[#8E3B12] shadow-inner shadow-orange-950/5 focus:ring-2 focus:ring-[#D97935]/35 dark:border-[#F79039]/40 dark:bg-[#1A120E] dark:text-[#F6C39C] dark:accent-[#D4A373]" />
                 Saya setuju dengan syarat dan ketentuan
               </label>
             </CardContent>
