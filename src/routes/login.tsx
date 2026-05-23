@@ -56,7 +56,10 @@ export default function LoginPage() {
 
         <section class="relative hidden items-center lg:flex">
           <div class="max-w-2xl pl-6">
-            <p class="mb-4 inline-flex rounded-full border border-[#F0C6A4] bg-white/60 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.05] dark:text-[#F6C39C]">PST Buton Selatan</p>
+            <div class="mb-7 max-w-[25rem] rounded-2xl border border-[#F0C6A4]/70 bg-white/70 px-5 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
+              <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
+              <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
+            </div>
             <h1 class="text-6xl font-black leading-[0.93] tracking-[-0.07em] text-[#2C1B12] dark:text-[#FFF5EC]">Panel antrean yang terasa hidup.</h1>
             <p class="mt-6 max-w-xl text-base leading-8 text-[#765541] dark:text-[#D9B79E]">Kelola nomor antrean, layanan, petugas, video informasi, dan evaluasi layanan dari satu ruang kerja visual yang hangat dan mudah dipindai.</p>
 
@@ -103,8 +106,12 @@ export default function LoginPage() {
 
         <div class="relative flex w-full items-center justify-center">
           <Card class="w-full max-w-[28rem] border-white/80 bg-white/76 shadow-[0_35px_100px_-58px_rgba(92,44,12,0.86)] dark:border-white/10 dark:bg-white/[0.06]">
-            <CardHeader class="space-y-3 pb-5 text-center">
-              <CardTitle class="text-[2rem] font-black leading-none tracking-[-0.05em] text-[#3B2417] dark:text-[#FFF1E6] sm:text-[2.25rem]">{APP_NAME}</CardTitle>
+            <CardHeader class="space-y-4 pb-5 text-center">
+              <div class="mx-auto flex w-full max-w-[18rem] items-center justify-center">
+                <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
+                <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
+              </div>
+              <CardTitle class="sr-only">{APP_NAME}</CardTitle>
               <CardDescription class="text-sm leading-relaxed text-[#7A5C49] dark:text-[#D8B9A2]">{ORG_FULL}</CardDescription>
             </CardHeader>
             <CardContent class="pb-5">

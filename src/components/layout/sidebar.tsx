@@ -92,14 +92,14 @@ const Sidebar: Component<SidebarProps> = (props) => {
         {/* Logo */}
         <div class="border-b border-white/70 px-4 py-4 lg:px-5">
           <div class="flex items-start justify-between gap-3">
-            <div class="flex flex-1 items-center gap-3">
-              <div class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-[#EED5C2] bg-white dark:border-white/10 dark:bg-white">
-                <img src="/icon_pst.png" alt="Logo PST" class="h-9 w-9 object-contain" />
+            <div class="flex flex-1 items-center gap-3 min-w-0">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#EED5C2] bg-white dark:border-white/10 dark:bg-white">
+                <img src="/icon_pst.png" alt="Logo PST" class="h-10 w-10 object-contain" />
               </div>
-              <div>
-                <h1 class="text-sm font-semibold leading-tight tracking-[0.01em] text-[#2C1B12] dark:text-[#FFF5EC]">{APP_SHORT}</h1>
-                <p class="text-xs leading-4 text-[#7F5E49] dark:text-[#D2B79F]">{APP_SUBTITLE}</p>
-                <p class="text-xs leading-4 text-[#7F5E49] dark:text-[#D2B79F]">{ORG_NAME}</p>
+              <div class="min-w-0 flex-1">
+                <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full max-w-[10.25rem] object-contain dark:hidden" />
+                <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full max-w-[10.25rem] object-contain dark:block" />
+                <p class="sr-only">{APP_SHORT} — {APP_SUBTITLE} — {ORG_NAME}</p>
               </div>
             </div>
             <button

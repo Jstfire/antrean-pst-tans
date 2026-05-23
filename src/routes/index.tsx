@@ -62,8 +62,12 @@ export default function LoginPage() {
 
         <div class="w-full max-w-[26rem]">
           <Card class="shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
-            <CardHeader class="space-y-2.5 pb-5 text-center">
-              <CardTitle class="text-[1.4rem] font-semibold leading-snug tracking-[-0.01em] text-primary sm:text-[1.5rem]">{APP_NAME}</CardTitle>
+            <CardHeader class="space-y-4 pb-5 text-center">
+              <div class="mx-auto flex w-full max-w-[18rem] items-center justify-center">
+                <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
+                <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
+              </div>
+              <CardTitle class="sr-only">{APP_NAME}</CardTitle>
               <CardDescription class="text-[0.8125rem] leading-relaxed">{ORG_FULL}</CardDescription>
             </CardHeader>
             <CardContent class="pb-5">

@@ -493,3 +493,20 @@ Catatan DB:
 - Wrangler deploy succeeded.
 
 **Safety:** no DB schema/data mutation performed; only read-only schema/row probes. Secrets/password hashes redacted/omitted from notes.
+
+## 2026-05-23 14:05 WITA — Official Login/Sidebar Logo Assets
+
+**Deploy:** `6195ba07-51c3-4361-8a14-1516529ab773`
+
+**Changes:**
+- Login/root card now uses official full logo assets: `/antrean_light.png` in light mode and `/antrean_dark.png` in dark mode.
+- `/login` hero and card now use the same light/dark full logo assets.
+- Dashboard sidebar keeps `/icon_pst.png` as the compact PST icon and adds the official full logo beside it with theme-specific light/dark variants.
+
+**Validation:**
+- `bunx tsc --noEmit` passed.
+- `bun run lint` passed.
+- Production browser QA `/` on deploy `6195ba07`: light mode renders `/antrean_light.png` visible; after theme toggle dark mode renders `/antrean_dark.png` visible.
+- Production browser QA `/login` on deploy `6195ba07`: dark mode renders `/antrean_dark.png` in both hero and card; light logo is hidden by theme class.
+- Build/deploy completed with known non-fatal Vinxi/Cloudflare warnings only.
+

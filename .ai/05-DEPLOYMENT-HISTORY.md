@@ -8,6 +8,7 @@
 
 | Version | Date | Description |
 |---------|------|-------------|
+| `6195ba07` | 2026-05-23 14:05 | Official login/sidebar logo assets with light/dark variants |
 | `b3f02541` | 2026-05-23 13:10 | Client logout cookie cleanup + Jakarta period bounds + analytics period dropdown consolidation |
 | `96d26baa` | 2026-05-23 06:35 | DB-induk employee-name root-cause fix + sidebar PST logo restore + staff-performance auth/mobile hardening |
 | `2f00963` | 2026-05-23 03:35 | UI Showcase checkbox PST theme polish (commit only) |
