@@ -23,11 +23,47 @@ function getRuntimeEnv(): Record<string, string | undefined> {
   return {};
 }
 
-function canonicalEmployeeName(username: string): string | null {
-  if (username.trim().toLowerCase() === 'ikhsanuddin') {
-    return 'La Ode Ikhsanuddin Hamid, SST., M.Si.';
+function serviceHeaders(key: string): Record<string, string> {
+  return { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' };
+}
+
+function pickString(row: Record<string, unknown> | undefined, keys: string[]): string | null {
+  if (!row) return null;
+  for (const key of keys) {
+    const value = row[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+    if (typeof value === 'number') return String(value);
   }
   return null;
+}
+
+async function resolveEmployeeDisplayName(username: string): Promise<string | null> {
+  const env = getRuntimeEnv();
+  const authUrl = env.SUPABASE_URL;
+  const authKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  const normalized = username.trim();
+  if (!authUrl || !authKey || !normalized) return null;
+
+  try {
+    const accountRes = await fetch(
+      `${authUrl}/rest/v1/akun_pengguna?username=eq.${encodeURIComponent(normalized)}&select=pegawai_id&limit=1`,
+      { headers: serviceHeaders(authKey) }
+    );
+    if (!accountRes.ok) return null;
+    const accounts = (await accountRes.json()) as Array<Record<string, unknown>>;
+    const pegawaiId = pickString(accounts[0], ['pegawai_id']);
+    if (!pegawaiId) return null;
+
+    const employeeRes = await fetch(
+      `${authUrl}/rest/v1/mst_pegawai?or=(nip_baru.eq.${encodeURIComponent(pegawaiId)},nip_lama.eq.${encodeURIComponent(pegawaiId)})&select=nama_pegawai&limit=1`,
+      { headers: serviceHeaders(authKey) }
+    );
+    if (!employeeRes.ok) return null;
+    const employees = (await employeeRes.json()) as Array<Record<string, unknown>>;
+    return pickString(employees[0], ['nama_pegawai']);
+  } catch {
+    return null;
+  }
 }
 
 export async function loginAction(
@@ -79,9 +115,10 @@ export async function loginAction(
   }
 
   const normalizedUsername = rpcResult.username ?? username.trim();
+  const employeeDisplayName = await resolveEmployeeDisplayName(normalizedUsername);
   const normalizedUser: User = {
     id: String(rpcResult.id),
-    name: canonicalEmployeeName(normalizedUsername) ?? normalizedUsername,
+    name: employeeDisplayName ?? normalizedUsername,
     username: normalizedUsername,
     role: resolvedRole,
   };

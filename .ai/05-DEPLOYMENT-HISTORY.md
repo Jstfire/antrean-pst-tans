@@ -8,6 +8,7 @@
 
 | Version | Date | Description |
 |---------|------|-------------|
+| `96d26baa` | 2026-05-23 06:35 | DB-induk employee-name root-cause fix + sidebar PST logo restore + staff-performance auth/mobile hardening |
 | `2f00963` | 2026-05-23 03:35 | UI Showcase checkbox PST theme polish (commit only) |
 | `65b20f08` | 2026-05-23 06:05 | UI/auth canonical name hardening for `ikhsanuddin` |
 | `b2f153ea` | 2026-05-23 05:55 | Canonical employee display name fix for `ikhsanuddin` |

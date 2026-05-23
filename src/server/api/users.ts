@@ -106,18 +106,29 @@ export async function getEmployeeInfoByUsername(username: string | null | undefi
   const normalized = username?.trim();
   if (!normalized) return createApiSuccess(null);
 
-  // Try auth DB first (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)
+  // Try auth/legacy DB first. `mst_pegawai` has no username column; username lives in
+  // `akun_pengguna`, linked by `akun_pengguna.pegawai_id` -> `mst_pegawai.nip_baru`/`nip_lama`.
   const authUrl = getAuthSupabaseUrl();
   const authKey = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
   if (authUrl && authKey) {
     try {
-      const res = await fetch(
-        `${authUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(normalized)}&select=*&limit=1`,
+      const accountRes = await fetch(
+        `${authUrl}/rest/v1/akun_pengguna?username=eq.${encodeURIComponent(normalized)}&select=pegawai_id&limit=1`,
         { headers: serviceHeaders(authKey) }
       );
-      if (res.ok) {
-        const rows = (await res.json()) as Array<Record<string, unknown>>;
-        if (rows.length > 0) return createApiSuccess(mapEmployee(normalized, rows[0]));
+      if (accountRes.ok) {
+        const accounts = (await accountRes.json()) as Array<Record<string, unknown>>;
+        const pegawaiId = pickString(accounts[0], ['pegawai_id']);
+        if (pegawaiId) {
+          const employeeRes = await fetch(
+            `${authUrl}/rest/v1/mst_pegawai?or=(nip_baru.eq.${encodeURIComponent(pegawaiId)},nip_lama.eq.${encodeURIComponent(pegawaiId)})&select=*&limit=1`,
+            { headers: serviceHeaders(authKey) }
+          );
+          if (employeeRes.ok) {
+            const rows = (await employeeRes.json()) as Array<Record<string, unknown>>;
+            if (rows.length > 0) return createApiSuccess(mapEmployee(normalized, rows[0]));
+          }
+        }
       }
     } catch { /* fallback below */ }
   }

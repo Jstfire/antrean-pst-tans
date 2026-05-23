@@ -1,5 +1,5 @@
 import { Title } from '@solidjs/meta';
-import { createSignal, onCleanup, onMount, Show, For } from 'solid-js';
+import { createEffect, createSignal, onCleanup, Show, For } from 'solid-js';
 import { BarChart3, Download, Star, TrendingUp, Award, Calendar } from 'lucide-solid';
 import { getAllAdminRatingStats } from '~/server/api/service-ratings';
 import { exportStaffPerformanceCSV, type StaffPerformanceExportParams } from '~/server/api/staff-performance-export';
@@ -60,7 +60,15 @@ export default function StaffPerformance() {
     }
   };
 
-  onMount(() => {
+  let hasLoadedStats = false;
+  createEffect(() => {
+    if (auth.isLoading) return;
+    if (auth.user?.role !== 'SUPERADMIN') {
+      setLoading(false);
+      return;
+    }
+    if (hasLoadedStats) return;
+    hasLoadedStats = true;
     void fetchStats();
   });
 
@@ -193,16 +201,16 @@ export default function StaffPerformance() {
               </p>
             </div>
           </div>
-          <div class="flex flex-wrap gap-2 no-print">
-            <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting()}>
+          <div class="flex w-full flex-col gap-2 no-print sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
+            <Button variant="outline" class="w-full sm:w-auto" onClick={() => handleExport('csv')} disabled={exporting()}>
               <Download class="mr-2 h-4 w-4" />
               Export CSV
             </Button>
-            <Button variant="outline" onClick={() => handleExport('docx')} disabled={exporting()}>
+            <Button variant="outline" class="w-full sm:w-auto" onClick={() => handleExport('docx')} disabled={exporting()}>
               <Download class="mr-2 h-4 w-4" />
               Export DOCX
             </Button>
-            <Button variant="outline" onClick={() => handleExport('pdf')} disabled={exporting()}>
+            <Button variant="outline" class="w-full sm:w-auto" onClick={() => handleExport('pdf')} disabled={exporting()}>
               <Download class="mr-2 h-4 w-4" />
               Export PDF
             </Button>
@@ -210,7 +218,7 @@ export default function StaffPerformance() {
         </div>
         </section>
 
-        <Show when={!isSuperadmin()}>
+        <Show when={!auth.isLoading && !isSuperadmin()}>
           <Card>
             <CardContent class="py-12 text-center">
               <p class="text-muted-foreground">
@@ -233,10 +241,10 @@ export default function StaffPerformance() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 class="text-2xl font-semibold text-primary">{staff().adminName}</h3>
-                    <div class="mt-2 flex items-center gap-4 text-sm text-muted-foreground">
+                    <h3 class="text-xl font-semibold text-primary sm:text-2xl">{staff().adminName}</h3>
+                    <div class="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground sm:gap-4">
                       <div class="flex items-center gap-1">
                         <Star class="h-4 w-4 fill-yellow-400 text-yellow-400" />
                         <span class="font-medium">{staff().averageRating.toFixed(2)}</span>
@@ -245,7 +253,7 @@ export default function StaffPerformance() {
                       <div>Skor: {staff().score.toFixed(2)}</div>
                     </div>
                   </div>
-                  <TrendingUp class="h-12 w-12 text-primary opacity-50" />
+                  <TrendingUp class="h-10 w-10 text-primary opacity-50 sm:h-12 sm:w-12" />
                 </div>
               </CardContent>
             </Card>
@@ -253,8 +261,9 @@ export default function StaffPerformance() {
         </Show>
 
         <Show when={isSuperadmin()}>
-          <div class="flex gap-4">
+          <div class="grid gap-2 sm:flex sm:flex-wrap sm:gap-3">
             <Button
+              class="w-full sm:w-auto"
               variant={selectedPeriod() === 'month' ? 'default' : 'outline'}
               onClick={() => setSelectedPeriod('month')}
             >
@@ -262,6 +271,7 @@ export default function StaffPerformance() {
               Bulanan
             </Button>
             <Button
+              class="w-full sm:w-auto"
               variant={selectedPeriod() === 'quarter' ? 'default' : 'outline'}
               onClick={() => setSelectedPeriod('quarter')}
             >
@@ -269,6 +279,7 @@ export default function StaffPerformance() {
               Triwulan
             </Button>
             <Button
+              class="w-full sm:w-auto"
               variant={selectedPeriod() === 'year' ? 'default' : 'outline'}
               onClick={() => setSelectedPeriod('year')}
             >
@@ -299,10 +310,10 @@ export default function StaffPerformance() {
                   <For each={stats()}>
                     {(admin) => (
                       <div class="rounded-lg border p-4">
-                        <div class="flex items-start justify-between">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div class="flex-1">
                             <h3 class="font-semibold">{admin.adminName}</h3>
-                            <div class="mt-2 flex items-center gap-4 text-sm">
+                            <div class="mt-2 flex flex-wrap items-center gap-3 text-sm sm:gap-4">
                               <div class="flex items-center gap-1">
                                 <Star class="h-4 w-4 fill-yellow-400 text-yellow-400" />
                                 <span class="font-medium">{admin.averageRating.toFixed(2)}</span>

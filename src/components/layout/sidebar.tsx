@@ -12,7 +12,6 @@ import {
   Video,
   Award,
   X,
-  Sparkles,
 } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { cn } from '~/lib/utils';
@@ -94,8 +93,8 @@ const Sidebar: Component<SidebarProps> = (props) => {
         <div class="border-b border-white/70 px-4 py-4 lg:px-5">
           <div class="flex items-start justify-between gap-3">
             <div class="flex flex-1 items-center gap-3">
-              <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#EED5C2] bg-white/80 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.08]">
-                <Sparkles class="h-5 w-5 text-[#B45B24] dark:text-[#F2C39C]" />
+              <div class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-[#EED5C2] bg-white dark:border-white/10 dark:bg-white">
+                <img src="/icon_pst.png" alt="Logo PST" class="h-9 w-9 object-contain" />
               </div>
               <div>
                 <h1 class="text-sm font-semibold leading-tight tracking-[0.01em] text-[#2C1B12] dark:text-[#FFF5EC]">{APP_SHORT}</h1>
