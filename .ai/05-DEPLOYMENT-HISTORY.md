@@ -8,6 +8,7 @@
 
 | Version | Date | Description |
 |---------|------|-------------|
+| `70add66b` | 2026-05-23 17:45 | Queue display titles verified at 36px/text-4xl via plain h3; login grid proportional two-column + WCAG aria label/text bump |
 | `82a978e7` | 2026-05-23 15:55 | Branding correction: single sidebar logo, smaller login/sidebar logos, login system info/benefits |
 | `4818b315` | 2026-05-23 15:25 | Topbar employee-name source cleanup; removed final frontend hardcoded name mapping |
 | `c7b6d5e9` | 2026-05-23 15:05 | Shared DataTable mobile toolbar/pagination hardening |
