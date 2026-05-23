@@ -1,9 +1,13 @@
-import { createSignal, onCleanup, onMount, Show } from 'solid-js';
+import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { getWaBotConfig, saveWaBotConfig, testWaBotConnection, type WaBotConfigView } from '~/server/api/wa-bot-config';
+import { Shield } from 'lucide-solid';
 import { APP_SHORT } from '~/lib/constants';
+import { useAuth } from '~/lib/auth-context';
 
 export default function WaBotConfigPage() {
+  const auth = useAuth();
+  const isSuperadmin = createMemo(() => auth.user?.role === 'SUPERADMIN');
   const [config, setConfig] = createSignal<WaBotConfigView | null>(null);
   const [apiBaseUrl, setApiBaseUrl] = createSignal('');
   const [apiKey, setApiKey] = createSignal('');
@@ -37,7 +41,7 @@ export default function WaBotConfigPage() {
     setLoading(false);
   };
 
-  onMount(() => void loadConfig());
+  onMount(() => { if (isSuperadmin()) void loadConfig(); });
 
   const handleSave = async () => {
     setSaving(true);
@@ -98,23 +102,33 @@ export default function WaBotConfigPage() {
 
         <div class="rounded-[1.5rem] border border-white/75 bg-white/74 p-5 text-card-foreground shadow-[0_22px_60px_-42px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
           <Show
-            when={!loading()}
+            when={isSuperadmin()}
             fallback={
-              <div class="space-y-4">
-                <div class="space-y-2">
-                  <div class="h-4 w-40 animate-pulse rounded bg-muted" />
-                  <div class="h-10 w-full animate-pulse rounded-md border border-input bg-muted" />
-                </div>
-                <div class="space-y-2">
-                  <div class="h-4 w-24 animate-pulse rounded bg-muted" />
-                  <div class="h-10 w-full animate-pulse rounded-md border border-input bg-muted" />
-                </div>
-                <div class="h-9 w-40 animate-pulse rounded-md bg-muted" />
-                <p class="text-sm text-muted-foreground">Memuat konfigurasi WA Bot...</p>
+              <div class="flex flex-col items-center gap-4 rounded-[1.25rem] border border-[#EBC7A8]/70 bg-[#FFF4EA]/70 p-8 text-center dark:border-white/10 dark:bg-white/[0.04]">
+                <div class="rounded-2xl border border-[#EBC7A8]/80 bg-white/62 p-3 text-[#A6531F] shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]"><Shield class="h-8 w-8" /></div>
+                <h2 class="text-lg font-semibold text-[#2C1B12] dark:text-[#FFF5EC]">Akses terbatas</h2>
+                <p class="max-w-md text-sm text-[#765541] dark:text-[#D9B79E]">Konfigurasi API WA Bot hanya dapat dikelola oleh akun dengan role SUPERADMIN. Silakan hubungi admin untuk mengubah pengaturan ini.</p>
               </div>
             }
           >
-            <div class="grid gap-6 lg:grid-cols-3">
+            <Show
+              when={!loading()}
+              fallback={
+                <div class="space-y-4">
+                  <div class="space-y-2">
+                    <div class="h-4 w-40 animate-pulse rounded bg-muted" />
+                    <div class="h-10 w-full animate-pulse rounded-md border border-input bg-muted" />
+                  </div>
+                  <div class="space-y-2">
+                    <div class="h-4 w-24 animate-pulse rounded bg-muted" />
+                    <div class="h-10 w-full animate-pulse rounded-md border border-input bg-muted" />
+                  </div>
+                  <div class="h-9 w-40 animate-pulse rounded-md bg-muted" />
+                  <p class="text-sm text-muted-foreground">Memuat konfigurasi WA Bot...</p>
+                </div>
+              }
+            >
+              <div class="grid gap-6 lg:grid-cols-3">
               <div class="space-y-4 lg:col-span-2">
                 <div>
                   <label for="wa-bot-api-base-url" class="mb-1 block text-sm font-medium text-foreground">Bot API Base URL</label>
@@ -196,6 +210,7 @@ export default function WaBotConfigPage() {
                 </div>
               </div>
             </div>
+            </Show>
           </Show>
         </div>
 

@@ -9,6 +9,7 @@
 | Version | Date | Description |
 |---------|------|-------------|
 | `2f00963` | 2026-05-23 03:35 | UI Showcase checkbox PST theme polish (commit only) |
+| `08134fdd` | 2026-05-23 04:20 | WA Bot client-side SUPERADMIN role UX guard |
 | `89576f29` | 2026-05-23 03:35 | UI Showcase checkbox PST theme polish (deploy) |
 | `7faf03ae` | 2026-05-23 03:20 | Shared disabled button visual state polish after visitor tracking QA |
 | `0b71b442` | 2026-05-23 03:00 | Kelola Video badge normalization + source QA sweep |
