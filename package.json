@@ -13,7 +13,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "deploy": "wrangler deploy"
+    "deploy": "vinxi build && wrangler deploy"
   },
   "dependencies": {
     "@kobalte/core": "^0.13.0",
