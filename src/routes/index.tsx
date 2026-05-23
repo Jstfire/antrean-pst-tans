@@ -1,11 +1,8 @@
 import { Title, Meta } from '@solidjs/meta';
 import { createSignal, Show } from 'solid-js';
-import { Sun, Moon } from 'lucide-solid';
+import { Sun, Moon, Users, Monitor, ClipboardList, BarChart2 } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { useTheme } from '~/components/theme-provider';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '~/components/ui/card';
-import { Button } from '~/components/ui/button';
-import { Input } from '~/components/ui/input';
 import { APP_NAME, ORG_FULL } from '~/lib/constants';
 
 export default function LoginPage() {
@@ -21,7 +18,6 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
     setIsSubmitting(true);
-
     try {
       const result = await auth.login(username(), password());
       if (result.success) {
@@ -39,121 +35,191 @@ export default function LoginPage() {
   return (
     <>
       <Title>Login - {APP_NAME}</Title>
-      <Meta name="description" content={`Login ke ${APP_NAME} ${ORG_FULL}. Sistem manajemen antrean layanan PST.`} />
-      <div class="relative grid min-h-screen w-full overflow-hidden bg-[#FFD9BA] bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.24),transparent_30rem),linear-gradient(135deg,#FFF8F1_0%,#FFEFE0_48%,#FFD9BA_100%)] px-4 py-8 dark:bg-[#2B1A10] dark:bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.16),transparent_30rem),linear-gradient(135deg,#100B08_0%,#1A120E_52%,#2B1A10_100%)] lg:grid-cols-2 lg:gap-2 lg:px-8">
-        <div class="pointer-events-none absolute -right-20 top-16 h-80 w-80 rounded-full bg-[#F79039]/20 blur-3xl" />
+      <Meta name="description" content={`Login ke ${APP_NAME} - ${ORG_FULL}. Sistem manajemen antrean layanan PST.`} />
+
+      {/* Skip link - WCAG 2.4.1 */}
+      <a
+        href="#login-form"
+        class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:left-4 focus:top-4 focus:rounded-md focus:bg-[#B04E1E] focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+      >
+        Lewati ke formulir login
+      </a>
+
+      <div class="flex min-h-screen w-full bg-[#FFF8F1] dark:bg-[#0F0A07]">
+
+        {/* Theme toggle */}
         <button
           type="button"
           onClick={toggleTheme}
-          class="absolute right-4 top-4 z-10 rounded-md border border-transparent p-2 text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-white/80 hover:text-foreground dark:hover:bg-white/[0.08]"
-          aria-label="Ganti tema"
-          title={theme() === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+          class="absolute right-4 top-4 z-10 rounded-lg p-2 text-[#6B4C3B] transition-colors hover:bg-[#F0D9C8] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:text-[#C4A08A] dark:hover:bg-white/10 dark:focus:ring-offset-[#0F0A07]"
+          aria-label={theme() === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
         >
-          <Show when={theme() === 'dark'} fallback={<Moon size={18} class="text-[#7A6251] dark:text-[#D4B39A]" />}>
-            <Sun size={18} class="text-[#D38A35] dark:text-[#F0B46D]" />
+          <Show when={theme() === 'dark'} fallback={<Moon size={18} aria-hidden="true" />}>
+            <Sun size={18} aria-hidden="true" />
           </Show>
         </button>
 
-        <section aria-label="Informasi sistem" class="relative flex flex-col justify-center px-4 py-8 lg:pl-8 lg:pr-2 lg:py-0">
-          <div class="max-w-[600px]">
-            <div class="mb-7 max-w-[10rem] rounded-2xl border border-[#F0C6A4]/70 bg-white/70 px-5 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
+        {/* Left panel — branding, hidden on mobile */}
+        <section
+          aria-label="Informasi sistem"
+          class="hidden lg:flex lg:w-[52%] flex-col justify-center px-12 xl:px-16 bg-[#FFF0E4] border-r border-[#F0D9C8] dark:bg-[#160E09] dark:border-white/[0.06]"
+        >
+          {/* Logo */}
+          <div class="mb-10 w-36">
+            <div class="rounded-xl border border-[#F0C6A4]/70 bg-white/80 px-4 py-3 dark:border-white/10 dark:bg-white/[0.06]">
               <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
               <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
             </div>
-            <h1 class="text-5xl font-semibold leading-[1.05] tracking-[-0.05em] text-[#2C1B12] dark:text-[#FFF5EC]">Panel antrean yang terasa hidup.</h1>
-            <p class="mt-6 max-w-xl text-base leading-8 text-[#765541] dark:text-[#D9B79E]">Kelola nomor antrean, layanan, petugas, video informasi, dan evaluasi layanan dari satu ruang kerja visual yang hangat dan mudah dipindai.</p>
-
-            <div class="mt-8 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDE8D6] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-                <div>
-                  <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Multi-Role</p>
-                  <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Akses SUPERADMIN, Admin, dan Petugas dengan izin berbeda</p>
-                </div>
-              </div>
-              <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDE8D6] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                </div>
-                <div>
-                  <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Display TV</p>
-                  <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Tampilan antrean real-time untuk TV lobby dengan video informasi</p>
-                </div>
-              </div>
-              <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDE8D6] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                </div>
-                <div>
-                  <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">SKD Digital</p>
-                  <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Survei Kepuasan Digital terintegrasi dengan QR Code</p>
-                </div>
-              </div>
-              <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDE8D6] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                </div>
-                <div>
-                  <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Analitik</p>
-                  <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Grafik dan statistik kunjungan harian hingga tahunan</p>
-                </div>
-              </div>
-            </div>
           </div>
+
+          {/* Headline */}
+          <h1 class="text-4xl font-semibold leading-tight tracking-tight text-[#1C0F08] dark:text-[#FFF5EC]">
+            Panel antrean<br />yang terasa hidup.
+          </h1>
+          <p class="mt-4 max-w-md text-base leading-7 text-[#6B4C3B] dark:text-[#C4A08A]">
+            Kelola nomor antrean, layanan, petugas, dan evaluasi layanan dari satu ruang kerja yang hangat.
+          </p>
+
+          {/* Feature list */}
+          <ul class="mt-10 space-y-5" aria-label="Fitur sistem">
+            <li class="flex items-center gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
+                <Users size={16} />
+              </span>
+              <div>
+                <p class="text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]">Multi-Role</p>
+                <p class="text-sm text-[#6B4C3B] dark:text-[#B08E78]">SUPERADMIN, Admin, dan Petugas</p>
+              </div>
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
+                <Monitor size={16} />
+              </span>
+              <div>
+                <p class="text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]">Display TV</p>
+                <p class="text-sm text-[#6B4C3B] dark:text-[#B08E78]">Tampilan antrean real-time untuk lobby</p>
+              </div>
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
+                <ClipboardList size={16} />
+              </span>
+              <div>
+                <p class="text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]">SKD Digital</p>
+                <p class="text-sm text-[#6B4C3B] dark:text-[#B08E78]">Survei Kepuasan Digital dengan QR Code</p>
+              </div>
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
+                <BarChart2 size={16} />
+              </span>
+              <div>
+                <p class="text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]">Analitik</p>
+                <p class="text-sm text-[#6B4C3B] dark:text-[#B08E78]">Statistik kunjungan harian hingga tahunan</p>
+              </div>
+            </li>
+          </ul>
         </section>
 
-        <div class="relative flex w-full items-center justify-start pl-0 pr-4 lg:pl-0 lg:pr-6">
-          <Card class="w-full max-w-[28rem] border-white/80 bg-white/76 shadow-[0_35px_100px_-58px_rgba(92,44,12,0.86)] dark:border-white/10 dark:bg-white/[0.06]">
-            <CardHeader class="space-y-2 pb-5 text-center">
-              <CardTitle class="sr-only">{APP_NAME}</CardTitle>
-              <CardDescription class="text-sm leading-relaxed text-[#7A5C49] dark:text-[#D8B9A2]">{ORG_FULL}</CardDescription>
-            </CardHeader>
-            <CardContent class="pb-5">
-              <form onSubmit={handleSubmit} class="space-y-4">
-                <Input
+        {/* Right panel — login form */}
+        <main
+          id="login-form"
+          class="flex flex-1 flex-col items-center justify-center px-6 py-12 lg:px-12"
+        >
+          {/* Mobile logo */}
+          <div class="mb-8 w-32 lg:hidden">
+            <div class="rounded-xl border border-[#F0C6A4]/70 bg-white/80 px-4 py-3 dark:border-white/10 dark:bg-white/[0.06]">
+              <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
+              <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
+            </div>
+          </div>
+
+          <div class="w-full max-w-sm">
+            <div class="mb-8 text-center">
+              <h2 class="text-2xl font-semibold text-[#1C0F08] dark:text-[#FFF5EC]">Masuk ke sistem</h2>
+              <p class="mt-2 text-sm text-[#6B4C3B] dark:text-[#C4A08A]">{ORG_FULL}</p>
+            </div>
+
+            <form onSubmit={handleSubmit} novalidate class="space-y-5">
+              {/* Username */}
+              <div>
+                <label
+                  for="username"
+                  class="mb-1.5 block text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]"
+                >
+                  Username
+                </label>
+                <input
                   id="username"
-                  label="Username"
                   type="text"
+                  name="username"
+                  autocomplete="username"
+                  required
+                  aria-required="true"
                   placeholder="Masukkan username"
                   value={username()}
                   onInput={(e) => setUsername(e.currentTarget.value)}
                   disabled={isSubmitting()}
-                  required
-                  autocomplete="username"
+                  class="w-full rounded-lg border border-[#D4B39A] bg-white px-3.5 py-2.5 text-sm text-[#1C0F08] placeholder:text-[#A07860] transition-colors focus:border-[#C05621] focus:outline-none focus:ring-2 focus:ring-[#C05621]/30 disabled:opacity-50 dark:border-white/20 dark:bg-white/[0.06] dark:text-[#FFF5EC] dark:placeholder:text-[#9A8272] dark:focus:border-[#F0B46D] dark:focus:ring-[#F0B46D]/20"
                 />
-                <Input
+              </div>
+
+              {/* Password */}
+              <div>
+                <label
+                  for="password"
+                  class="mb-1.5 block text-sm font-medium text-[#1C0F08] dark:text-[#FFF1E6]"
+                >
+                  Password
+                </label>
+                <input
                   id="password"
-                  label="Password"
                   type="password"
+                  name="password"
+                  autocomplete="current-password"
+                  required
+                  aria-required="true"
                   placeholder="Masukkan password"
                   value={password()}
                   onInput={(e) => setPassword(e.currentTarget.value)}
                   disabled={isSubmitting()}
-                  required
-                  autocomplete="current-password"
+                  class="w-full rounded-lg border border-[#D4B39A] bg-white px-3.5 py-2.5 text-sm text-[#1C0F08] placeholder:text-[#A07860] transition-colors focus:border-[#C05621] focus:outline-none focus:ring-2 focus:ring-[#C05621]/30 disabled:opacity-50 dark:border-white/20 dark:bg-white/[0.06] dark:text-[#FFF5EC] dark:placeholder:text-[#9A8272] dark:focus:border-[#F0B46D] dark:focus:ring-[#F0B46D]/20"
                 />
+              </div>
 
-                <Show when={error()}>
-                  <div role="alert" class="rounded-md bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/30 dark:text-red-400">
-                    {error()}
-                  </div>
-                </Show>
+              {/* Error alert */}
+              <Show when={error()}>
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800/40 dark:bg-red-900/20 dark:text-red-400"
+                >
+                  {error()}
+                </div>
+              </Show>
 
-                <Button type="submit" class="w-full font-medium text-white" disabled={isSubmitting()}>
-                  {isSubmitting() ? 'Memproses...' : 'Masuk'}
-                </Button>
-              </form>
-            </CardContent>
-            <CardFooter class="flex flex-col items-center space-y-2.5 pt-4">
-              <p class="text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#C4A08A]">Silakan masuk untuk mengakses sistem</p>
-              <Button variant="link" class="h-auto p-0 text-[0.8125rem] font-medium text-primary underline-offset-4 hover:underline" onClick={() => { window.location.href = '/queue-display'; }}>
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={isSubmitting()}
+                aria-busy={isSubmitting()}
+                class="w-full rounded-lg bg-[#B04E1E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#8E3D14] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus:ring-offset-[#0F0A07]"
+              >
+                {isSubmitting() ? 'Memproses...' : 'Masuk'}
+              </button>
+            </form>
+
+            <div class="mt-6 text-center">
+              <button
+                type="button"
+                onClick={() => { window.location.href = '/queue-display'; }}
+                class="rounded text-sm text-[#B04E1E] underline-offset-4 transition-colors hover:text-[#8E3D14] hover:underline focus:outline-none focus:ring-2 focus:ring-[#B04E1E] dark:text-[#F0B46D] dark:hover:text-[#FFD4A0]"
+              >
                 Lihat Tampilan Antrean
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
+              </button>
+            </div>
+          </div>
+        </main>
       </div>
     </>
   );
