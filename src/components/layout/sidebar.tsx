@@ -90,11 +90,11 @@ const Sidebar: Component<SidebarProps> = (props) => {
         )}
       >
         {/* Logo */}
-        <div class="border-b border-white/70 px-4 py-4 lg:px-5">
+        <div class="border-b border-white/70 px-4 py-4 text-center lg:px-5">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full max-w-[7.75rem] object-contain dark:hidden" />
-              <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full max-w-[7.75rem] object-contain dark:block" />
+              <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="mx-auto h-auto w-full max-w-[7.75rem] object-contain dark:hidden" />
+              <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="mx-auto hidden h-auto w-full max-w-[7.75rem] object-contain dark:block" />
               <p class="mt-2 text-sm font-semibold leading-5 text-[#3C2517] dark:text-[#FFF1E6]">Sistem Antrean PST</p>
               <p class="mt-0.5 text-xs leading-4 text-[#7A5C49] dark:text-[#D9B79E]">Pelayanan Statistik Terpadu</p>
               <p class="text-xs leading-4 text-[#8A6A55] dark:text-[#BFA28A]">BPS Kabupaten Buton Selatan</p>

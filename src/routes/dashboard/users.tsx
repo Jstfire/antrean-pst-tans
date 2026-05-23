@@ -38,41 +38,71 @@ const UsersPage: Component = () => {
   const [availableRoles, setAvailableRoles] = createSignal<RoleOption[]>([]);
   const [usersLoading, setUsersLoading] = createSignal(true);
   const [, setRolesLoading] = createSignal(true);
+  const [initialLoadDone, setInitialLoadDone] = createSignal(false);
   const [infoTarget, setInfoTarget] = createSignal<UserRoleRow | null>(null);
   const [deleteTarget, setDeleteTarget] = createSignal<UserRoleRow | null>(null);
 
+  const withTimeout = async <T,>(promise: Promise<T>, message: string, timeoutMs = 12000): Promise<T> => {
+    let timer: number | undefined;
+    try {
+      return await Promise.race([
+        promise,
+        new Promise<T>((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error(message)), timeoutMs);
+        }),
+      ]);
+    } finally {
+      if (timer !== undefined) window.clearTimeout(timer);
+    }
+  };
+
   const loadUsers = async () => {
     setUsersLoading(true);
-    const result = await getUsers();
-    if (!result.success) {
-      showToast(result.error.message, 'error');
+    try {
+      const result = await withTimeout(getUsers(), 'Daftar admin terlalu lama dimuat');
+      if (!result.success) {
+        showToast(result.error.message, 'error');
+        setUsers([]);
+        return;
+      }
+      setUsers(result.data);
+    } catch {
+      showToast('Gagal memuat daftar admin. Silakan muat ulang halaman.', 'error');
       setUsers([]);
+    } finally {
       setUsersLoading(false);
-      return;
     }
-    setUsers(result.data);
-    setUsersLoading(false);
   };
 
   const loadRoles = async () => {
     setRolesLoading(true);
-    const result = await getAvailableRolesProxy();
-    if (!result.success) {
-      showToast(result.error.message, 'error');
+    try {
+      const result = await withTimeout(getAvailableRolesProxy(), 'Daftar role terlalu lama dimuat');
+      if (!result.success) {
+        showToast(result.error.message, 'error');
+        setAvailableRoles([]);
+        return;
+      }
+      setAvailableRoles(result.data);
+    } catch {
+      showToast('Gagal memuat daftar role admin.', 'error');
       setAvailableRoles([]);
+    } finally {
       setRolesLoading(false);
-      return;
     }
-    setAvailableRoles(result.data);
-    setRolesLoading(false);
   };
 
   createEffect(() => {
     if (auth.isLoading) return;
+    if (initialLoadDone()) return;
     if (auth.user?.role === 'SUPERADMIN') {
+      setInitialLoadDone(true);
       void loadUsers();
       void loadRoles();
+      return;
     }
+    setUsersLoading(false);
+    setRolesLoading(false);
   });
 
   let toastTimer: number | undefined;

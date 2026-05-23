@@ -380,3 +380,12 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 
 
 
+
+
+## 2026-05-23 — fix20 Kelola Admin skeleton guard + sidebar branding center
+
+- Patch `src/routes/dashboard/users.tsx`: Kelola Admin data load now waits for hydrated auth once, stops loading for non-SUPERADMIN, wraps users/roles server calls in try/catch/finally, and adds 12s UI timeout so DataTable cannot stay stuck on skeleton forever if a server function hangs/fails.
+- Patch `src/components/layout/sidebar.tsx`: official Antrean PST logo plus Sistem Antrean PST / Pelayanan Statistik Terpadu / BPS Kabupaten Buton Selatan copy centered in sidebar header.
+- Validation: `bunx tsc --noEmit` passed; `bun run lint` passed.
+- Deploy: `ff911600-60af-4119-8a3f-a138172f343e`.
+- Live smoke: `/` and `/dashboard/users?v=ff911600` returned HTTP 200. Browser session without SUPERADMIN cookie redirects protected route to login/root; authenticated DataTable visual proof remains queued until fresh SUPERADMIN session/credentials are available.

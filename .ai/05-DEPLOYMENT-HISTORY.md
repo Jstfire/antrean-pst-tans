@@ -50,3 +50,5 @@
 6. `git add -A && git commit` locally
 
 - **CF API error**: Account-level entitlement issue resolved by Wrangler upgrade
+
+| `ff911600` | 2026-05-23 16:35 | Kelola Admin skeleton guard + centered sidebar branding |
