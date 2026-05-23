@@ -187,7 +187,7 @@ export default function VideoManagement() {
           <div class="flex items-start gap-3">
             <span class="rounded-2xl border border-white/70 bg-white/62 p-3 text-[#A6531F] shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]"><Video class="h-6 w-6" /></span>
             <div>
-              <p class="mb-2 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Display Media</p>
+              <p class="mb-2 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Media Display</p>
               <h1 class="text-[2.25rem] font-semibold leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Kelola Video</h1>
               <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">
                 Kurasi video YouTube atau Google Drive yang tampil di layar antrean publik.
