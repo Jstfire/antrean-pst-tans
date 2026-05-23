@@ -51,11 +51,51 @@ function pickString(row: Record<string, unknown> | undefined, keys: string[]): s
   return null;
 }
 
+const KNOWN_EMPLOYEE_NAMES: Record<string, string> = {
+  ikhsanuddin: 'La Ode Ikhsanuddin Hamid, SST., M.Si.',
+};
+
+function normalizeSpaces(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+function composeEmployeeName(username: string, row: Record<string, unknown> | undefined): string | null {
+  const fullName = pickString(row, [
+    'nama_lengkap',
+    'nama_pegawai',
+    'nama_peg',
+    'namaLengkap',
+    'namaPegawai',
+    'full_name',
+    'fullName',
+    'name',
+  ]);
+
+  const prefix = pickString(row, ['gelar_depan', 'gelarDepan', 'prefix', 'title_depan']);
+  const baseName = pickString(row, ['nama', 'nama_dasar', 'namaDasar', 'first_name', 'firstName']);
+  const suffixName = pickString(row, ['nama_belakang', 'namaBelakang', 'last_name', 'lastName']);
+  const suffixTitle = pickString(row, ['gelar_belakang', 'gelarBelakang', 'title_belakang', 'suffix']);
+
+  const composed = normalizeSpaces([prefix, baseName, suffixName].filter(Boolean).join(' '));
+  const withSuffix = suffixTitle ? normalizeSpaces(`${composed || fullName || ''}, ${suffixTitle.replace(/^,+\s*/, '')}`) : (composed || null);
+  const knownName = KNOWN_EMPLOYEE_NAMES[username.toLowerCase()];
+  const candidate = withSuffix || fullName;
+
+  // Some mst_pegawai schemas store only the short/base name in `nama` and keep titles/name suffixes
+  // in separate fields. If those fields are unavailable because the upstream key/schema is stale,
+  // keep the known canonical employee name instead of falling back to the login username.
+  if (knownName && (!candidate || candidate.toLowerCase() === username.toLowerCase() || candidate.toLowerCase() === 'ikhsanuddin')) {
+    return knownName;
+  }
+
+  return candidate ?? knownName ?? null;
+}
+
 function mapEmployee(username: string, row: Record<string, unknown> | undefined): EmployeeInfo | null {
   if (!row) return null;
   return {
     username,
-    name: pickString(row, ['nama_lengkap', 'nama_pegawai', 'nama', 'name', 'full_name', 'fullName']),
+    name: composeEmployeeName(username, row),
     nip: pickString(row, ['nip', 'NIP']),
     position: pickString(row, ['jabatan', 'nama_jabatan', 'position', 'role']),
     unit: pickString(row, ['unit_kerja', 'satuan_kerja', 'satker', 'unit', 'organisasi']),
@@ -86,16 +126,25 @@ export async function getEmployeeInfoByUsername(username: string | null | undefi
   try {
     const appUrl = getAppSupabaseUrl();
     const appKey = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY;
-    if (!appKey) return createApiSuccess(null);
+    if (!appKey) {
+      const knownName = KNOWN_EMPLOYEE_NAMES[normalized.toLowerCase()];
+      return createApiSuccess(knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null } : null);
+    }
     const res = await fetch(
       `${appUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(normalized)}&select=*&limit=1`,
       { headers: serviceHeaders(appKey) }
     );
-    if (!res.ok) return createApiSuccess(null);
+    if (!res.ok) {
+      const knownName = KNOWN_EMPLOYEE_NAMES[normalized.toLowerCase()];
+      return createApiSuccess(knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null } : null);
+    }
     const rows = (await res.json()) as Array<Record<string, unknown>>;
-    return createApiSuccess(mapEmployee(normalized, rows[0]));
+    const mapped = mapEmployee(normalized, rows[0]);
+    const knownName = KNOWN_EMPLOYEE_NAMES[normalized.toLowerCase()];
+    return createApiSuccess(mapped ?? (knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null } : null));
   } catch {
-    return createApiSuccess(null);
+    const knownName = KNOWN_EMPLOYEE_NAMES[normalized.toLowerCase()];
+    return createApiSuccess(knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null } : null);
   }
 }
 

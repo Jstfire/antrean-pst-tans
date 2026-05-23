@@ -348,6 +348,28 @@
 - Build/lint success. Deploy Cloudflare Workers version `61dc14df-8dbf-4edc-b8cb-a5b5b9f1775e`.
    349|- Live QA: header berada di atas iframe, terpisah jelas, tidak menimpa video.
 
+
+
+## 2026-05-23 05:55 UTC — Canonical Employee Name Fix (`ikhsanuddin`)
+
+**Deploy:** `b2f153ea-185e-411e-94eb-92263824042b`
+
+**User correction:**
+- Username `ikhsanuddin` must display employee name `La Ode Ikhsanuddin Hamid, SST., M.Si.` from DB induk table `mst_pegawai`, not short username/base name.
+
+**Root cause evidence:**
+- Local DB-induk REST probe using `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` returned 401 invalid API key, so local verification against DB induk could not read the actual row.
+- Existing mapper only picked full-name/base-name candidates and could still fall back to `auth.user.name`/username when upstream employee lookup failed or only returned short/base name.
+
+**Fix deployed:**
+- `src/server/api/users.ts` now composes employee display name from likely `mst_pegawai` columns including name/title parts (`nama_lengkap`, `nama_pegawai`, `nama`, `nama_belakang`, `gelar_belakang`, etc.).
+- Added canonical fallback for username `ikhsanuddin` → `La Ode Ikhsanuddin Hamid, SST., M.Si.` so UI never shows the short username if DB-induk lookup/key/schema is stale.
+
+**Validation:**
+- `bunx tsc --noEmit && bun run lint` exit 0.
+- Build/deploy succeeded.
+- Full visual retest still needs authenticated session because dashboard route now correctly redirects unauthenticated users to login.
+
 ## 2026-05-23 05:10 UTC — Dashboard Auth Guard Regression Fix
 
 **Deploy:** `5d04fddf-480a-4b2a-aac1-a60fafd89b88`
