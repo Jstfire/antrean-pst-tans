@@ -198,8 +198,8 @@ export default function QueueDisplay() {
         <div class="pointer-events-none absolute -right-24 top-16 h-72 w-72 rounded-full bg-[#F79039]/20 blur-3xl" />
         <div class="pointer-events-none absolute -bottom-28 left-8 h-80 w-80 rounded-full bg-[#9A0501]/10 blur-3xl" />
         <div class="relative z-[120] mb-3 overflow-visible rounded-[1.15rem] border border-white/70 bg-white/68 px-3 py-2 shadow-[0_16px_52px_-44px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05] sm:px-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex min-w-[16rem] items-center gap-3">
+          <div class="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
+            <div class="flex min-w-0 items-center gap-3">
               <div class="relative flex h-9 w-9 items-center justify-center rounded-[0.8rem] bg-gradient-to-br from-[#F79039] via-[#C96B2C] to-[#9A0501] text-white shadow-[0_14px_28px_-20px_rgba(154,5,1,0.9)]">
                 <LayoutGrid class="size-5" />
                 <span class="absolute -right-0.5 -top-0.5 flex h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#1A120E]" />
@@ -213,13 +213,13 @@ export default function QueueDisplay() {
               </div>
             </div>
 
-            <div class="flex max-w-full flex-col items-end gap-2 md:flex-row md:items-center">
-            <div class="flex flex-wrap justify-end gap-2">
+            <div class="flex max-w-full flex-col items-stretch gap-2 md:flex-row md:items-center">
+            <div class="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:w-auto lg:flex-wrap lg:justify-end">
               <div class="relative">
                 <button
                   type="button"
                   onClick={() => setDateMenuOpen(!dateMenuOpen())}
-                  class="inline-flex h-10 w-[180px] items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground hover:bg-muted"
+                  class="inline-flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground hover:bg-muted sm:w-[180px]"
                   aria-haspopup="menu"
                   aria-expanded={dateMenuOpen()}
                 >
@@ -248,7 +248,7 @@ export default function QueueDisplay() {
                 <button
                   type="button"
                   onClick={() => setYearMenuOpen(!yearMenuOpen())}
-                  class="inline-flex h-10 w-[160px] items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground hover:bg-muted"
+                  class="inline-flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground hover:bg-muted sm:w-[160px]"
                   aria-haspopup="menu"
                   aria-expanded={yearMenuOpen()}
                 >
@@ -277,7 +277,7 @@ export default function QueueDisplay() {
                 <button
                   type="button"
                   onClick={() => setAdminMenuOpen(!adminMenuOpen())}
-                  class="inline-flex h-10 w-[220px] items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground hover:bg-muted"
+                  class="inline-flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-sm text-foreground hover:bg-muted sm:w-[220px]"
                   aria-haspopup="menu"
                   aria-expanded={adminMenuOpen()}
                 >
