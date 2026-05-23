@@ -40,7 +40,7 @@ export default function LoginPage() {
     <>
       <Title>Login - {APP_NAME}</Title>
       <Meta name="description" content={`Login ke ${APP_NAME} ${ORG_FULL}. Sistem manajemen antrean layanan PST.`} />
-      <div class="relative grid min-h-screen w-full overflow-hidden bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.24),transparent_30rem),linear-gradient(135deg,#FFF8F1_0%,#FFEFE0_48%,#FFD9BA_100%)] px-4 py-8 dark:bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.16),transparent_30rem),linear-gradient(135deg,#100B08_0%,#1A120E_52%,#2B1A10_100%)] lg:grid-cols-2 lg:gap-6 lg:px-8">
+      <div class="relative grid min-h-screen w-full overflow-hidden bg-[#FFD9BA] bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.24),transparent_30rem),linear-gradient(135deg,#FFF8F1_0%,#FFEFE0_48%,#FFD9BA_100%)] px-4 py-8 dark:bg-[#2B1A10] dark:bg-[radial-gradient(circle_at_18%_12%,rgba(247,144,57,0.16),transparent_30rem),linear-gradient(135deg,#100B08_0%,#1A120E_52%,#2B1A10_100%)] lg:grid-cols-2 lg:gap-2 lg:px-8">
         <div class="pointer-events-none absolute -right-20 top-16 h-80 w-80 rounded-full bg-[#F79039]/20 blur-3xl" />
         <button
           type="button"
@@ -54,13 +54,13 @@ export default function LoginPage() {
           </Show>
         </button>
 
-        <section aria-label="Informasi sistem" class="relative flex flex-col justify-center px-4 py-8 lg:px-8 lg:py-0">
-          <div class="max-w-xl">
+        <section aria-label="Informasi sistem" class="relative flex flex-col justify-center px-4 py-8 lg:pl-8 lg:pr-2 lg:py-0">
+          <div class="max-w-[600px]">
             <div class="mb-7 max-w-[10rem] rounded-2xl border border-[#F0C6A4]/70 bg-white/70 px-5 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
               <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-auto w-full object-contain dark:hidden" />
               <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-auto w-full object-contain dark:block" />
             </div>
-            <h1 class="text-6xl font-black leading-[0.93] tracking-[-0.07em] text-[#2C1B12] dark:text-[#FFF5EC]">Panel antrean yang terasa hidup.</h1>
+            <h1 class="text-5xl font-semibold leading-[1.05] tracking-[-0.05em] text-[#2C1B12] dark:text-[#FFF5EC]">Panel antrean yang terasa hidup.</h1>
             <p class="mt-6 max-w-xl text-base leading-8 text-[#765541] dark:text-[#D9B79E]">Kelola nomor antrean, layanan, petugas, video informasi, dan evaluasi layanan dari satu ruang kerja visual yang hangat dan mudah dipindai.</p>
 
             <div class="mt-8 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
@@ -69,7 +69,7 @@ export default function LoginPage() {
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </div>
                 <div>
-                  <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Multi-Role</p>
+                  <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Multi-Role</p>
                   <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Akses SUPERADMIN, Admin, dan Petugas dengan izin berbeda</p>
                 </div>
               </div>
@@ -78,7 +78,7 @@ export default function LoginPage() {
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                 </div>
                 <div>
-                  <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Display TV</p>
+                  <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Display TV</p>
                   <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Tampilan antrean real-time untuk TV lobby dengan video informasi</p>
                 </div>
               </div>
@@ -87,7 +87,7 @@ export default function LoginPage() {
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 </div>
                 <div>
-                  <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">SKD Digital</p>
+                  <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">SKD Digital</p>
                   <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Survei Kepuasan Digital terintegrasi dengan QR Code</p>
                 </div>
               </div>
@@ -96,7 +96,7 @@ export default function LoginPage() {
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                 </div>
                 <div>
-                  <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Analitik</p>
+                  <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Analitik</p>
                   <p class="mt-0.5 text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Grafik dan statistik kunjungan harian hingga tahunan</p>
                 </div>
               </div>
@@ -104,7 +104,7 @@ export default function LoginPage() {
           </div>
         </section>
 
-        <div class="relative flex w-full items-center justify-center">
+        <div class="relative flex w-full items-center justify-start pl-0 pr-4 lg:pl-0 lg:pr-6">
           <Card class="w-full max-w-[28rem] border-white/80 bg-white/76 shadow-[0_35px_100px_-58px_rgba(92,44,12,0.86)] dark:border-white/10 dark:bg-white/[0.06]">
             <CardHeader class="space-y-4 pb-5 text-center">
               <div class="mx-auto flex w-full max-w-[8.5rem] items-center justify-center">
@@ -151,7 +151,7 @@ export default function LoginPage() {
               </form>
             </CardContent>
             <CardFooter class="flex flex-col items-center space-y-2.5 pt-4">
-              <p class="text-[0.8125rem] leading-relaxed text-muted-foreground">Silakan masuk untuk mengakses sistem</p>
+              <p class="text-[0.8125rem] leading-relaxed text-[#7A5C49] dark:text-[#C4A08A]">Silakan masuk untuk mengakses sistem</p>
               <Button variant="link" class="h-auto p-0 text-[0.8125rem] font-medium text-primary underline-offset-4 hover:underline" onClick={() => { window.location.href = '/queue-display'; }}>
                 Lihat Tampilan Antrean
               </Button>
