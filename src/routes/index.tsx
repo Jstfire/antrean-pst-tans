@@ -66,7 +66,17 @@ export default function LoginPage() {
         </button>
 
         {/* Card wrapper */}
-        <div class="relative z-10 w-full max-w-[440px]">
+        <div class="relative z-10 w-full max-w-[500px]">
+
+          {/* Tagline */}
+          <div class="mb-6 text-center">
+            <h1 class="text-2xl font-semibold tracking-tight text-[#1C0F08] dark:text-[#FFF5EC]">
+              Panel antrean yang terasa hidup.
+            </h1>
+            <p class="mt-2 text-sm leading-relaxed text-[#6B4C3B] dark:text-[#C4A08A]">
+              Kelola nomor antrean, layanan, petugas, dan evaluasi layanan dari satu ruang kerja yang hangat.
+            </p>
+          </div>
 
           {/* Logo */}
           <div class="mb-7 flex justify-center">
@@ -170,25 +180,45 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Feature badges */}
-          <div class="mt-5 flex flex-wrap justify-center gap-2.5" aria-label="Fitur sistem">
-            <span class="flex items-center gap-1.5 rounded-full border border-[#E8C9B0]/70 bg-white/75 px-3.5 py-1.5 text-xs text-[#6B4C3B] dark:border-white/10 dark:bg-white/[0.05] dark:text-[#B08E78]">
-              <Users size={11} aria-hidden="true" />
-              Multi-Role
-            </span>
-            <span class="flex items-center gap-1.5 rounded-full border border-[#E8C9B0]/70 bg-white/75 px-3.5 py-1.5 text-xs text-[#6B4C3B] dark:border-white/10 dark:bg-white/[0.05] dark:text-[#B08E78]">
-              <Monitor size={11} aria-hidden="true" />
-              Display TV
-            </span>
-            <span class="flex items-center gap-1.5 rounded-full border border-[#E8C9B0]/70 bg-white/75 px-3.5 py-1.5 text-xs text-[#6B4C3B] dark:border-white/10 dark:bg-white/[0.05] dark:text-[#B08E78]">
-              <ClipboardList size={11} aria-hidden="true" />
-              SKD Digital
-            </span>
-            <span class="flex items-center gap-1.5 rounded-full border border-[#E8C9B0]/70 bg-white/75 px-3.5 py-1.5 text-xs text-[#6B4C3B] dark:border-white/10 dark:bg-white/[0.05] dark:text-[#B08E78]">
-              <BarChart2 size={11} aria-hidden="true" />
-              Analitik
-            </span>
-          </div>
+          {/* Feature grid */}
+          <ul class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Fitur sistem">
+            <li class="flex items-start gap-3 rounded-xl border border-[#E8C9B0]/60 bg-white/70 px-4 py-3 dark:border-white/[0.07] dark:bg-white/[0.04]">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
+                <Users size={13} />
+              </span>
+              <div>
+                <p class="text-xs font-semibold text-[#1C0F08] dark:text-[#FFF1E6]">Multi-Role</p>
+                <p class="mt-0.5 text-[11px] leading-relaxed text-[#6B4C3B] dark:text-[#9A8272]">SUPERADMIN, Admin, dan Petugas</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3 rounded-xl border border-[#E8C9B0]/60 bg-white/70 px-4 py-3 dark:border-white/[0.07] dark:bg-white/[0.04]">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
+                <Monitor size={13} />
+              </span>
+              <div>
+                <p class="text-xs font-semibold text-[#1C0F08] dark:text-[#FFF1E6]">Display TV</p>
+                <p class="mt-0.5 text-[11px] leading-relaxed text-[#6B4C3B] dark:text-[#9A8272]">Tampilan antrean real-time untuk lobby</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3 rounded-xl border border-[#E8C9B0]/60 bg-white/70 px-4 py-3 dark:border-white/[0.07] dark:bg-white/[0.04]">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
+                <ClipboardList size={13} />
+              </span>
+              <div>
+                <p class="text-xs font-semibold text-[#1C0F08] dark:text-[#FFF1E6]">SKD Digital</p>
+                <p class="mt-0.5 text-[11px] leading-relaxed text-[#6B4C3B] dark:text-[#9A8272]">Survei Kepuasan Digital dengan QR Code</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3 rounded-xl border border-[#E8C9B0]/60 bg-white/70 px-4 py-3 dark:border-white/[0.07] dark:bg-white/[0.04]">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FDDFC4] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]" aria-hidden="true">
+                <BarChart2 size={13} />
+              </span>
+              <div>
+                <p class="text-xs font-semibold text-[#1C0F08] dark:text-[#FFF1E6]">Analitik</p>
+                <p class="mt-0.5 text-[11px] leading-relaxed text-[#6B4C3B] dark:text-[#9A8272]">Statistik kunjungan harian hingga tahunan</p>
+              </div>
+            </li>
+          </ul>
         </div>
       </div>
     </>
