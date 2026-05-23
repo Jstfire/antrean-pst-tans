@@ -256,8 +256,8 @@ export default function AllQueuesPage() {
         <div class="rounded-[1.4rem] border border-white/70 bg-white/78 text-card-foreground shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
           <Show when={!loading()} fallback={<div class="p-8 text-center text-muted-foreground">Memuat data antrean...</div>}>
             <Show when={paginatedQueues().length > 0} fallback={<div class="p-8 text-center text-muted-foreground">Tidak ada antrean yang sesuai dengan filter</div>}>
-              <div class="overflow-x-auto rounded-[1.15rem] border border-white/70 bg-white/78 shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
-                <table class="min-w-[960px] divide-y divide-[#EBC7A8]/50 text-sm dark:divide-white/10">
+              <div class="w-full overflow-x-auto rounded-[1.15rem] border border-white/70 bg-white/78 shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
+                <table class="w-full min-w-[960px] divide-y divide-[#EBC7A8]/50 text-sm dark:divide-white/10">
                   <thead class="bg-[#FFF4EA]/80 dark:bg-white/[0.06]">
                     <tr>
                       <th class="group cursor-pointer whitespace-nowrap px-4 py-3 text-left font-medium text-muted-foreground" onClick={() => handleSort('queueNumber')}>No. Antrean <SortIndicator active={sortColumn() === 'queueNumber'} direction={sortDirection()} /></th>

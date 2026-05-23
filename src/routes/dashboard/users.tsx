@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, onCleanup, onMount, Show, type Component } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, onCleanup, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
 import { Info, Shield, Trash2, UserCog } from 'lucide-solid';
 import type { ColumnDef } from '@tanstack/solid-table';
@@ -67,7 +67,8 @@ const UsersPage: Component = () => {
     setRolesLoading(false);
   };
 
-  onMount(() => {
+  createEffect(() => {
+    if (auth.isLoading) return;
     if (auth.user?.role === 'SUPERADMIN') {
       void loadUsers();
       void loadRoles();

@@ -65,14 +65,31 @@ function mapEmployee(username: string, row: Record<string, unknown> | undefined)
 export async function getEmployeeInfoByUsername(username: string | null | undefined): Promise<ApiResponse<EmployeeInfo | null>> {
   const normalized = username?.trim();
   if (!normalized) return createApiSuccess(null);
-  const authUrl = getAuthSupabaseUrl();
-  const key = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
-  if (!authUrl || !key) return createApiSuccess(null);
 
+  // Try auth DB first (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)
+  const authUrl = getAuthSupabaseUrl();
+  const authKey = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
+  if (authUrl && authKey) {
+    try {
+      const res = await fetch(
+        `${authUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(normalized)}&select=*&limit=1`,
+        { headers: serviceHeaders(authKey) }
+      );
+      if (res.ok) {
+        const rows = (await res.json()) as Array<Record<string, unknown>>;
+        if (rows.length > 0) return createApiSuccess(mapEmployee(normalized, rows[0]));
+      }
+    } catch { /* fallback below */ }
+  }
+
+  // Fallback: try app DB (NEW_SUPABASE_URL + NEW_SUPABASE_SERVICE_ROLE_KEY)
   try {
+    const appUrl = getAppSupabaseUrl();
+    const appKey = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY;
+    if (!appKey) return createApiSuccess(null);
     const res = await fetch(
-      `${authUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(normalized)}&select=*&limit=1`,
-      { headers: serviceHeaders(key) }
+      `${appUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(normalized)}&select=*&limit=1`,
+      { headers: serviceHeaders(appKey) }
     );
     if (!res.ok) return createApiSuccess(null);
     const rows = (await res.json()) as Array<Record<string, unknown>>;

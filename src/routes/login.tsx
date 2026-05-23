@@ -59,6 +59,45 @@ export default function LoginPage() {
             <p class="mb-4 inline-flex rounded-full border border-[#F0C6A4] bg-white/60 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.05] dark:text-[#F6C39C]">PST Buton Selatan</p>
             <h1 class="text-6xl font-black leading-[0.93] tracking-[-0.07em] text-[#2C1B12] dark:text-[#FFF5EC]">Panel antrean yang terasa hidup.</h1>
             <p class="mt-6 max-w-xl text-base leading-8 text-[#765541] dark:text-[#D9B79E]">Kelola nomor antrean, layanan, petugas, video informasi, dan evaluasi layanan dari satu ruang kerja visual yang hangat dan mudah dipindai.</p>
+
+            <div class="mt-8 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
+              <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDE8D6] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Multi-Role</p>
+                  <p class="mt-0.5 text-xs leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Akses SUPERADMIN, Admin, dan Petugas dengan izin berbeda</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDE8D6] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Display TV</p>
+                  <p class="mt-0.5 text-xs leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Tampilan antrean real-time untuk TV lobby dengan video informasi</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDE8D6] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">SKD Digital</p>
+                  <p class="mt-0.5 text-xs leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Survei Kepuasan Digital terintegrasi dengan QR Code</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 rounded-2xl border border-[#EED5C2]/60 bg-white/50 p-3.5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDE8D6] text-[#B85D22] dark:bg-white/[0.08] dark:text-[#F0B46D]">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-[#3C2517] dark:text-[#FFF1E6]">Analitik</p>
+                  <p class="mt-0.5 text-xs leading-relaxed text-[#7A5C49] dark:text-[#B08E78]">Grafik dan statistik kunjungan harian hingga tahunan</p>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 

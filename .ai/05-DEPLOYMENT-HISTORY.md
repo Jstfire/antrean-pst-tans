@@ -8,6 +8,8 @@
 
 | Version | Date | Description |
 |---------|------|-------------|
+| `49a9964f` | 2026-05-23 02:45 | Notifications badge localization: Pusat Notifikasi |
+| `e3010610` | 2026-05-23 02:05 | Sidebar active dark fix, employee fallback, admin skeleton fix, DataTable polish, login system info |
 | `c277578a` | 2026-05-23 01:35 | WA Bot title casing fix + breadcrumb localization |
 | `1a7ffcf1` | 2026-05-23 01:27 | Breadcrumb labels localized |
 | `8bc7c056` | 2026-05-23 01:27 | Year filter aria labels |

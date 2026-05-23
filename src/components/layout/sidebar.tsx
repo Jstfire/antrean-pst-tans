@@ -134,7 +134,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
                               class={cn(
                                 'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition-colors',
                                 active()
-                                  ? 'bg-gradient-to-r from-[#FDE8D6] to-[#FFF3E8] text-[#8E3B12] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:from-[#3B2417] dark:to-[#472B19] dark:text-[#F4C79F]'
+                                  ? 'bg-gradient-to-r from-[#FDE8D6] to-[#FFF3E8] text-[#8E3B12] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:from-[#3B2417] dark:to-[#472B19] dark:text-[#F4C79F] dark:shadow-none'
                                   : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
                               )}
                               onClick={() => props.onClose()}

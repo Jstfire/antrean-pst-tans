@@ -57,6 +57,8 @@ const Topbar: Component<TopbarProps> = (props) => {
 
   const displayName = () => employeeInfo()?.name ?? auth.user?.name ?? auth.user?.username ?? 'Petugas';
   const displaySubtitle = () => employeeInfo()?.position ?? auth.user?.role ?? 'Petugas PST';
+  const displayUnit = () => employeeInfo()?.unit ?? 'PST BPS Buton Selatan';
+  const displayRole = () => auth.user?.role ?? 'Petugas';
 
   return (
     <header class="sticky top-0 z-30 mx-3 mt-3 flex h-[4.25rem] items-center gap-3 rounded-[1.35rem] border border-white/70 bg-white/70 px-4 text-card-foreground shadow-[0_18px_55px_-38px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055] sm:px-5 lg:mx-4 lg:px-6">
@@ -145,24 +147,24 @@ const Topbar: Component<TopbarProps> = (props) => {
           >
               <div class="border-b border-[#EED5C2] px-4 py-3 dark:border-white/10">
                 <p class="text-sm font-semibold">{displayName()}</p>
-                <p class="text-xs text-[#7A5C49] dark:text-[#D9B79E]">{auth.user?.username ?? '-'}</p>
+                <p class="text-xs text-[#7A5C49] dark:text-[#D9B79E]">{auth.user?.username ?? displayName() ?? ''}</p>
               </div>
               <div class="space-y-3 px-4 py-3 text-sm text-[#5C3D2A] dark:text-[#D9B79E]">
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Nama Pegawai</span>
-                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{employeeInfo()?.name ?? '-'}</span>
+                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{displayName()}</span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Jabatan</span>
-                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{employeeInfo()?.position ?? '-'}</span>
+                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{displaySubtitle()}</span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Unit Kerja</span>
-                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{employeeInfo()?.unit ?? '-'}</span>
+                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{displayUnit()}</span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Role</span>
-                  <span class="rounded-md bg-[#FDE8D6] px-2 py-0.5 text-xs font-semibold text-[#9A4E1E] dark:bg-white/[0.08] dark:text-[#F6C39C]">{auth.user?.role ?? '-'}</span>
+                  <span class="rounded-md bg-[#FDE8D6] px-2 py-0.5 text-xs font-semibold text-[#9A4E1E] dark:bg-white/[0.08] dark:text-[#F6C39C]">{displayRole()}</span>
                 </div>
               </div>
               <div class="border-t border-[#EED5C2] px-4 py-2 dark:border-white/10">

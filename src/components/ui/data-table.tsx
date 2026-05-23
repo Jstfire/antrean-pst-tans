@@ -112,7 +112,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                           type="checkbox"
                           checked={column.getIsVisible()}
                           onChange={column.getToggleVisibilityHandler()}
-                          class="rounded border-input"
+                          class="h-4 w-4 rounded border-[#C96B2C] bg-white text-[#C96B2C] checked:bg-[#C96B2C] checked:border-[#C96B2C] focus:ring-2 focus:ring-[#C96B2C]/30 focus:ring-offset-1 dark:border-[#D9874A] dark:bg-white/[0.06] dark:checked:bg-[#D9874A] dark:checked:border-[#D9874A]"
                         />
                         <span class="text-muted-foreground">
                           {typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id}
@@ -128,8 +128,8 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
       </div>
 
       {/* Table */}
-      <div class="overflow-x-auto rounded-[1.15rem] border border-white/70 bg-white/78 shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
-        <table class="w-full text-left text-sm">
+      <div class="w-full overflow-x-auto rounded-[1.15rem] border border-white/70 bg-white/78 shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
+        <table class="w-full min-w-full table-auto text-left text-sm">
           <thead class="border-b border-[#EBC7A8]/70 bg-[#FFF4EA]/80 dark:border-white/10 dark:bg-white/[0.06]">
             <For each={table.getHeaderGroups()}>
               {(headerGroup) => (
@@ -138,7 +138,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                   <For each={headerGroup.headers}>
                     {(header) => (
                       <th
-                        class="px-4 py-3 text-[0.78rem] font-semibold tracking-[0.01em] text-muted-foreground"
+                        class="px-5 py-3 text-[0.78rem] font-semibold tracking-[0.01em] text-muted-foreground first:pl-6 last:pr-6"
                         colSpan={header.colSpan}
                       >
                         <Show
@@ -184,7 +184,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                   <tr class="border-t border-[#EBC7A8]/40 bg-white/45 dark:border-white/10 dark:bg-white/[0.025]">
                     <For each={headerGroup.headers}>
                       {(header) => (
-                        <th class="px-4 pb-3 pt-0">
+                          <th class="px-5 pb-3 pt-0 first:pl-6 last:pr-6">
                           <Show when={!header.isPlaceholder && header.column.getCanFilter()}>
                             <input
                               type="text"
@@ -241,7 +241,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                     <tr class="transition-colors hover:bg-[#FFF4EA]/70 dark:hover:bg-white/[0.045]">
                       <For each={row.getVisibleCells()}>
                         {(cell) => (
-                          <td class="px-4 py-3 text-muted-foreground">
+                          <td class="px-5 py-3 text-muted-foreground first:pl-6 last:pr-6">
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </td>
                         )}
