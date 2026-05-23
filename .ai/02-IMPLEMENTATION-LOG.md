@@ -346,5 +346,18 @@
 - Change: `Card` video menjadi `flex flex-col`; `CardHeader` dipindah dari `absolute overlay` ke header normal `shrink-0`; `CardContent` menjadi `min-h-0 flex-1`.
 - Fallback padding `pt-16` dihapus karena header bukan overlay lagi.
 - Build/lint success. Deploy Cloudflare Workers version `61dc14df-8dbf-4edc-b8cb-a5b5b9f1775e`.
-- Live QA: header berada di atas iframe, terpisah jelas, tidak menimpa video.
+   349|- Live QA: header berada di atas iframe, terpisah jelas, tidak menimpa video.
+
+## Key Files Changed (from 08-FILES-CHANGED.md)
+
+- `src/components/layout/sidebar.tsx` — dark active shadow, glow fix
+- `src/components/layout/topbar.tsx` — dual-DB fallback, profile card
+- `src/components/ui/button.tsx` — disabled state polish
+- `src/components/ui/data-table.tsx` — w-full, padding, themed checkbox
+- `src/routes/dashboard/users.tsx` — createEffect auth race fix
+- `src/routes/dashboard/wa-bot.tsx` — SUPERADMIN role guard
+- `src/routes/login.tsx` — system info + keunggulan section
+- `src/routes/queue-display.tsx` — responsive header hardening
+- `src/server/api/users.ts` — dual-DB employee info fallback
+
 

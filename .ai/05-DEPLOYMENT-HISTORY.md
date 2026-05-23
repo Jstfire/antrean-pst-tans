@@ -26,5 +26,15 @@
 
 ## Deploy Blockers Resolved
 
-- **Wrangler v3 → v4**: Fixed `entitlements.not_available [code: 10007]` error
+    29|- **Wrangler v3 → v4**: Fixed `entitlements.not_available [code: 10007]` error
+
+## Deployment Checklist (from 06-DEPLOYMENT.md)
+
+1. `bun run build` — verify exit 0
+2. `bunx wrangler deploy .output/server/index.mjs --assets .output/public`
+3. Verify Current Version ID in output
+4. `curl -s -o /dev/null -w "%{http_code}" <URL>` — confirm 200
+5. QA live with cache-bust `?v=<version>`
+6. `git add -A && git commit` locally
+
 - **CF API error**: Account-level entitlement issue resolved by Wrangler upgrade
