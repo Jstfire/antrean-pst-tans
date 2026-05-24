@@ -1,10 +1,12 @@
 import { Title } from '@solidjs/meta';
-import { createSignal, onMount, Show } from 'solid-js';
+import { createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { Save, RotateCcw, ExternalLink, Bell } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { APP_NAME, ORG_NAME } from '~/lib/constants';
 import { SKD_CONFIG } from '~/lib/skd-config';
 import { getSkdConfigAction, updateSkdConfigAction } from '~/server/api/skd-config';
+
+type ToastState = { message: string; type: 'success' | 'error' };
 
 export default function SkdSettingsPage() {
   const auth = useAuth();
@@ -14,29 +16,68 @@ export default function SkdSettingsPage() {
   const [narrative, setNarrative] = createSignal('');
   const [saving, setSaving] = createSignal(false);
   const [saved, setSaved] = createSignal(false);
+  const [toast, setToast] = createSignal<ToastState | null>(null);
+  const [loading, setLoading] = createSignal(true);
 
-  onMount(() => {
-    const cfg = loadSkdConfig();
-    setYear(cfg.year);
-    setUrl(cfg.url);
-    setNarrative(cfg.narrative ?? '');
-  });
-
-  const handleSave = () => {
-    setSaving(true);
-    saveSkdConfig({ year: year(), url: url(), narrative: narrative() || undefined });
-    setTimeout(() => {
-      setSaving(false);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2500);
-    }, 400);
+  let toastTimer: number | undefined;
+  const showToast = (message: string, type: ToastState['type']) => {
+    if (toastTimer !== undefined) window.clearTimeout(toastTimer);
+    setToast({ message, type });
+    toastTimer = window.setTimeout(() => setToast(null), 3500);
   };
 
-  const handleReset = () => {
-    setYear(SKD_CONFIG.year);
-    setUrl(SKD_CONFIG.url);
-    setNarrative('');
-    saveSkdConfig({ year: SKD_CONFIG.year, url: SKD_CONFIG.url });
+  onCleanup(() => { if (toastTimer !== undefined) window.clearTimeout(toastTimer); });
+
+  onMount(async () => {
+    try {
+      const result = await getSkdConfigAction();
+      if (result.success) {
+        setYear(result.data.year);
+        setUrl(result.data.url);
+        setNarrative(result.data.narrative ?? '');
+      }
+    } catch {
+      showToast('Gagal memuat konfigurasi SKD.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const result = await updateSkdConfigAction({ year: year(), url: url(), narrative: narrative() || undefined });
+      if (!result.success) {
+        showToast(result.error?.message ?? 'Gagal menyimpan konfigurasi.', 'error');
+        return;
+      }
+      setSaved(true);
+      showToast('Konfigurasi SKD berhasil disimpan.', 'success');
+      setTimeout(() => setSaved(false), 2500);
+    } catch (e) {
+      showToast('Terjadi kesalahan saat menyimpan.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleReset = async () => {
+    setSaving(true);
+    try {
+      const result = await updateSkdConfigAction({ year: SKD_CONFIG.year, url: SKD_CONFIG.url });
+      if (!result.success) {
+        showToast(result.error?.message ?? 'Gagal mereset konfigurasi.', 'error');
+        return;
+      }
+      setYear(SKD_CONFIG.year);
+      setUrl(SKD_CONFIG.url);
+      setNarrative('');
+      showToast('Konfigurasi SKD direset ke default.', 'success');
+    } catch {
+      showToast('Terjadi kesalahan saat mereset.', 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const previewNarrative = () => {
@@ -47,6 +88,14 @@ export default function SkdSettingsPage() {
 
   const previewWa = () =>
     SKD_CONFIG.getWaTemplate('Bapak/Ibu', ORG_NAME, year(), url());
+
+  if (auth.isLoading) {
+    return (
+      <main class="flex min-h-[60vh] items-center justify-center p-6">
+        <div class="animate-pulse text-sm text-[#7A5C49] dark:text-[#C4A08A]">Memuat...</div>
+      </main>
+    );
+  }
 
   if (auth.user?.role !== 'SUPERADMIN') {
     return (
@@ -202,6 +251,19 @@ export default function SkdSettingsPage() {
           </div>
         </div>
       </main>
+
+      <Show when={toast()}>
+        {(t) => (
+          <div
+            role="alert"
+            class={`fixed bottom-4 right-4 z-50 rounded-lg px-4 py-3 text-sm font-medium shadow-lg ${
+              t().type === 'success' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'
+            }`}
+          >
+            {t().message}
+          </div>
+        )}
+      </Show>
     </>
   );
 }
