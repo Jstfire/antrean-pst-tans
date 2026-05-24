@@ -219,7 +219,9 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
     rolesByUser.set(row.username, existing);
   }
 
-  // BATCH QUERY 3: employee info dari legacy DB (satu fetch, semua user)
+  // BATCH QUERY 3-4: employee info dari legacy DB.
+  // akun_pengguna hanya menyimpan username -> pegawai_id; detail pegawai ada di mst_pegawai.
+  // Tetap batch (bukan per user) agar aman dari limit subrequest Cloudflare Workers.
   const empMap = new Map<string, EmployeeInfo>();
   const authUrl = getAuthSupabaseUrl();
   const authKey = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
@@ -228,15 +230,39 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
       const usernameFilter = uniqueUsernames
         .map((u) => `username.eq.${encodeURIComponent(u)}`)
         .join(',');
-      const empRes = await fetch(
-        `${authUrl}/rest/v1/akun_pengguna?or=(${usernameFilter})&select=username,nama_lengkap,nip,jabatan,unit_kerja`,
+      const accountRes = await fetch(
+        `${authUrl}/rest/v1/akun_pengguna?or=(${usernameFilter})&select=username,pegawai_id`,
         { headers: serviceHeaders(authKey) }
       );
-      if (empRes.ok) {
-        const empRows = (await empRes.json()) as Array<Record<string, unknown>>;
-        for (const row of empRows) {
-          const uname = String(row.username ?? '');
-          if (uname) empMap.set(uname, mapEmployee(uname, row)!);
+
+      if (accountRes.ok) {
+        const accountRows = (await accountRes.json()) as Array<Record<string, unknown>>;
+        const usernameByPegawaiId = new Map<string, string>();
+        for (const row of accountRows) {
+          const username = pickString(row, ['username']);
+          const pegawaiId = pickString(row, ['pegawai_id']);
+          if (username && pegawaiId) usernameByPegawaiId.set(pegawaiId, username);
+        }
+
+        const pegawaiIds = Array.from(usernameByPegawaiId.keys());
+        if (pegawaiIds.length > 0) {
+          const nipFilter = pegawaiIds
+            .flatMap((id) => [`nip_baru.eq.${encodeURIComponent(id)}`, `nip_lama.eq.${encodeURIComponent(id)}`])
+            .join(',');
+          const pegawaiRes = await fetch(
+            `${authUrl}/rest/v1/mst_pegawai?or=(${nipFilter})&select=*`,
+            { headers: serviceHeaders(authKey) }
+          );
+
+          if (pegawaiRes.ok) {
+            const pegawaiRows = (await pegawaiRes.json()) as Array<Record<string, unknown>>;
+            for (const row of pegawaiRows) {
+              const nipBaru = pickString(row, ['nip_baru', 'nip']);
+              const nipLama = pickString(row, ['nip_lama']);
+              const username = (nipBaru && usernameByPegawaiId.get(nipBaru)) || (nipLama && usernameByPegawaiId.get(nipLama));
+              if (username) empMap.set(username, mapEmployee(username, row)!);
+            }
+          }
         }
       }
     } catch { /* fallback to KNOWN_EMPLOYEE_NAMES below */ }

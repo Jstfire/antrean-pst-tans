@@ -341,41 +341,41 @@ const UsersPage: Component = () => {
 
       <Show when={infoTarget()}>
         {(target) => (
-          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]" role="dialog" aria-modal="true" aria-label="Info pegawai admin">
-            <div class="w-full max-w-lg rounded-[1.35rem] border border-white/70 bg-white/90 p-5 text-card-foreground shadow-[0_22px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611]/92">
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Info pegawai admin">
+            <div class="w-full max-w-lg rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xl">
               <div class="mb-4 flex items-start gap-3">
-                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#FFF0E3] to-[#FFD4B4] text-[#B85D22] dark:from-white/[0.08] dark:to-white/[0.03]">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">
                   <span class="text-lg font-semibold">{employeeInitials(employeeName(target()))}</span>
                 </div>
                 <div>
                   <h3 class="text-base font-semibold text-foreground">{target().username}</h3>
-                  <p class="text-sm text-muted-foreground">{employeeName(target()) ?? 'Nama pegawai belum terdeteksi dari tabel mst_pegawai.'}</p>
+                  <p class="text-sm text-muted-foreground">{employeeName(target()) ?? 'Nama pegawai belum terdeteksi dari DB induk.'}</p>
                 </div>
               </div>
 
-              <div class="space-y-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-4 text-sm text-muted-foreground shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] dark:border-white/10 dark:bg-white/[0.045]">
-                <div class="grid grid-cols-2 gap-2">
-                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Username</span>
-                  <span class="text-foreground">{target().username}</span>
+              <div class="space-y-2.5 rounded-lg border border-border bg-muted/40 p-4 text-sm">
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Username</span>
+                  <span class="break-words text-foreground">{target().username}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Nama Pegawai</span>
-                  <span class="break-words text-foreground">{employeeName(target()) ?? employeeFallback}</span>
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Nama Pegawai</span>
+                  <span class="break-words text-foreground">{employeeName(target()) ?? <span class="italic text-muted-foreground">Belum terdeteksi</span>}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">NIP</span>
-                  <span class="break-words text-foreground">{target().employee?.nip ?? 'Belum tersedia'}</span>
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">NIP</span>
+                  <span class="break-words text-foreground">{target().employee?.nip ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Jabatan</span>
-                  <span class="break-words text-foreground">{target().employee?.position ?? 'Belum tersedia'}</span>
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Jabatan</span>
+                  <span class="break-words text-foreground">{target().employee?.position ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Unit Kerja</span>
-                  <span class="break-words text-foreground">{target().employee?.unit ?? 'Belum tersedia'}</span>
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Unit Kerja</span>
+                  <span class="break-words text-foreground">{target().employee?.unit ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <span class="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Role Sistem</span>
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Role Sistem</span>
                   <div class="flex flex-wrap gap-1.5">
                     <For each={target().roles}>{(role) => (
                       <Badge variant={role === 'SUPERADMIN' ? 'default' : 'secondary'}>{role}</Badge>
