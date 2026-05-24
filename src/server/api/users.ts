@@ -184,26 +184,73 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
   if (authError) return authError;
 
   const key = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) throw new Error('Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
+  if (!key) return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
+  const appUrl = getAppSupabaseUrl();
+  const hdrs = serviceHeaders(key);
 
-  const res = await fetch(`${getAppSupabaseUrl()}/rest/v1/UserRoleAccess?select=username`, {
-    headers: serviceHeaders(key),
-  });
-  if (!res.ok) {
-    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil data pengguna');
-  }
-  const rows = (await res.json()) as Array<{ username: string }>;
-
-  const uniqueUsernames = Array.from(new Set(rows.map((r) => r.username)));
-  const employees = await getEmployeesByUsername(uniqueUsernames);
-
-  const userRows: UserRow[] = await Promise.all(
-    uniqueUsernames.map(async (username) => ({
-      username,
-      roles: await resolveRolesForUsername(username),
-      employee: employees.get(username) ?? null,
-    }))
+  // BATCH QUERY 1: semua UserRoleAccess sekaligus (username + roleId)
+  const uraRes = await fetch(
+    `${appUrl}/rest/v1/UserRoleAccess?select=username,roleId`,
+    { headers: hdrs }
   );
+  if (!uraRes.ok) return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal fetch UserRoleAccess');
+  const uraRows = (await uraRes.json()) as Array<{ username: string; roleId: string }>;
+
+  const uniqueUsernames = Array.from(new Set(uraRows.map((r) => r.username)));
+  if (uniqueUsernames.length === 0) return createApiSuccess([]);
+
+  // BATCH QUERY 2: semua AppRole sekaligus
+  const rolesRes = await fetch(
+    `${appUrl}/rest/v1/AppRole?select=id,code`,
+    { headers: hdrs }
+  );
+  const allRoles = rolesRes.ok
+    ? ((await rolesRes.json()) as Array<{ id: string; code: Role }>)
+    : [];
+  const roleById = new Map(allRoles.map((r) => [r.id, r.code]));
+
+  // Build roles map per username dari join in-memory
+  const rolesByUser = new Map<string, Role[]>();
+  for (const row of uraRows) {
+    const code = roleById.get(row.roleId);
+    if (!code) continue;
+    const existing = rolesByUser.get(row.username) ?? [];
+    existing.push(code);
+    rolesByUser.set(row.username, existing);
+  }
+
+  // BATCH QUERY 3: employee info dari legacy DB (satu fetch, semua user)
+  const empMap = new Map<string, EmployeeInfo>();
+  const authUrl = getAuthSupabaseUrl();
+  const authKey = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
+  if (authUrl && authKey) {
+    try {
+      const usernameFilter = uniqueUsernames
+        .map((u) => `username.eq.${encodeURIComponent(u)}`)
+        .join(',');
+      const empRes = await fetch(
+        `${authUrl}/rest/v1/akun_pengguna?or=(${usernameFilter})&select=username,nama_lengkap,nip,jabatan,unit_kerja`,
+        { headers: serviceHeaders(authKey) }
+      );
+      if (empRes.ok) {
+        const empRows = (await empRes.json()) as Array<Record<string, unknown>>;
+        for (const row of empRows) {
+          const uname = String(row.username ?? '');
+          if (uname) empMap.set(uname, mapEmployee(uname, row)!);
+        }
+      }
+    } catch { /* fallback to KNOWN_EMPLOYEE_NAMES below */ }
+  }
+
+  // Compose final rows — zero extra subrequests
+  const userRows: UserRow[] = uniqueUsernames.map((username) => {
+    let employee = empMap.get(username) ?? null;
+    if (!employee) {
+      const knownName = KNOWN_EMPLOYEE_NAMES[username.toLowerCase()];
+      if (knownName) employee = { username, name: knownName, nip: null, position: null, unit: null };
+    }
+    return { username, roles: rolesByUser.get(username) ?? [], employee };
+  });
 
   return createApiSuccess(userRows);
 }
