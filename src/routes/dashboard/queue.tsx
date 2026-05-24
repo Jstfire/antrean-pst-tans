@@ -9,6 +9,7 @@ import { Select } from '~/components/ui/select';
 import { useAuth } from '~/lib/auth-context';
 import { DATE_RANGE_OPTIONS, resolvePeriodBounds, yearOptionsFromYears, type PeriodKey } from '~/lib/period-filter';
 import { ORG_NAME, APP_SHORT } from '~/lib/constants';
+import { getSkdWaTemplate } from '~/lib/skd-config';
 
 const STATUSES: Array<{ value: QueueStatus; label: string; title: string; description: string; empty: string }> = [
   { value: 'WAITING', label: 'Menunggu', title: 'Antrean Menunggu', description: 'Daftar pengunjung yang sedang menunggu untuk dilayani.', empty: 'Tidak ada antrean menunggu.' },
@@ -51,7 +52,7 @@ function formatPhoneForWhatsApp(phone: string): string {
 }
 
 function defaultSkdReminderMessage(queue: QueueItem): string {
-  return `Halo ${queue.visitorName || 'Bapak/Ibu'}, mohon kesediaannya untuk mengisi Survei Kebutuhan Data (SKD) 2025 ${ORG_NAME} melalui link berikut: s.bps.go.id/skd2025_bpsbusel`;
+  return getSkdWaTemplate(queue.visitorName, ORG_NAME);
 }
 
 export default function QueuePage() {

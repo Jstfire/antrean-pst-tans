@@ -12,6 +12,7 @@ import {
   Video,
   Award,
   X,
+  Bell,
 } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { cn } from '~/lib/utils';
@@ -37,6 +38,7 @@ const navItems: NavItem[] = [
   { href: '/dashboard/services', label: 'Layanan', icon: Settings, superadminOnly: true, group: 'admin' },
   { href: '/dashboard/videos', label: 'Video Display', shortLabel: 'Video', icon: Video, superadminOnly: true, group: 'integrasi' },
   { href: '/dashboard/wa-bot', label: 'API WA Bot', shortLabel: 'WA Bot', icon: Bot, superadminOnly: true, group: 'integrasi' },
+  { href: '/admin/skd-settings', label: 'Konfigurasi SKD', shortLabel: 'SKD', icon: Bell, superadminOnly: true, group: 'admin' },
 ];
 
 const navGroups: Array<{ key: NavItem['group']; label: string }> = [
