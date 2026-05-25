@@ -424,3 +424,10 @@ Video behavior check:
 - Repo was clean before this note; latest code commit `30e1b34` remains deployed as Cloudflare version `03d8b5ae-3ce5-40ea-b9ea-c0b4c6f1190f`.
 - `bunx tsc --noEmit` passed.
 - Live route sanity with desktop user-agent returned HTTP 200 for: `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/form-pengunjung/lacak`, `/dashboard`, `/dashboard/antrean`, `/dashboard/notifikasi`.
+
+## 2026-05-25 — Continuous QA after video panel color fix
+
+- Read `.ai`; confirmed exactly 10 files and no subfolders.
+- Repo was clean at start; latest functional deploy remains Cloudflare version `9fe4b8a7-7aa3-47e9-a729-900736263fdf` from commit `42badd1`.
+- `bunx tsc --noEmit` passed.
+- Live route sanity returned HTTP 200 for `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/dashboard/antrean`, and `/dashboard/notifikasi`.

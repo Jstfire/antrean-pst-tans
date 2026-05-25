@@ -523,3 +523,10 @@ Multiple UI components in `src/components/ui/` modified for:
 - Content and color family were preserved; only light/dark class placement was corrected.
 - Validation: `bunx tsc --noEmit` passed, production build/deploy passed, Cloudflare version `9fe4b8a7-7aa3-47e9-a729-900736263fdf`.
 - Live browser check confirmed light mode title/header text color is warm brown (`rgb(59, 36, 23)`) instead of forced white.
+
+## 2026-05-25 — Continuous QA after video panel color fix
+
+- Read `.ai`; confirmed exactly 10 files and no subfolders.
+- Repo was clean at start; latest functional deploy remains Cloudflare version `9fe4b8a7-7aa3-47e9-a729-900736263fdf` from commit `42badd1`.
+- `bunx tsc --noEmit` passed.
+- Live route sanity returned HTTP 200 for `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/dashboard/antrean`, and `/dashboard/notifikasi`.
