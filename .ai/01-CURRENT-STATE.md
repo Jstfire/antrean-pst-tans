@@ -515,3 +515,11 @@ Multiple UI components in `src/components/ui/` modified for:
 - Removed remaining internal code comments that still referred to legacy `/queue-display`; comments now refer to `/tampilan-antrean`.
 - Remaining matches for legacy strings are intentional: `robots.txt` disallows old public paths, and API module names like `service-ratings` remain English implementation names rather than public URIs.
 - `bunx tsc --noEmit` passed.
+
+## 2026-05-25 — Light mode video panel color alignment
+
+- User noticed the `Video Informasi` panel looked different in light mode because it was intentionally hardcoded with `bg-black`, dark gradient header, and `text-white` outside of `dark:` variants.
+- Updated `/tampilan-antrean` so the video card/header/badges use the same warm light-mode palette as the other queue cards, while preserving the dark-mode styling and leaving the iframe video area itself black.
+- Content and color family were preserved; only light/dark class placement was corrected.
+- Validation: `bunx tsc --noEmit` passed, production build/deploy passed, Cloudflare version `9fe4b8a7-7aa3-47e9-a729-900736263fdf`.
+- Live browser check confirmed light mode title/header text color is warm brown (`rgb(59, 36, 23)`) instead of forced white.

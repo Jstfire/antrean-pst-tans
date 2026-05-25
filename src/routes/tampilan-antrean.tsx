@@ -357,22 +357,22 @@ export default function QueueDisplay() {
         </div>
 
         <div class="relative z-10 grid items-stretch gap-3 xl:grid-cols-[3fr_2fr]">
-          <Card class="relative flex h-[clamp(18rem,58vw,34rem)] flex-col overflow-hidden border-[#EBC7A8]/80 bg-black shadow-[0_20px_64px_-50px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10 xl:h-[clamp(40rem,82vh,58rem)]">
-          <CardHeader class="shrink-0 border-b border-white/20 bg-gradient-to-r from-[#21130C] via-[#3A2114] to-[#5B2916] py-2 text-white dark:border-white/10">
+          <Card class="relative flex h-[clamp(18rem,58vw,34rem)] flex-col overflow-hidden border-[#EBC7A8]/80 bg-white/72 shadow-[0_20px_64px_-50px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10 dark:bg-black xl:h-[clamp(40rem,82vh,58rem)]">
+          <CardHeader class="shrink-0 border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2 text-[#3B2417] dark:border-white/10 dark:from-[#21130C] dark:via-[#3A2114] dark:to-[#5B2916] dark:text-white">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <CardTitle class="text-base font-black tracking-[-0.03em] text-white">Video Informasi</CardTitle>
-                <CardDescription class="line-clamp-1 text-xs text-white/78">
+                <CardTitle class="text-base font-black tracking-[-0.03em] text-[#3B2417] dark:text-white">Video Informasi</CardTitle>
+                <CardDescription class="line-clamp-1 text-xs text-[#735744] dark:text-white/78">
                   {currentVideo()?.title || 'Belum ada video aktif pada playlist display'}
                 </CardDescription>
               </div>
               <div class="flex flex-wrap items-center justify-end gap-2">
                 <Show when={playlistUpdatedAt()}>
-                  <span class="rounded-full border border-emerald-300/45 bg-emerald-400/16 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-emerald-50 shadow-sm">
+                  <span class="rounded-full border border-emerald-300/60 bg-emerald-50/80 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-emerald-700 shadow-sm dark:border-emerald-300/45 dark:bg-emerald-400/16 dark:text-emerald-50">
                     Auto update
                   </span>
                 </Show>
-                <span class="rounded-full border border-white/30 bg-white/18 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-white shadow-sm">
+                <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#9A4E1E] shadow-sm dark:border-white/30 dark:bg-white/18 dark:text-white">
                   Media PST
                 </span>
               </div>
@@ -382,7 +382,7 @@ export default function QueueDisplay() {
             <Show
               when={!videoError() ? currentVideo() : null}
               fallback={
-                <div class="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(247,144,57,0.18),transparent_18rem)] px-4 py-5 text-center text-white">
+                <div class="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(247,144,57,0.18),transparent_18rem)] px-4 py-5 text-center text-[#735744] dark:text-white">
                   <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-[1.1rem] border border-[#EBC7A8] bg-white/72 text-[#B85D22] shadow-inner dark:border-white/10 dark:bg-white/[0.05] dark:text-[#F6C39C]">
                     <Radio class="h-6 w-6" />
                   </div>

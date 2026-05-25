@@ -85,3 +85,5 @@
 | `49de7448` | 2026-05-25 | `/tampilan-antrean` YouTube playlist advances on video ended event; responsive layout QA for 4 viewports |
 
 | `03d8b5ae` | 2026-05-25 | Hardened `/tampilan-antrean` YouTube ended-event listener; 4 viewport live QA passes with no horizontal overflow or small tap targets |
+
+| `9fe4b8a7` | 2026-05-25 | Aligned `/tampilan-antrean` video info panel with light-mode warm card palette; video iframe remains black |

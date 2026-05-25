@@ -307,3 +307,11 @@ If adding a new page, start with:
 ---
 
 **This file is the authoritative visual design reference for future UI work.**
+
+## 2026-05-25 — Light mode video panel color alignment
+
+- User noticed the `Video Informasi` panel looked different in light mode because it was intentionally hardcoded with `bg-black`, dark gradient header, and `text-white` outside of `dark:` variants.
+- Updated `/tampilan-antrean` so the video card/header/badges use the same warm light-mode palette as the other queue cards, while preserving the dark-mode styling and leaving the iframe video area itself black.
+- Content and color family were preserved; only light/dark class placement was corrected.
+- Validation: `bunx tsc --noEmit` passed, production build/deploy passed, Cloudflare version `9fe4b8a7-7aa3-47e9-a729-900736263fdf`.
+- Live browser check confirmed light mode title/header text color is warm brown (`rgb(59, 36, 23)`) instead of forced white.
