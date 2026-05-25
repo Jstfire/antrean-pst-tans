@@ -16,6 +16,7 @@ const Topbar: Component<TopbarProps> = (props) => {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [userMenuOpen, setUserMenuOpen] = createSignal(false);
+  const [notificationMenuOpen, setNotificationMenuOpen] = createSignal(false);
   const [notificationCount] = createSignal(0);
   const [employeeInfo, setEmployeeInfo] = createSignal<EmployeeInfo | null>(null);
 
@@ -108,23 +109,57 @@ const Topbar: Component<TopbarProps> = (props) => {
         </button>
 
         {/* Notifications */}
-        <button aria-label="Notifikasi" class="relative rounded-md p-2 hover:bg-muted">
-          <Bell size={20} class="text-muted-foreground" />
-          <Show when={notificationCount() > 0}>
-            <Badge
-              variant="destructive"
-              class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full p-0 text-xs"
+        <div class="relative">
+          <button
+            type="button"
+            aria-label="Notifikasi"
+            aria-haspopup="menu"
+            aria-expanded={notificationMenuOpen()}
+            class="relative rounded-md border border-transparent p-2 text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground"
+            onClick={() => {
+              setNotificationMenuOpen(!notificationMenuOpen());
+              setUserMenuOpen(false);
+            }}
+          >
+            <Bell size={20} class="text-muted-foreground" />
+            <Show when={notificationCount() > 0}>
+              <Badge
+                variant="destructive"
+                class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full p-0 text-xs"
+              >
+                {notificationCount()}
+              </Badge>
+            </Show>
+          </button>
+
+          <Show when={notificationMenuOpen()}>
+            <div
+              role="menu"
+              class="absolute right-0 top-full z-40 mt-2 w-[18rem] rounded-xl border border-[#EED5C2] bg-[#FFFCF8] text-[#3C2517] shadow-[0_22px_60px_-30px_rgba(36,24,16,0.7)] backdrop-blur-xl dark:border-white/10 dark:bg-[#24160F] dark:text-[#FFF1E6]"
             >
-              {notificationCount()}
-            </Badge>
+              <div class="border-b border-[#EED5C2] px-4 py-3 dark:border-white/10">
+                <p class="text-sm font-semibold">Notifikasi</p>
+                <p class="text-xs text-[#7A5C49] dark:text-[#D9B79E]">Pembaruan sistem dan antrean</p>
+              </div>
+              <div class="px-4 py-6 text-center">
+                <div class="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full bg-[#FFF4EA] text-[#C96B2C] dark:bg-white/[0.08] dark:text-[#F6C39C]">
+                  <Bell size={18} />
+                </div>
+                <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Tidak ada notifikasi saat ini</p>
+                <p class="mt-1 text-xs leading-5 text-[#7A5C49] dark:text-[#D9B79E]">Notifikasi baru akan muncul di sini.</p>
+              </div>
+            </div>
           </Show>
-        </button>
+        </div>
 
         {/* User dropdown */}
         <div class="relative">
           <button
             class="flex items-center gap-2 rounded-[1rem] border border-white/70 bg-white/72 px-3 py-2 text-left shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] backdrop-blur transition-colors hover:border-[#E5CBB5] hover:bg-[#FFF5ED] dark:border-white/10 dark:bg-white/[0.045] dark:hover:bg-white/[0.08]"
-            onClick={() => setUserMenuOpen(!userMenuOpen())}
+            onClick={() => {
+              setUserMenuOpen(!userMenuOpen());
+              setNotificationMenuOpen(false);
+            }}
             aria-haspopup="menu"
             aria-expanded={userMenuOpen()}
           >

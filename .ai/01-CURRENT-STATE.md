@@ -396,3 +396,12 @@ Multiple UI components in `src/components/ui/` modified for:
 - Checkbox indicator now uses warm PST orange/brown theme, rounded corners, gradient selected state, white checkmark, dark-mode colors, and focus-visible outline.
 - Live visual QA confirmed the role cards show custom themed checkboxes and DataTable row filters remain absent.
 - Cloudflare Workers deploy succeeded: Version ID `b949b867-e38b-40e2-8690-1097caf9ac39`.
+
+## 2026-05-25 — Topbar notification dropdown (live deploy `bf8e6ead`)
+
+- User reported notification button did not open/work.
+- `src/components/layout/topbar.tsx`: added `notificationMenuOpen` state and a themed notification dropdown.
+- Empty notification state now displays `Tidak ada notifikasi saat ini` plus helper text `Notifikasi baru akan muncul di sini.`
+- Opening notification dropdown closes profile menu; opening profile menu closes notification dropdown.
+- Authenticated live QA confirmed notification button expands and DOM contains `Tidak ada notifikasi saat ini`.
+- Cloudflare Workers deploy succeeded: Version ID `bf8e6ead-3f26-4b0e-89cc-a4cf05beb32a`.

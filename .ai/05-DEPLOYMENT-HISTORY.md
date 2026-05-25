@@ -70,3 +70,5 @@
 | `ad40b651` | 2026-05-25 | DataTable filters are opt-in only; Kelola Admin row filter inputs removed live |
 
 | `b949b867` | 2026-05-25 | Kelola Admin Role Akses checkboxes themed/custom, not plain browser checkboxes |
+
+| `bf8e6ead` | 2026-05-25 | Topbar notification dropdown added with empty state `Tidak ada notifikasi saat ini` |
