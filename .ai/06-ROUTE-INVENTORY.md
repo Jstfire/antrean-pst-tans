@@ -59,3 +59,11 @@ English legacy routes are kept for backward compatibility, but UI/internal navig
 ## 2026-05-25 Legacy URI Removal
 
 Legacy English route files were removed after user clarified they must not remain accessible. Current preferred routes are Indonesian only (except common `dashboard` and `wa-bot`): `/dashboard/antrean`, `/dashboard/semua-antrean`, `/dashboard/kode-qr`, `/dashboard/analisis`, `/dashboard/kinerja-petugas`, `/dashboard/admin`, `/dashboard/layanan`, `/dashboard/video`, `/dashboard/pengaturan-skd`, `/dashboard/notifikasi`, `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/form-pengunjung/lacak`, and `/form-pengunjung/preload`.
+
+## 2026-05-25 — Continuous cleanup of legacy URI comments
+
+- Read `.ai`; confirmed exactly 10 files and no subfolders.
+- Repo audit found no tracked sensitive files beyond safe `.env.example`.
+- Removed remaining internal code comments that still referred to legacy `/queue-display`; comments now refer to `/tampilan-antrean`.
+- Remaining matches for legacy strings are intentional: `robots.txt` disallows old public paths, and API module names like `service-ratings` remain English implementation names rather than public URIs.
+- `bunx tsc --noEmit` passed.

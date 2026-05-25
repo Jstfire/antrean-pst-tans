@@ -209,7 +209,7 @@ export const waBotConfigs = pgTable("WaBotConfig", {
     .$onUpdate(() => new Date()),
 });
 
-// Display videos for queue-display page (YouTube/Google Drive playlist)
+// Display videos for tampilan-antrean page (YouTube/Google Drive playlist)
 export const displayVideos = pgTable(
   "DisplayVideo",
   {

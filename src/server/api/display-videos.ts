@@ -59,7 +59,7 @@ async function requireDashboardAdmin(): Promise<ApiResponse<never> | null> {
   return null;
 }
 
-// Public: Get active videos for queue-display
+// Public: Get active videos for tampilan-antrean
 export async function getDisplayVideos(): Promise<ApiResponse<DisplayVideoRow[]>> {
   const url = `${getAppSupabaseUrl()}/rest/v1/DisplayVideo?select=*&isActive=eq.true&order=displayOrder.asc`;
   const res = await fetch(url, { headers: restHeaders(), cache: 'no-store' });

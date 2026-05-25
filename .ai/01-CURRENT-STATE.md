@@ -507,3 +507,11 @@ Multiple UI components in `src/components/ui/` modified for:
 - Repo was clean before this note; latest code commit `30e1b34` remains deployed as Cloudflare version `03d8b5ae-3ce5-40ea-b9ea-c0b4c6f1190f`.
 - `bunx tsc --noEmit` passed.
 - Live route sanity with desktop user-agent returned HTTP 200 for: `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/form-pengunjung/lacak`, `/dashboard`, `/dashboard/antrean`, `/dashboard/notifikasi`.
+
+## 2026-05-25 — Continuous cleanup of legacy URI comments
+
+- Read `.ai`; confirmed exactly 10 files and no subfolders.
+- Repo audit found no tracked sensitive files beyond safe `.env.example`.
+- Removed remaining internal code comments that still referred to legacy `/queue-display`; comments now refer to `/tampilan-antrean`.
+- Remaining matches for legacy strings are intentional: `robots.txt` disallows old public paths, and API module names like `service-ratings` remain English implementation names rather than public URIs.
+- `bunx tsc --noEmit` passed.
