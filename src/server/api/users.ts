@@ -250,17 +250,45 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
             .flatMap((id) => [`nip_baru.eq.${encodeURIComponent(id)}`, `nip_lama.eq.${encodeURIComponent(id)}`])
             .join(',');
           const pegawaiRes = await fetch(
-            `${authUrl}/rest/v1/mst_pegawai?or=(${nipFilter})&select=*`,
+            `${authUrl}/rest/v1/mst_pegawai?or=(${nipFilter})&select=nip_baru,nip_lama,nama_pegawai,jabatan_id`,
             { headers: serviceHeaders(authKey) }
           );
 
           if (pegawaiRes.ok) {
             const pegawaiRows = (await pegawaiRes.json()) as Array<Record<string, unknown>>;
+
+            // Batch fetch mst_jabatan untuk semua jabatan_id unik
+            const jabatanIds = Array.from(new Set(
+              pegawaiRows.map((r) => r.jabatan_id).filter((id): id is number => id != null)
+            ));
+            const jabatanMap = new Map<number, string>();
+            if (jabatanIds.length > 0) {
+              const jabatanFilter = jabatanIds.map((id) => `id.eq.${id}`).join(',');
+              const jabatanRes = await fetch(
+                `${authUrl}/rest/v1/mst_jabatan?or=(${jabatanFilter})&select=id,nama_jabatan`,
+                { headers: serviceHeaders(authKey) }
+              );
+              if (jabatanRes.ok) {
+                const jabatanRows = (await jabatanRes.json()) as Array<{ id: number; nama_jabatan: string }>;
+                for (const j of jabatanRows) jabatanMap.set(j.id, j.nama_jabatan);
+              }
+            }
+
             for (const row of pegawaiRows) {
-              const nipBaru = pickString(row, ['nip_baru', 'nip']);
+              const nipBaru = pickString(row, ['nip_baru']);
               const nipLama = pickString(row, ['nip_lama']);
               const username = (nipBaru && usernameByPegawaiId.get(nipBaru)) || (nipLama && usernameByPegawaiId.get(nipLama));
-              if (username) empMap.set(username, mapEmployee(username, row)!);
+              if (!username) continue;
+              const jabatanId = typeof row.jabatan_id === 'number' ? row.jabatan_id : null;
+              const jabatanNama = jabatanId ? (jabatanMap.get(jabatanId) ?? null) : null;
+              // Enrich row dengan jabatan name + NIP eksplisit
+              const enrichedRow: Record<string, unknown> = {
+                ...row,
+                nip: nipBaru ?? nipLama,
+                jabatan: jabatanNama,
+                nama_jabatan: jabatanNama,
+              };
+              empMap.set(username, mapEmployee(username, enrichedRow)!);
             }
           }
         }

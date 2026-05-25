@@ -177,9 +177,7 @@ const UsersPage: Component = () => {
         const row = info.row.original;
         return (
           <div class="min-w-[12rem] max-w-[22rem] space-y-0.5">
-            <p class="break-words text-sm font-semibold text-foreground">{employeeName(row) ?? row.username}</p>
-            <p class="break-words text-xs text-muted-foreground">Username: {row.username}</p>
-            <p class="break-words text-xs text-muted-foreground">{employeeName(row) ? 'Nama resmi DB induk' : employeeFallback}</p>
+            <p class="break-words text-sm font-semibold text-foreground">{row.username}</p>
           </div>
         );
       },
@@ -190,12 +188,14 @@ const UsersPage: Component = () => {
       enableSorting: false,
       cell: (info) => {
         const row = info.row.original;
+        const employee = row.employee;
         const name = employeeName(row);
         return (
-          <div class="min-w-[14rem] max-w-[28rem] space-y-1 text-sm text-muted-foreground">
+          <div class="min-w-[16rem] max-w-[30rem] space-y-1 text-sm text-muted-foreground">
             <p class="break-words font-medium text-foreground">{name ?? employeeFallback}</p>
-            <p class="break-words text-xs">NIP {row.employee?.nip ?? 'Belum tersedia'}</p>
-            <p class="break-words text-xs">{[row.employee?.position, row.employee?.unit].filter(Boolean).join(' · ') || 'Jabatan/unit belum tersedia'}</p>
+            <p class="break-words text-xs">NIP: {employee?.nip ?? '—'}</p>
+            <p class="break-words text-xs">Jabatan: {employee?.position ?? '—'}</p>
+            <p class="break-words text-xs">Unit kerja: {employee?.unit ?? '—'}</p>
           </div>
         );
       },
