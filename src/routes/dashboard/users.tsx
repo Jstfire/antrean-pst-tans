@@ -326,6 +326,7 @@ const UsersPage: Component = () => {
             columns={columns()}
             loading={usersLoading()}
             enableSearch
+            enableFilters={false}
             enableSorting
             enablePagination
             enableColumnVisibility
@@ -381,10 +382,6 @@ const UsersPage: Component = () => {
                 <div class="grid grid-cols-[9rem_1fr] gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pendidikan</span>
                   <span class="break-words text-foreground">{target().employee?.education ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
-                </div>
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
-                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Unit Kerja</span>
-                  <span class="break-words text-foreground">{target().employee?.unit ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
                 <div class="grid grid-cols-[9rem_1fr] gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Role Sistem</span>
