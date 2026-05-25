@@ -1,11 +1,11 @@
 User-agent: *
 Allow: /
-Allow: /login
-Allow: /queue-display
-Allow: /service-rating
-Allow: /visitor-form/
-
+Allow: /tampilan-antrean
+Allow: /penilaian-layanan
+Allow: /form-pengunjung/
 Disallow: /dashboard/
-Disallow: /api/
+Disallow: /queue-display
+Disallow: /service-rating
+Disallow: /visitor-form/
 
 Sitemap: https://antrean.buseldata.com/sitemap.xml

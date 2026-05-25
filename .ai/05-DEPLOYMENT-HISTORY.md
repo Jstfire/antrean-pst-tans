@@ -79,3 +79,5 @@
 | `b4741b78` | 2026-05-25 | Notification global fallback fix for legacy/non-UUID auth IDs; live E2E queue-created notification verified |
 
 | `5d50141d` | 2026-05-25 | Indonesian route aliases, `akses-publik` visitor URL, and clickable notification dropdown routing |
+
+| `73066f04` | 2026-05-25 | Removed legacy English route files; added `/dashboard/notifikasi`; sitemap/robots updated for Indonesian URIs |

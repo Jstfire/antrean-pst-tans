@@ -463,3 +463,15 @@ Multiple UI components in `src/components/ui/` modified for:
 - Validation: `bunx tsc --noEmit` passed; production build passed; deployed Cloudflare version `5d50141d-3557-48b9-9a07-71767db6f0f4`.
 - Live smoke: HTTP 200 verified for `/dashboard`, all Indonesian dashboard aliases, `/tampilan-antrean`, `/penilaian-layanan`, and `/form-pengunjung/akses-publik`.
 - Live browser QA: login as `m.mahbubbillah`, open topbar notification, click `Antrean baru masuk`; app navigated to `https://antrean.buseldata.com/dashboard/antrean` and rendered Manajemen Antrean.
+
+## 2026-05-25 — Legacy English URI routes removed
+
+- User clarified that legacy English URIs must not remain accessible; previous backward-compatible aliases were not acceptable.
+- Read `.ai` first; `.ai` still has exactly 10 files and no subfolders.
+- Removed legacy file-based routes so the old English paths no longer have route modules:
+  - `/queue-display`, `/service-rating`, `/visitor-form/*`
+  - `/dashboard/queue`, `/dashboard/all-queues`, `/dashboard/qrcode`, `/dashboard/analytics`, `/dashboard/staff-performance`, `/dashboard/users`, `/dashboard/services`, `/dashboard/videos`, `/dashboard/skd-settings`, `/dashboard/notifications`
+- Added `/dashboard/notifikasi` as Indonesian replacement for notifications.
+- Updated `robots.txt` and `sitemap.xml` to prefer Indonesian public routes and disallow legacy public paths from crawling.
+- Validation: `bunx tsc --noEmit` passed; production build passed; deployed Cloudflare version `73066f04-e34b-4050-9117-9ac11b9987ea`.
+- Live smoke: Indonesian routes `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/dashboard/antrean`, and `/dashboard/notifikasi` return HTTP 200.
