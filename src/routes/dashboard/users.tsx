@@ -188,14 +188,14 @@ const UsersPage: Component = () => {
       enableSorting: false,
       cell: (info) => {
         const row = info.row.original;
-        const employee = row.employee;
-        const name = employeeName(row);
+        const emp = row.employee;
+        const nama = emp?.name?.trim() || employeeFallback;
         return (
-          <div class="min-w-[16rem] max-w-[30rem] space-y-1 text-sm text-muted-foreground">
-            <p class="break-words font-medium text-foreground">{name ?? employeeFallback}</p>
-            <p class="break-words text-xs">NIP: {employee?.nip ?? '—'}</p>
-            <p class="break-words text-xs">Jabatan: {employee?.position ?? '—'}</p>
-            <p class="break-words text-xs">Unit kerja: {employee?.unit ?? '—'}</p>
+          <div class="min-w-[18rem] max-w-[32rem] space-y-0.5 text-sm">
+            <p class="break-words font-medium text-foreground">{nama}</p>
+            <p class="break-words text-xs text-muted-foreground">NIP: {emp?.nip ?? 'Belum tersedia'}</p>
+            <p class="break-words text-xs text-muted-foreground">Jabatan: {emp?.position ?? 'Belum tersedia'}</p>
+            <p class="break-words text-xs text-muted-foreground">Unit: {emp?.unit ?? 'Belum tersedia'}</p>
           </div>
         );
       },
