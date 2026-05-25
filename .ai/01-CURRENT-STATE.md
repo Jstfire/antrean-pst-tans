@@ -475,3 +475,15 @@ Multiple UI components in `src/components/ui/` modified for:
 - Updated `robots.txt` and `sitemap.xml` to prefer Indonesian public routes and disallow legacy public paths from crawling.
 - Validation: `bunx tsc --noEmit` passed; production build passed; deployed Cloudflare version `73066f04-e34b-4050-9117-9ac11b9987ea`.
 - Live smoke: Indonesian routes `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/dashboard/antrean`, and `/dashboard/notifikasi` return HTTP 200.
+
+## 2026-05-25 — Tampilan Antrean video rotation and responsive QA
+
+- Requirement: `/tampilan-antrean` video playlist must move to the next video only after the current video finishes, not after a fixed timer.
+- Removed the previous 45-second playlist interval and wired YouTube iframe API `onStateChange` handling; `info: 0` (ended) now advances to the next video.
+- Kept content and color palette unchanged; responsive fixes only adjusted layout sizing/wrapping/spacing:
+  - Header title can wrap on small mobile.
+  - Action controls become a compact mobile grid.
+  - Video panel height is shorter on mobile/tablet and keeps tall board behavior on XL desktop.
+  - Queue detail rows stack on small screens and return to left/right layout from `sm` upward.
+- Validation: `bunx tsc --noEmit` passed, production build passed, deployed Cloudflare version `49de7448-1a10-4e51-beb9-08518d14fe41`.
+- Live responsive QA with Playwright covered 4 viewports: 360x800, 390x844, 768x1024, 1366x768. All reported `overflowX: 0`, one iframe, expected headings, and YouTube iframe URL includes `enablejsapi=1` plus `origin=`.

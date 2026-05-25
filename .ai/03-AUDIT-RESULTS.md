@@ -389,3 +389,18 @@ search_files pattern="console\.(log|warn|error|debug)" target="content" path="sr
 - Validation: `bunx tsc --noEmit` passed; `bun run lint` passed.
 - Deploy: `ff911600-60af-4119-8a3f-a138172f343e`.
 - Live smoke: `/` and `/dashboard/users?v=ff911600` returned HTTP 200. Browser session without SUPERADMIN cookie redirects protected route to login/root; authenticated DataTable visual proof remains queued until fresh SUPERADMIN session/credentials are available.
+
+
+## 2026-05-25 Live Responsive QA — Tampilan Antrean
+
+Target: `https://antrean.buseldata.com/tampilan-antrean?v=49de7448`.
+
+Viewports checked with Playwright:
+- 360x800 mobile: `overflowX=0`, headings present, iframe present.
+- 390x844 mobile: `overflowX=0`, headings present, iframe present.
+- 768x1024 tablet: `overflowX=0`, headings present, iframe present.
+- 1366x768 desktop: `overflowX=0`, headings present, iframe present.
+
+Video behavior check:
+- YouTube embed URL has `enablejsapi=1` and `origin=...` so the page can receive player state events.
+- Fixed 45-second auto-advance was removed; next video is triggered by YouTube `onStateChange` ended (`info: 0`).

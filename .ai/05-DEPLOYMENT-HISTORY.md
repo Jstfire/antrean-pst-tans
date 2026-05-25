@@ -81,3 +81,5 @@
 | `5d50141d` | 2026-05-25 | Indonesian route aliases, `akses-publik` visitor URL, and clickable notification dropdown routing |
 
 | `73066f04` | 2026-05-25 | Removed legacy English route files; added `/dashboard/notifikasi`; sitemap/robots updated for Indonesian URIs |
+
+| `49de7448` | 2026-05-25 | `/tampilan-antrean` YouTube playlist advances on video ended event; responsive layout QA for 4 viewports |

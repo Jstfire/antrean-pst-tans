@@ -1,5 +1,5 @@
 import { Title, Meta } from '@solidjs/meta';
-import { createSignal, onMount, Show, For, createEffect } from 'solid-js';
+import { createSignal, onMount, onCleanup, Show, For, createEffect } from 'solid-js';
 import { ArrowRight, Calendar, ChevronDown, LayoutGrid, Radio, RefreshCw, UserCog } from 'lucide-solid';
 import { getQueueDisplayAdmins, getQueues, getQueueYears, type QueueDisplayAdmin, type QueueItem } from '~/server/api/queue';
 import { getDisplayVideos } from '~/server/api/display-videos';
@@ -48,6 +48,7 @@ export default function QueueDisplay() {
   const [currentVideoIndex, setCurrentVideoIndex] = createSignal(0);
   const [videoError, setVideoError] = createSignal(false);
   const [playlistUpdatedAt, setPlaylistUpdatedAt] = createSignal<Date | null>(null);
+  const [videoFrameKey, setVideoFrameKey] = createSignal(0);
 
   const selectedAdminLabel = () => {
     const adminId = selectedAdmin();
@@ -147,7 +148,7 @@ export default function QueueDisplay() {
       const youtubeRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
       const match = videoUrl.match(youtubeRegex);
       return match
-        ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`
+        ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&controls=0&fs=0&iv_load_policy=3&origin=${encodeURIComponent(typeof window !== 'undefined' ? window.location.origin : 'https://antrean.buseldata.com')}`
         : videoUrl;
     } else {
       const driveRegex = /\/file\/d\/([^\/]+)/;
@@ -162,20 +163,34 @@ export default function QueueDisplay() {
     return videoList[currentVideoIndex()];
   };
 
-  createEffect(() => {
+  const advanceVideo = () => {
     const videoList = videos();
     if (videoList.length <= 1) return;
+    setCurrentVideoIndex((prev) => (prev + 1) % videoList.length);
+    setVideoError(false);
+    setVideoFrameKey((prev) => prev + 1);
+  };
 
-    const interval = window.setInterval(() => {
-      setCurrentVideoIndex((prev) => {
-        if (videoList.length <= 1) return prev;
-        const next = (prev + 1) % videoList.length;
-        return next === prev ? 0 : next;
-      });
-      setVideoError(false);
-    }, 45000);
+  createEffect(() => {
+    const activeVideo = currentVideo();
+    const key = videoFrameKey();
+    if (!activeVideo || activeVideo.videoType !== 'youtube') return;
 
-    return () => window.clearInterval(interval);
+    const handleMessage = (event: MessageEvent) => {
+      if (!String(event.origin).includes('youtube')) return;
+      const raw = typeof event.data === 'string' ? event.data : JSON.stringify(event.data);
+      if (!raw.includes('"event":"onStateChange"') || !raw.includes('"info":0')) return;
+      advanceVideo();
+    };
+
+    window.addEventListener('message', handleMessage);
+    window.setTimeout(() => {
+      const frame = document.querySelector<HTMLIFrameElement>(`iframe[data-video-key="${key}"]`);
+      frame?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: key }), '*');
+      frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+    }, 900);
+
+    onCleanup(() => window.removeEventListener('message', handleMessage));
   });
 
   createEffect(() => {
@@ -204,8 +219,8 @@ export default function QueueDisplay() {
                 <LayoutGrid class="size-5" />
                 <span class="absolute -right-0.5 -top-0.5 flex h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#1A120E]" />
               </div>
-              <div class="flex min-w-0 items-center gap-3">
-                <h1 class="whitespace-nowrap text-[1.25rem] font-black leading-none tracking-[-0.045em] text-[#2C1B12] dark:text-[#FFF5EC] md:text-[1.55rem]">Informasi Antrean</h1>
+              <div class="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                <h1 class="text-[1.15rem] font-black leading-none tracking-[-0.045em] text-[#2C1B12] dark:text-[#FFF5EC] sm:whitespace-nowrap md:text-[1.55rem]">Informasi Antrean</h1>
                 <span class="hidden rounded-full border border-[#F0C6A4] bg-[#FFF4EA] px-2.5 py-0.5 text-[0.64rem] font-bold uppercase tracking-[0.14em] text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F5C6A2] sm:inline-flex">
                   Live board
                 </span>
@@ -314,8 +329,8 @@ export default function QueueDisplay() {
               </div>
             </div>
 
-            <div class="flex gap-4">
-              <Button variant="outline" onClick={() => fetchQueueData()} disabled={loading()}>
+            <div class="grid grid-cols-[1fr_auto] gap-2 lg:flex lg:gap-4">
+              <Button variant="outline" class="w-full lg:w-auto" onClick={() => fetchQueueData()} disabled={loading()}>
                 <RefreshCw class={`mr-2 h-4 w-4 ${loading() ? 'animate-spin' : ''}`} />
                 <span class="hidden md:inline">Perbarui</span>
               </Button>
@@ -339,7 +354,7 @@ export default function QueueDisplay() {
         </div>
 
         <div class="relative z-10 grid items-stretch gap-3 xl:grid-cols-[3fr_2fr]">
-          <Card class="relative flex h-[clamp(40rem,82vh,58rem)] flex-col overflow-hidden border-[#EBC7A8]/80 bg-black shadow-[0_20px_64px_-50px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10">
+          <Card class="relative flex h-[clamp(18rem,58vw,34rem)] flex-col overflow-hidden border-[#EBC7A8]/80 bg-black shadow-[0_20px_64px_-50px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10 xl:h-[clamp(40rem,82vh,58rem)]">
           <CardHeader class="shrink-0 border-b border-white/20 bg-gradient-to-r from-[#21130C] via-[#3A2114] to-[#5B2916] py-2 text-white dark:border-white/10">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -380,6 +395,7 @@ export default function QueueDisplay() {
               {(video) => (
                 <div class="relative h-full w-full overflow-hidden bg-black">
                   <iframe
+                    data-video-key={videoFrameKey()}
                     src={getEmbedUrl(video().videoUrl, video().videoType)}
                     class="absolute inset-0 h-full w-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -400,6 +416,7 @@ export default function QueueDisplay() {
                       onClick={() => {
                         setCurrentVideoIndex(index());
                         setVideoError(false);
+                        setVideoFrameKey((prev) => prev + 1);
                       }}
                       class={`h-2 w-2 rounded-full transition-all ${
                         currentVideoIndex() === index()
@@ -420,7 +437,7 @@ export default function QueueDisplay() {
               <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <h3 class="text-4xl font-black leading-snug tracking-[-0.04em] text-[#3B2417] dark:text-[#FFF1E6]">Antrean Berikutnya</h3>
+                  <h3 class="text-2xl font-black leading-snug tracking-[-0.04em] text-[#3B2417] dark:text-[#FFF1E6] sm:text-3xl lg:text-4xl">Antrean Berikutnya</h3>
                   <CardDescription class="text-xs">Antrean yang akan dilayani selanjutnya</CardDescription>
                 </div>
                 <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">NEXT</span>
@@ -441,7 +458,7 @@ export default function QueueDisplay() {
               >
                 {(queue) => (
                   <div class="flex h-full w-full flex-col justify-center rounded-lg border px-4 py-3">
-                    <div class="flex items-start justify-between gap-5">
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
                       <div>
                         <p class="text-base text-muted-foreground">Nomor Antrean</p>
                         <p class="text-5xl font-black tracking-[-0.05em] md:text-7xl">
@@ -449,7 +466,7 @@ export default function QueueDisplay() {
                         </p>
                         <div class="mt-3">{queueTypeBadge(queue().queueType)}</div>
                       </div>
-                      <div class="text-right">
+                      <div class="text-left sm:text-right">
                         <p class="text-xl text-muted-foreground">Layanan</p>
                         <p class="mt-1 text-xl font-medium">{queue().serviceName}</p>
                       </div>
@@ -464,7 +481,7 @@ export default function QueueDisplay() {
               <CardHeader class="border-b border-[#F0D5BE]/80 bg-gradient-to-r from-white/72 to-[#FFF0E3]/76 py-2.5 dark:border-white/10 dark:from-white/[0.05] dark:to-[#3A2317]/40">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <h3 class="text-4xl font-black leading-snug tracking-[-0.04em] text-[#3B2417] dark:text-[#FFF1E6]">Sedang Dilayani</h3>
+                  <h3 class="text-2xl font-black leading-snug tracking-[-0.04em] text-[#3B2417] dark:text-[#FFF1E6] sm:text-3xl lg:text-4xl">Sedang Dilayani</h3>
                   <CardDescription class="text-xs">Antrean yang saat ini sedang dilayani oleh petugas</CardDescription>
                 </div>
                 <span class="inline-flex items-center gap-2 rounded-full border border-[#EBC7A8] bg-white/70 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#9A4E1E] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">
@@ -490,7 +507,7 @@ export default function QueueDisplay() {
                     {(queue) => (
                       <div class="flex h-full w-full flex-col justify-center rounded-lg border px-4 py-3">
                         <div class="flex flex-col gap-3">
-                          <div class="flex items-start justify-between gap-5">
+                          <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
                             <div>
                               <p class="text-base text-muted-foreground">Nomor Antrean</p>
                               <p class="text-5xl font-black tracking-[-0.05em] md:text-7xl">
@@ -498,7 +515,7 @@ export default function QueueDisplay() {
                               </p>
                               <div class="mt-3">{queueTypeBadge(queue.queueType)}</div>
                             </div>
-                            <div class="max-w-[48%] text-right">
+                            <div class="text-left sm:max-w-[48%] sm:text-right">
                               <p class="text-xl text-muted-foreground">Layanan</p>
                               <p class="mt-1 text-xl font-medium">{queue.serviceName}</p>
                               <p class="mt-3 text-base text-muted-foreground">Dilayani oleh</p>
