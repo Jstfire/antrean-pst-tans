@@ -429,3 +429,10 @@ Multiple UI components in `src/components/ui/` modified for:
 - Validation: `bunx tsc --noEmit` passed, production build passed, deploy succeeded.
 - Live browser QA after deploy `b4741b78`: login as `m.mahbubbillah`, open notification dropdown, confirmed badge `1`, title `Antrean baru masuk`, message `Antrean #1 untuk QA Notifikasi Antrean ... (Konsultasi Statistik) telah masuk.`, and `Tandai semua sudah dibaca` visible. Empty state no longer appears when notification exists.
 - Current live Cloudflare Version ID: `b4741b78-1897-4385-b998-47fb518443fd`.
+
+## 2026-05-25 — Git remote/push and ignore hygiene
+
+- User provided correct GitHub repo URL: `https://github.com/Jstfire/aero-tans`.
+- `.gitignore` expanded to cover dependencies, build outputs, caches, env/secrets, Cloudflare runtime files, logs, DB artifacts, and OS/editor files while keeping `.env.example` trackable.
+- Checked `.ai`: still exactly 10 files and no subfolders before this update.
+- Push attempted via safe temporary auth helper only; PAT must not be written to `.git/config` or notes. Rotate/revoke the PAT after successful push because it was shared in chat.
