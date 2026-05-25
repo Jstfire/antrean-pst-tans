@@ -154,7 +154,7 @@ export default function QueuePage() {
     const key = queue.trackingLink || queue.tempUuid;
     if (!key) return showToast('Link tracking tidak tersedia', 'error');
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/visitor-form/track?id=${key}`);
+      await navigator.clipboard.writeText(`${window.location.origin}/form-pengunjung/lacak?id=${key}`);
       showToast('Link tracking disalin ke clipboard', 'success');
     } catch {
       showToast('Gagal menyalin link tracking', 'error');

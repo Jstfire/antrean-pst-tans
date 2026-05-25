@@ -7,7 +7,7 @@ export default function VisitorFormPreloadUuidPage() {
 
   onMount(() => {
     const uuid = String(params.uuid ?? '').trim();
-    navigate(uuid ? `/visitor-form/preload?uuid=${encodeURIComponent(uuid)}` : '/', { replace: true });
+    navigate(uuid ? `/form-pengunjung/preload?uuid=${encodeURIComponent(uuid)}` : '/', { replace: true });
   });
 
   return null;

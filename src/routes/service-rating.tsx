@@ -59,7 +59,7 @@ export default function ServiceRating() {
       if (result.success) {
         setSubmitted(true);
         redirectTimer = window.setTimeout(() => {
-          navigate('/queue-display');
+          navigate('/tampilan-antrean');
         }, 3000);
       } else {
         setError(result.error?.message || 'Gagal mengirim rating');
@@ -80,7 +80,7 @@ export default function ServiceRating() {
       <Meta property="og:title" content={`Nilai Layanan - ${ORG_NAME}`} />
       <Meta property="og:description" content={`Berikan penilaian untuk layanan PST ${ORG_NAME}. Rating bintang 1-5.`} />
       <Meta property="og:type" content="website" />
-      <Meta property="og:url" content="https://antrean.buseldata.com/service-rating" />
+      <Meta property="og:url" content="https://antrean.buseldata.com/penilaian-layanan" />
       <Meta name="twitter:card" content="summary" />
       <Meta name="twitter:title" content={`Nilai Layanan - ${ORG_NAME}`} />
       <Meta name="twitter:description" content={`Berikan penilaian untuk layanan PST ${ORG_NAME}. Rating bintang 1-5.`} />

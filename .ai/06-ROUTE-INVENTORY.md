@@ -32,3 +32,25 @@
 | `/dashboard/ui-showcase` | UI component showcase | ✅ | ✅ |
 
 ## Total Routes: 17 (5 public + 12 dashboard)
+
+
+## 2026-05-25 Indonesian URI Aliases
+
+English legacy routes are kept for backward compatibility, but UI/internal navigation now prefers Indonesian aliases:
+
+| Indonesian Route | Legacy Route | Purpose |
+|------------------|--------------|---------|
+| `/dashboard/antrean` | `/dashboard/queue` | Queue management |
+| `/dashboard/semua-antrean` | `/dashboard/all-queues` | All queues list |
+| `/dashboard/kode-qr` | `/dashboard/qrcode` | QR Code display |
+| `/dashboard/analisis` | `/dashboard/analytics` | Analytics charts |
+| `/dashboard/kinerja-petugas` | `/dashboard/staff-performance` | Staff performance |
+| `/dashboard/admin` | `/dashboard/users` | User/admin management |
+| `/dashboard/layanan` | `/dashboard/services` | Service management |
+| `/dashboard/video` | `/dashboard/videos` | Video management |
+| `/dashboard/pengaturan-skd` | `/dashboard/skd-settings` | SKD configuration |
+| `/tampilan-antrean` | `/queue-display` | Public queue display |
+| `/penilaian-layanan` | `/service-rating` | Public service rating |
+| `/form-pengunjung/akses-publik` | `/visitor-form/public-access` | Public visitor form |
+| `/form-pengunjung/lacak` | `/visitor-form/track` | Public queue tracking |
+| `/form-pengunjung/preload` | `/visitor-form/preload` | Visitor form preload |

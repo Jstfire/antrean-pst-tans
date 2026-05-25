@@ -170,7 +170,7 @@ export default function VisitorFormPage() {
                   </p>
                 </div>
                 <a
-                  href={`/visitor-form/track?id=${success().trackingLink}`}
+                  href={`/form-pengunjung/lacak?id=${success().trackingLink}`}
                   class="mt-4 inline-block text-sm text-blue-600 underline hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                 >
                   Lacak antrean Anda

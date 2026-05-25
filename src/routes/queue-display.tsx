@@ -190,7 +190,7 @@ export default function QueueDisplay() {
       <Meta property="og:title" content={`Informasi Antrean - ${ORG_NAME}`} />
       <Meta property="og:description" content={`Pantau nomor antrean layanan PST ${ORG_NAME} secara real-time.`} />
       <Meta property="og:type" content="website" />
-      <Meta property="og:url" content="https://antrean.buseldata.com/queue-display" />
+      <Meta property="og:url" content="https://antrean.buseldata.com/tampilan-antrean" />
       <Meta name="twitter:card" content="summary" />
       <Meta name="twitter:title" content={`Informasi Antrean - ${ORG_NAME}`} />
       <Meta name="twitter:description" content={`Pantau nomor antrean layanan PST ${ORG_NAME} secara real-time.`} />

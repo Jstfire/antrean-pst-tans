@@ -436,3 +436,30 @@ Multiple UI components in `src/components/ui/` modified for:
 - `.gitignore` expanded to cover dependencies, build outputs, caches, env/secrets, Cloudflare runtime files, logs, DB artifacts, and OS/editor files while keeping `.env.example` trackable.
 - Checked `.ai`: still exactly 10 files and no subfolders before this update.
 - Push attempted via safe temporary auth helper only; PAT must not be written to `.git/config` or notes. Rotate/revoke the PAT after successful push because it was shared in chat.
+
+## 2026-05-25 — Indonesian URI aliases + clickable notification routing
+
+- Requirement: make notification items clickable and redirect to the related URL/menu; localize all URI paths to Indonesian except common English terms such as `dashboard`; specifically `public-access` must become `akses-publik`.
+- Read all 10 `.ai` files first; `.ai` remained exactly 10 files and has no subfolders.
+- Added Indonesian route files/aliases while keeping legacy English routes backward-compatible:
+  - `/dashboard/antrean` (legacy `/dashboard/queue`)
+  - `/dashboard/semua-antrean` (legacy `/dashboard/all-queues`)
+  - `/dashboard/kode-qr` (legacy `/dashboard/qrcode`)
+  - `/dashboard/analisis` (legacy `/dashboard/analytics`)
+  - `/dashboard/kinerja-petugas` (legacy `/dashboard/staff-performance`)
+  - `/dashboard/admin` (legacy `/dashboard/users`)
+  - `/dashboard/layanan` (legacy `/dashboard/services`)
+  - `/dashboard/video` (legacy `/dashboard/videos`)
+  - `/dashboard/pengaturan-skd` (legacy `/dashboard/skd-settings`)
+  - `/tampilan-antrean` (legacy `/queue-display`)
+  - `/penilaian-layanan` (legacy `/service-rating`)
+  - `/form-pengunjung/akses-publik`, `/form-pengunjung/[uuid]`, `/form-pengunjung/lacak`, `/form-pengunjung/preload` (legacy `/visitor-form/...`)
+- Updated sidebar/internal links/QR public URL to Indonesian routes. `DEFAULT_PUBLIC_QR_UUID` changed from `public-access` to `akses-publik`.
+- Notification dropdown items are now real buttons. Routing map:
+  - `QUEUE_*` -> `/dashboard/antrean`
+  - `SERVICE_RATED` -> `/dashboard/kinerja-petugas`
+  - `SKD_*` -> `/dashboard/pengaturan-skd`
+  - fallback -> `/dashboard/notifikasi`
+- Validation: `bunx tsc --noEmit` passed; production build passed; deployed Cloudflare version `5d50141d-3557-48b9-9a07-71767db6f0f4`.
+- Live smoke: HTTP 200 verified for `/dashboard`, all Indonesian dashboard aliases, `/tampilan-antrean`, `/penilaian-layanan`, and `/form-pengunjung/akses-publik`.
+- Live browser QA: login as `m.mahbubbillah`, open topbar notification, click `Antrean baru masuk`; app navigated to `https://antrean.buseldata.com/dashboard/antrean` and rendered Manajemen Antrean.

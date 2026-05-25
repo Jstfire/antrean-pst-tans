@@ -1,5 +1,5 @@
 import { Show, For, createSignal, createEffect, onCleanup, type Component } from 'solid-js';
-import { useLocation } from '@solidjs/router';
+import { useLocation, useNavigate } from '@solidjs/router';
 import { Menu, Bell, Moon, Sun, LogOut, User, ChevronDown } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { useTheme } from '~/components/theme-provider';
@@ -16,6 +16,7 @@ const Topbar: Component<TopbarProps> = (props) => {
   const auth = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
   const [userMenuOpen, setUserMenuOpen] = createSignal(false);
   const [notificationMenuOpen, setNotificationMenuOpen] = createSignal(false);
   const [notifications, setNotifications] = createSignal<NotificationRow[]>([]);
@@ -60,17 +61,28 @@ const Topbar: Component<TopbarProps> = (props) => {
     const segments = path.split('/').filter(Boolean);
     const labels: Record<string, string> = {
       dashboard: 'Dashboard',
+      antrean: 'Antrean',
       queue: 'Antrean',
+      'semua-antrean': 'Semua Antrean',
       'all-queues': 'Semua Antrean',
+      analisis: 'Analisis',
       analytics: 'Analisis',
+      layanan: 'Layanan',
       services: 'Layanan',
+      admin: 'Admin',
       users: 'Admin',
+      'kode-qr': 'QR Code',
       qrcode: 'QR Code',
+      notifikasi: 'Notifikasi',
       notifications: 'Notifikasi',
+      video: 'Video',
       videos: 'Video',
+      'kinerja-petugas': 'Kinerja Petugas',
       'staff-performance': 'Kinerja Petugas',
       'ui-showcase': 'UI Showcase',
       'wa-bot': 'API WA Bot',
+      'pengaturan-skd': 'Pengaturan SKD',
+      'skd-settings': 'Pengaturan SKD',
     };
     return segments.map((seg) => labels[seg] || seg);
   };
@@ -83,6 +95,16 @@ const Topbar: Component<TopbarProps> = (props) => {
   const displayName = () => employeeInfo()?.name ?? auth.user?.name ?? auth.user?.username ?? 'Petugas';
   const displaySubtitle = () => employeeInfo()?.position ?? auth.user?.role ?? 'Petugas PST';
   const displayRole = () => auth.user?.role ?? 'Petugas';
+  const notificationHref = (type: string) => {
+    if (type.startsWith('QUEUE_')) return '/dashboard/antrean';
+    if (type === 'SERVICE_RATED') return '/dashboard/kinerja-petugas';
+    if (type.startsWith('SKD_')) return '/dashboard/pengaturan-skd';
+    return '/dashboard/notifikasi';
+  };
+  const openNotification = (item: NotificationRow) => {
+    setNotificationMenuOpen(false);
+    navigate(notificationHref(item.type));
+  };
 
   return (
     <header class="sticky top-0 z-30 mx-3 mt-3 flex h-[4.25rem] items-center gap-3 rounded-[1.35rem] border border-white/70 bg-white/70 px-4 text-card-foreground shadow-[0_18px_55px_-38px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055] sm:px-5 lg:mx-4 lg:px-6">
@@ -180,7 +202,12 @@ const Topbar: Component<TopbarProps> = (props) => {
                 <div class="max-h-80 overflow-y-auto py-2">
                   <For each={notifications().slice(0, 10)}>
                     {(item) => (
-                      <div class="mx-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-[#FFF4EA] dark:hover:bg-white/[0.07]">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="mx-2 w-[calc(100%-1rem)] rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-[#FFF4EA] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 dark:hover:bg-white/[0.07] dark:focus:ring-[#F6C39C]/30"
+                        onClick={() => openNotification(item)}
+                      >
                         <div class="flex items-start gap-2">
                           <span class={cn('mt-1 h-2 w-2 shrink-0 rounded-full', item.isRead ? 'bg-[#D9B79E]' : 'bg-[#C96B2C] dark:bg-[#F6C39C]')} />
                           <div class="min-w-0">
@@ -191,7 +218,7 @@ const Topbar: Component<TopbarProps> = (props) => {
                             </p>
                           </div>
                         </div>
-                      </div>
+                      </button>
                     )}
                   </For>
                 </div>

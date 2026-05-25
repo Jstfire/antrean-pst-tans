@@ -4,7 +4,7 @@ import { Download } from 'lucide-solid';
 import { Button } from '~/components/ui/button';
 import { ORG_NAME, APP_SHORT } from '~/lib/constants';
 
-const PUBLIC_VISITOR_URL = 'https://antrean.buseldata.com/visitor-form/public-access';
+const PUBLIC_VISITOR_URL = 'https://antrean.buseldata.com/form-pengunjung/akses-publik';
 
 const QRCodePage: Component = () => {
   const [isLoading, setIsLoading] = createSignal(true);

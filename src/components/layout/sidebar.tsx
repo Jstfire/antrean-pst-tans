@@ -29,16 +29,16 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, group: 'utama' },
-  { href: '/dashboard/queue', label: 'Antrean Aktif', shortLabel: 'Antrean', icon: ListOrdered, group: 'utama' },
-  { href: '/dashboard/all-queues', label: 'Semua Antrean', icon: List, group: 'utama' },
-  { href: '/dashboard/qrcode', label: 'QR Code', icon: QrCode, group: 'utama' },
-  { href: '/dashboard/analytics', label: 'Analisis', icon: BarChart3, group: 'analitik' },
-  { href: '/dashboard/staff-performance', label: 'Kinerja Petugas', shortLabel: 'Kinerja', icon: Award, superadminOnly: true, group: 'analitik' },
-  { href: '/dashboard/users', label: 'Admin', icon: Users, superadminOnly: true, group: 'admin' },
-  { href: '/dashboard/services', label: 'Layanan', icon: Settings, superadminOnly: true, group: 'admin' },
-  { href: '/dashboard/videos', label: 'Video Display', shortLabel: 'Video', icon: Video, superadminOnly: true, group: 'integrasi' },
+  { href: '/dashboard/antrean', label: 'Antrean Aktif', shortLabel: 'Antrean', icon: ListOrdered, group: 'utama' },
+  { href: '/dashboard/semua-antrean', label: 'Semua Antrean', icon: List, group: 'utama' },
+  { href: '/dashboard/kode-qr', label: 'QR Code', icon: QrCode, group: 'utama' },
+  { href: '/dashboard/analisis', label: 'Analisis', icon: BarChart3, group: 'analitik' },
+  { href: '/dashboard/kinerja-petugas', label: 'Kinerja Petugas', shortLabel: 'Kinerja', icon: Award, superadminOnly: true, group: 'analitik' },
+  { href: '/dashboard/admin', label: 'Admin', icon: Users, superadminOnly: true, group: 'admin' },
+  { href: '/dashboard/layanan', label: 'Layanan', icon: Settings, superadminOnly: true, group: 'admin' },
+  { href: '/dashboard/video', label: 'Video Display', shortLabel: 'Video', icon: Video, superadminOnly: true, group: 'integrasi' },
   { href: '/dashboard/wa-bot', label: 'API WA Bot', shortLabel: 'WA Bot', icon: Bot, superadminOnly: true, group: 'integrasi' },
-  { href: '/dashboard/skd-settings', label: 'Konfigurasi SKD', shortLabel: 'SKD', icon: Bell, superadminOnly: true, group: 'admin' },
+  { href: '/dashboard/pengaturan-skd', label: 'Konfigurasi SKD', shortLabel: 'SKD', icon: Bell, superadminOnly: true, group: 'admin' },
 ];
 
 const navGroups: Array<{ key: NavItem['group']; label: string }> = [

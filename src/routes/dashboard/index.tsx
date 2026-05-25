@@ -72,7 +72,7 @@ const DashboardIndex: Component = () => {
       value: value(stats()?.waiting),
       description: 'Pengunjung yang sedang menunggu layanan',
       icon: Hourglass,
-      href: '/dashboard/queue',
+      href: '/dashboard/antrean',
       buttonClass: 'text-accent hover:text-muted',
       iconClass: 'text-accent',
     },
@@ -81,7 +81,7 @@ const DashboardIndex: Component = () => {
       value: value(stats()?.serving),
       description: 'Pengunjung yang sedang dalam proses layanan',
       icon: Users,
-      href: '/dashboard/queue#serving',
+      href: '/dashboard/antrean#serving',
       buttonClass: 'text-primary hover:text-muted',
       iconClass: 'text-primary',
     },
@@ -90,7 +90,7 @@ const DashboardIndex: Component = () => {
       value: value(stats()?.completed),
       description: `Layanan yang telah selesai (${periodLabel(period()).toLowerCase()})`,
       icon: CheckCircle,
-      href: '/dashboard/all-queues?status=COMPLETED',
+      href: '/dashboard/semua-antrean?status=COMPLETED',
       buttonClass: 'text-green-500 hover:text-muted',
       iconClass: 'text-green-500',
     },
@@ -99,7 +99,7 @@ const DashboardIndex: Component = () => {
       value: value(stats()?.canceled),
       description: `Antrean yang dibatalkan (${periodLabel(period()).toLowerCase()})`,
       icon: XCircle,
-      href: '/dashboard/all-queues?status=CANCELED',
+      href: '/dashboard/semua-antrean?status=CANCELED',
       buttonClass: 'text-destructive hover:text-muted',
       iconClass: 'text-destructive',
     },
@@ -227,10 +227,10 @@ const DashboardIndex: Component = () => {
               <CardContent>
                 <p class="mb-3 text-muted-foreground text-xs">Akses cepat ke halaman konfigurasi sistem</p>
                 <div class="flex flex-wrap gap-2">
-                  <A href="/dashboard/services"><Button variant="outline" size="sm" class="text-xs">Kelola Layanan</Button></A>
-                  <A href="/dashboard/users"><Button variant="outline" size="sm" class="text-xs">Kelola Pengguna</Button></A>
-                  <A href="/dashboard/qrcode"><Button variant="outline" size="sm" class="text-xs">QR Code</Button></A>
-                  <A href="/dashboard/analytics"><Button variant="outline" size="sm" class="text-xs">Analisis</Button></A>
+                  <A href="/dashboard/layanan"><Button variant="outline" size="sm" class="text-xs">Kelola Layanan</Button></A>
+                  <A href="/dashboard/admin"><Button variant="outline" size="sm" class="text-xs">Kelola Pengguna</Button></A>
+                  <A href="/dashboard/kode-qr"><Button variant="outline" size="sm" class="text-xs">QR Code</Button></A>
+                  <A href="/dashboard/analisis"><Button variant="outline" size="sm" class="text-xs">Analisis</Button></A>
                   <A href="/dashboard/ui-showcase"><Button variant="outline" size="sm" class="text-xs">UI Showcase</Button></A>
                 </div>
               </CardContent>

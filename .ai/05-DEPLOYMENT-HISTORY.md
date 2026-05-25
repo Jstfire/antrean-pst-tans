@@ -77,3 +77,5 @@
 
 | `81cd1d9e` | 2026-05-25 | Notification topbar `onCleanup` import fix after dashboard error-boundary QA |
 | `b4741b78` | 2026-05-25 | Notification global fallback fix for legacy/non-UUID auth IDs; live E2E queue-created notification verified |
+
+| `5d50141d` | 2026-05-25 | Indonesian route aliases, `akses-publik` visitor URL, and clickable notification dropdown routing |

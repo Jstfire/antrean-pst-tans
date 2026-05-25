@@ -17,7 +17,7 @@ export default function VisitorFormPreloadPage() {
         return;
       }
 
-      navigate(`/visitor-form/${encodeURIComponent(uuid)}?directToForm=true`, { replace: true });
+      navigate(`/form-pengunjung/${encodeURIComponent(uuid)}?directToForm=true`, { replace: true });
     }, 800);
   });
 

@@ -221,7 +221,7 @@ export default function LoginPage() {
               <span class="text-sm text-[#5C3D2A] dark:text-[#C4A08A]">Ingin melihat tampilan antrean publik?</span>
               <button
                 type="button"
-                onClick={() => { window.location.href = '/queue-display'; }}
+                onClick={() => { window.location.href = '/tampilan-antrean'; }}
                 class="ml-auto shrink-0 rounded-xl border border-[#B04E1E] px-4 py-2 text-sm font-semibold text-[#B04E1E] transition-colors hover:bg-[#B04E1E] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:border-[#F0B46D] dark:text-[#F0B46D] dark:hover:bg-[#F0B46D] dark:hover:text-[#1C0F08] dark:focus:ring-offset-[#0A0604]"
               >
                 Lihat Tampilan Antrean

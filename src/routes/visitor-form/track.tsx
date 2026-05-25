@@ -107,7 +107,7 @@ export default function TrackQueuePage() {
     const data = trackingData();
     if (!data?.adminId) return '';
     const params = new URLSearchParams({ queueId: data.id, adminId: data.adminId, adminName: data.adminName || 'Petugas' });
-    return `/service-rating?${params.toString()}`;
+    return `/penilaian-layanan?${params.toString()}`;
   };
 
   const markSkdFilled = async () => {

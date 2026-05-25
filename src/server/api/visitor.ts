@@ -45,8 +45,8 @@ interface SubmitResult {
   trackingLink: string;
 }
 
-const DEFAULT_PUBLIC_QR_UUID = 'public-access';
-const DEFAULT_PUBLIC_QR_PATH = `/visitor-form/${DEFAULT_PUBLIC_QR_UUID}`;
+const DEFAULT_PUBLIC_QR_UUID = 'akses-publik';
+const DEFAULT_PUBLIC_QR_PATH = `/form-pengunjung/${DEFAULT_PUBLIC_QR_UUID}`;
 
 const DEFAULT_FALLBACK_SERVICE_NAME = 'Layanan Umum';
 

@@ -287,7 +287,7 @@ export default function AllQueuesPage() {
                               <button type="button" onClick={async () => {
                                 const key = queue.trackingLink || queue.tempUuid;
                                 try {
-                                  await navigator.clipboard.writeText(`${window.location.origin}/visitor-form/track?tracking=${key}`);
+                                  await navigator.clipboard.writeText(`${window.location.origin}/form-pengunjung/lacak?tracking=${key}`);
                                   showToast('Link tracking disalin ke clipboard', 'success');
                                 } catch {
                                   showToast('Gagal menyalin link tracking', 'error');
