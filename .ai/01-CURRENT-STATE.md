@@ -371,3 +371,12 @@ Multiple UI components in `src/components/ui/` modified for:
 - Sidebar logo bottom border reduced to a thinner/softer line: `border-[#EED5C2]/35`, dark `border-white/5`.
 - Build succeeded and Cloudflare Workers deploy succeeded: Version ID `18a8ebea-4466-4a5f-8f12-5c2aec47c6bc`.
 - Browser QA note: login attempt with stored `superadmin@mail.com / password` returned `Username atau password salah`, so authenticated DOM QA could not be completed in this pass; source/build/deploy are verified.
+
+## 2026-05-25 — Kelola Admin final cleanup (live deploy `ce1f8ce4`)
+
+- User requested removing `Unit Kerja` from the `Info Pegawai` modal.
+- `src/routes/dashboard/users.tsx`: modal now omits `Unit Kerja`; still shows Username, Nama Pegawai, NIP, Jabatan, Pangkat/Golongan, Status Pegawai, Jenis Kelamin, Pendidikan, Role Sistem.
+- `src/routes/dashboard/users.tsx`: explicitly passes `enableFilters={false}` because omitting the prop left DataTable row filters enabled by default.
+- Live authenticated QA used the provided superadmin credential and confirmed `/dashboard/users` renders with only global search + column visibility, no row filter inputs, and table column `Nama Pegawai` contains only full names.
+- Cloudflare Workers deploy succeeded: Version ID `ce1f8ce4-2ea5-41f2-a2c2-ca069a0e416b`.
+- Push remains blocked by remote `origin` returning GitHub `Repository not found`; local commits are ahead and preserved.

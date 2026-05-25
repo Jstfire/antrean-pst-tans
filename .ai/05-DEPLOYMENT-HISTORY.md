@@ -64,3 +64,5 @@
 | `abb3c466` | 2026-05-23 | Queue display: title text-3xl font-extrabold; "Dilayani oleh" dipindah ke kolom kanan menyatu dengan "Layanan" |
 
 | `18a8ebea` | 2026-05-25 | Kelola Admin: remove table filter, table only full employee name, modal complete employee details, topbar no unit, sidebar logo border softened |
+
+| `ce1f8ce4` | 2026-05-25 | Kelola Admin final cleanup: modal without Unit Kerja and explicit `enableFilters={false}` for no row filter inputs |
