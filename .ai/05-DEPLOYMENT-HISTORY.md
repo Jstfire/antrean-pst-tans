@@ -83,3 +83,5 @@
 | `73066f04` | 2026-05-25 | Removed legacy English route files; added `/dashboard/notifikasi`; sitemap/robots updated for Indonesian URIs |
 
 | `49de7448` | 2026-05-25 | `/tampilan-antrean` YouTube playlist advances on video ended event; responsive layout QA for 4 viewports |
+
+| `03d8b5ae` | 2026-05-25 | Hardened `/tampilan-antrean` YouTube ended-event listener; 4 viewport live QA passes with no horizontal overflow or small tap targets |

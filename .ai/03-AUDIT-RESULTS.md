@@ -404,3 +404,16 @@ Viewports checked with Playwright:
 Video behavior check:
 - YouTube embed URL has `enablejsapi=1` and `origin=...` so the page can receive player state events.
 - Fixed 45-second auto-advance was removed; next video is triggered by YouTube `onStateChange` ended (`info: 0`).
+
+## 2026-05-25 — Tampilan Antrean ended-event hardening + 4 viewport QA
+
+- Re-checked `.ai`: exactly 10 files, no subfolders.
+- Hardened YouTube playlist switching for `/tampilan-antrean` by explicitly sending iframe API `addEventListener('onStateChange')` before `playVideo`; next video remains tied to YouTube ended state (`info: 0`), not a fixed timer.
+- Kept content and color palette unchanged.
+- Adjusted playlist dot controls from decorative 8px/36px mixed sizes to 40x40 tap targets while retaining the existing colors, improving mobile usability without changing text/content.
+- Validation: `bunx tsc --noEmit` passed; production build passed; deployed Cloudflare version `03d8b5ae-3ce5-40ea-b9ea-c0b4c6f1190f`.
+- Live 4-viewport QA after deploy:
+  - 360x800: `overflowX=0`, console errors 0, iframe present, JS API params present, small tap targets 0.
+  - 390x844: `overflowX=0`, console errors 0, iframe present, JS API params present, small tap targets 0.
+  - 768x1024: `overflowX=0`, console errors 0, iframe present, JS API params present, small tap targets 0.
+  - 1366x768: `overflowX=0`, console errors 0, iframe present, JS API params present, small tap targets 0.

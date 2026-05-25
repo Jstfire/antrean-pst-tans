@@ -487,3 +487,16 @@ Multiple UI components in `src/components/ui/` modified for:
   - Queue detail rows stack on small screens and return to left/right layout from `sm` upward.
 - Validation: `bunx tsc --noEmit` passed, production build passed, deployed Cloudflare version `49de7448-1a10-4e51-beb9-08518d14fe41`.
 - Live responsive QA with Playwright covered 4 viewports: 360x800, 390x844, 768x1024, 1366x768. All reported `overflowX: 0`, one iframe, expected headings, and YouTube iframe URL includes `enablejsapi=1` plus `origin=`.
+
+## 2026-05-25 — Tampilan Antrean ended-event hardening + 4 viewport QA
+
+- Re-checked `.ai`: exactly 10 files, no subfolders.
+- Hardened YouTube playlist switching for `/tampilan-antrean` by explicitly sending iframe API `addEventListener('onStateChange')` before `playVideo`; next video remains tied to YouTube ended state (`info: 0`), not a fixed timer.
+- Kept content and color palette unchanged.
+- Adjusted playlist dot controls from decorative 8px/36px mixed sizes to 40x40 tap targets while retaining the existing colors, improving mobile usability without changing text/content.
+- Validation: `bunx tsc --noEmit` passed; production build passed; deployed Cloudflare version `03d8b5ae-3ce5-40ea-b9ea-c0b4c6f1190f`.
+- Live 4-viewport QA after deploy:
+  - 360x800: `overflowX=0`, console errors 0, iframe present, JS API params present, small tap targets 0.
+  - 390x844: `overflowX=0`, console errors 0, iframe present, JS API params present, small tap targets 0.
+  - 768x1024: `overflowX=0`, console errors 0, iframe present, JS API params present, small tap targets 0.
+  - 1366x768: `overflowX=0`, console errors 0, iframe present, JS API params present, small tap targets 0.

@@ -186,8 +186,11 @@ export default function QueueDisplay() {
     window.addEventListener('message', handleMessage);
     window.setTimeout(() => {
       const frame = document.querySelector<HTMLIFrameElement>(`iframe[data-video-key="${key}"]`);
-      frame?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: key }), '*');
-      frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+      const target = frame?.contentWindow;
+      if (!target) return;
+      target.postMessage(JSON.stringify({ event: 'listening', id: key }), '*');
+      target.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*');
+      target.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
     }, 900);
 
     onCleanup(() => window.removeEventListener('message', handleMessage));
@@ -418,9 +421,9 @@ export default function QueueDisplay() {
                         setVideoError(false);
                         setVideoFrameKey((prev) => prev + 1);
                       }}
-                      class={`h-2 w-2 rounded-full transition-all ${
+                      class={`h-10 min-w-10 rounded-full transition-all ${
                         currentVideoIndex() === index()
-                          ? 'w-6 bg-[#C96B2C]'
+                          ? 'bg-[#C96B2C]'
                           : 'bg-[#CDA27E] hover:bg-[#B85D22] dark:bg-white/30 dark:hover:bg-white/55'
                       }`}
                       aria-label={`Video ${index() + 1}`}
