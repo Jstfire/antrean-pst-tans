@@ -417,3 +417,15 @@ Multiple UI components in `src/components/ui/` modified for:
 - `src/routes/visitor-form/track.tsx`: records SKD link click before opening the SKD URL.
 - Build + Cloudflare deploy succeeded: Version ID `2e3ec2e1-a864-45de-af46-995e943dad6d`.
 - Live browser QA status: login and topbar dropdown were previously verified; during visitor-form QA the browser automation reset to `about:blank` when clicking a service option, so end-to-end queue creation notification still needs one manual/live retry after this deploy. Do not claim full E2E completion until retried.
+
+## 2026-05-25 — Notification E2E QA complete (live deploy `b4741b78`)
+
+- Read all 10 `.ai` files before continuing; `.ai` has exactly 10 files and no subfolders.
+- QA created a real public visitor queue via `/visitor-form/public-access`: name `QA Notifikasi Antrean ...`, service `Konsultasi Statistik`; success screen returned queue number `001` and tracking ID `HDys5BuUG-TegKkN`.
+- DB verification confirmed a global `QUEUE_CREATED` row existed in `Notification` with title `Antrean baru masuk` and message for the QA visitor.
+- First dashboard QA after deploy `81cd1d9e` exposed two bugs:
+  - `topbar.tsx` used `onCleanup` without importing it, causing dashboard error boundary after login. Fixed and redeployed.
+  - `getNotifications()` queried user-specific notifications before globals; when `auth.user.id` was a legacy/non-UUID ID, PostgREST UUID filter failed and global notifications never rendered. Fixed by loading global notifications first and querying user-specific notifications only when `userId` is a valid UUID.
+- Validation: `bunx tsc --noEmit` passed, production build passed, deploy succeeded.
+- Live browser QA after deploy `b4741b78`: login as `m.mahbubbillah`, open notification dropdown, confirmed badge `1`, title `Antrean baru masuk`, message `Antrean #1 untuk QA Notifikasi Antrean ... (Konsultasi Statistik) telah masuk.`, and `Tandai semua sudah dibaca` visible. Empty state no longer appears when notification exists.
+- Current live Cloudflare Version ID: `b4741b78-1897-4385-b998-47fb518443fd`.

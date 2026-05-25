@@ -1,4 +1,4 @@
-import { Show, For, createSignal, createEffect, type Component } from 'solid-js';
+import { Show, For, createSignal, createEffect, onCleanup, type Component } from 'solid-js';
 import { useLocation } from '@solidjs/router';
 import { Menu, Bell, Moon, Sun, LogOut, User, ChevronDown } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';

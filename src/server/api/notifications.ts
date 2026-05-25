@@ -40,6 +40,10 @@ function restHeaders(): Record<string, string> {
   };
 }
 
+function isUuid(value: string | null | undefined): value is string {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value ?? '');
+}
+
 export async function getNotifications(
   userId: string,
   hash?: string
@@ -52,17 +56,7 @@ export async function getNotifications(
   const url = getAppSupabaseUrl();
   const headers = restHeaders();
 
-  // Get user-specific notifications
-  const userNotifsRes = await fetch(
-    `${url}/rest/v1/Notification?userId=eq.${encodeURIComponent(userId)}&order=createdAt.desc`,
-    { headers }
-  );
-  if (!userNotifsRes.ok) {
-    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil notifikasi');
-  }
-  const userNotifs = await userNotifsRes.json();
-
-  // Get global notifications (userId is null)
+  // Global notifications must still render even when auth IDs come from the legacy DB.
   const globalNotifsRes = await fetch(
     `${url}/rest/v1/Notification?userId=is.null&order=createdAt.desc`,
     { headers: { ...headers, Accept: 'application/json' } }
@@ -71,6 +65,18 @@ export async function getNotifications(
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil notifikasi global');
   }
   const globalNotifs = await globalNotifsRes.json();
+
+  let userNotifs: unknown[] = [];
+  if (isUuid(userId)) {
+    const userNotifsRes = await fetch(
+      `${url}/rest/v1/Notification?userId=eq.${encodeURIComponent(userId)}&order=createdAt.desc`,
+      { headers }
+    );
+    if (!userNotifsRes.ok) {
+      return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil notifikasi');
+    }
+    userNotifs = await userNotifsRes.json();
+  }
 
   const allNotifications = [...userNotifs, ...globalNotifs].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()

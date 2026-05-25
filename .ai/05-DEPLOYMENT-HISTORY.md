@@ -74,3 +74,6 @@
 | `bf8e6ead` | 2026-05-25 | Topbar notification dropdown added with empty state `Tidak ada notifikasi saat ini` |
 
 | `2e3ec2e1` | 2026-05-25 | Real notification dropdown + system event notifications for queue/status/rating/SKD events |
+
+| `81cd1d9e` | 2026-05-25 | Notification topbar `onCleanup` import fix after dashboard error-boundary QA |
+| `b4741b78` | 2026-05-25 | Notification global fallback fix for legacy/non-UUID auth IDs; live E2E queue-created notification verified |
