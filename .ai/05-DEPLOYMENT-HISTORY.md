@@ -62,3 +62,5 @@
 | `b3231c41` | 2026-05-23 | Root `/` (index.tsx) diganti jadi layout dua kolom: kiri logo+info+keunggulan, kanan form login |
 | `8e7d6ce7` | 2026-05-23 | Queue display: Sedang Dilayani card disamakan visual dengan Antrean Berikutnya; title keduanya text-2xl font-bold; badge Live disamakan; "Dilayani oleh" row pakai border-t separator |
 | `abb3c466` | 2026-05-23 | Queue display: title text-3xl font-extrabold; "Dilayani oleh" dipindah ke kolom kanan menyatu dengan "Layanan" |
+
+| `18a8ebea` | 2026-05-25 | Kelola Admin: remove table filter, table only full employee name, modal complete employee details, topbar no unit, sidebar logo border softened |

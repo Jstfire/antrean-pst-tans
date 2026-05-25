@@ -361,3 +361,13 @@ Multiple UI components in `src/components/ui/` modified for:
 - Verified: `bun run lint`, `bunx tsc --noEmit`, and `bun run build` passed.
 - Deployed Cloudflare Workers version `9a28de18-9ce0-4b12-844b-242228784bcd`.
 
+
+## 2026-05-25 — Kelola Admin employee UX cleanup (live deploy `18a8ebea`)
+
+- `/dashboard/users` DataTable: removed filter input (`enableFilters` disabled).
+- Employee table column renamed from `Info Pegawai` to `Nama Pegawai`; table cells now show only the full employee name.
+- `Info Pegawai` modal now contains complete employee details from DB induk: Username, Nama Pegawai, NIP, Jabatan, Pangkat/Golongan, Status Pegawai, Jenis Kelamin, Pendidikan, Unit Kerja, Role Sistem.
+- Topbar profile dropdown no longer shows `Unit Kerja`; only Nama Pegawai, Jabatan, and Role remain.
+- Sidebar logo bottom border reduced to a thinner/softer line: `border-[#EED5C2]/35`, dark `border-white/5`.
+- Build succeeded and Cloudflare Workers deploy succeeded: Version ID `18a8ebea-4466-4a5f-8f12-5c2aec47c6bc`.
+- Browser QA note: login attempt with stored `superadmin@mail.com / password` returned `Username atau password salah`, so authenticated DOM QA could not be completed in this pass; source/build/deploy are verified.
