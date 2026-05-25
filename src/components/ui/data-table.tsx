@@ -180,7 +180,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                     )}
                   </For>
                 </tr>
-                <Show when={props.enableFilters !== false}>
+                <Show when={props.enableFilters === true}>
                   <tr class="border-t border-[#EBC7A8]/40 bg-white/45 dark:border-white/10 dark:bg-white/[0.025]">
                     <For each={headerGroup.headers}>
                       {(header) => (

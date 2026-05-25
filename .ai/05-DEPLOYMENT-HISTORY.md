@@ -66,3 +66,5 @@
 | `18a8ebea` | 2026-05-25 | Kelola Admin: remove table filter, table only full employee name, modal complete employee details, topbar no unit, sidebar logo border softened |
 
 | `ce1f8ce4` | 2026-05-25 | Kelola Admin final cleanup: modal without Unit Kerja and explicit `enableFilters={false}` for no row filter inputs |
+
+| `ad40b651` | 2026-05-25 | DataTable filters are opt-in only; Kelola Admin row filter inputs removed live |

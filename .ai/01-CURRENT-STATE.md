@@ -380,3 +380,11 @@ Multiple UI components in `src/components/ui/` modified for:
 - Live authenticated QA used the provided superadmin credential and confirmed `/dashboard/users` renders with only global search + column visibility, no row filter inputs, and table column `Nama Pegawai` contains only full names.
 - Cloudflare Workers deploy succeeded: Version ID `ce1f8ce4-2ea5-41f2-a2c2-ca069a0e416b`.
 - Push remains blocked by remote `origin` returning GitHub `Repository not found`; local commits are ahead and preserved.
+
+## 2026-05-25 — DataTable filter default corrected (live deploy `ad40b651`)
+
+- User reported table filter inputs still visible on Kelola Admin. Root cause: `DataTable` rendered filter row by default via `props.enableFilters !== false`; old pages that omitted the prop still showed filters.
+- `src/components/ui/data-table.tsx`: changed filter row condition to opt-in only: `props.enableFilters === true`. Pages that need filters already pass `enableFilters` explicitly (Queue table, Services).
+- `/dashboard/users` still passes `enableFilters={false}` explicitly.
+- Build + Cloudflare deploy succeeded: Version ID `ad40b651-49df-4369-a160-5307d64223c9`.
+- Authenticated live QA with `m.mahbubbillah` confirmed `/dashboard/users` table header now has only one header row (`Username`, `Nama Pegawai`, `Role`, `Aksi`) and no `Filter Username` / `Filter Role` inputs.
