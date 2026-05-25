@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
-import { Info, Shield, Trash2, UserCog } from 'lucide-solid';
+import { Check, Info, Shield, Trash2, UserCog } from 'lucide-solid';
 import type { ColumnDef } from '@tanstack/solid-table';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
@@ -288,14 +288,17 @@ const UsersPage: Component = () => {
                   {(role) => {
                     const checked = () => selectedRoles().includes(role.code);
                     return (
-                      <label class="flex cursor-pointer items-start gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] transition-colors hover:border-orange-200 hover:bg-orange-50/70 dark:border-white/10 dark:bg-white/[0.045] dark:hover:border-orange-500/40 dark:hover:bg-orange-950/20">
+                      <label class="group flex cursor-pointer items-start gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] transition-all hover:border-[#D9874A]/70 hover:bg-[#FFF4EA]/80 dark:border-white/10 dark:bg-white/[0.045] dark:hover:border-[#F6C39C]/45 dark:hover:bg-white/[0.075]">
                         <input
                           type="checkbox"
                           aria-labelledby={`role-${role.code}-name`}
                           checked={checked()}
                           onChange={() => toggleRole(role.code)}
-                          class="mt-1 h-4 w-4 rounded border-input text-orange-600 focus:ring-2 focus:ring-primary/30"
+                          class="peer sr-only"
                         />
+                        <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[0.45rem] border border-[#D8A37A]/80 bg-[#FFF8F0] text-transparent shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.06] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]">
+                          <Check class="h-3.5 w-3.5 stroke-[3]" />
+                        </span>
                         <div>
                           <div id={`role-${role.code}-name`} class="text-sm font-semibold text-foreground">{role.name}</div>
                           <div class="text-xs text-muted-foreground">{role.description}</div>

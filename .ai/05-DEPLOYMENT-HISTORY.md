@@ -68,3 +68,5 @@
 | `ce1f8ce4` | 2026-05-25 | Kelola Admin final cleanup: modal without Unit Kerja and explicit `enableFilters={false}` for no row filter inputs |
 
 | `ad40b651` | 2026-05-25 | DataTable filters are opt-in only; Kelola Admin row filter inputs removed live |
+
+| `b949b867` | 2026-05-25 | Kelola Admin Role Akses checkboxes themed/custom, not plain browser checkboxes |

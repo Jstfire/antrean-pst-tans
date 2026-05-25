@@ -388,3 +388,11 @@ Multiple UI components in `src/components/ui/` modified for:
 - `/dashboard/users` still passes `enableFilters={false}` explicitly.
 - Build + Cloudflare deploy succeeded: Version ID `ad40b651-49df-4369-a160-5307d64223c9`.
 - Authenticated live QA with `m.mahbubbillah` confirmed `/dashboard/users` table header now has only one header row (`Username`, `Nama Pegawai`, `Role`, `Aksi`) and no `Filter Username` / `Filter Role` inputs.
+
+## 2026-05-25 — Kelola Admin role checkbox theming (live deploy `b949b867`)
+
+- User requested Role Akses checkboxes not use plain browser checkbox styling.
+- `src/routes/dashboard/users.tsx`: imported `Check` icon and replaced visible plain checkbox with an accessible `sr-only` peer input plus custom themed square indicator.
+- Checkbox indicator now uses warm PST orange/brown theme, rounded corners, gradient selected state, white checkmark, dark-mode colors, and focus-visible outline.
+- Live visual QA confirmed the role cards show custom themed checkboxes and DataTable row filters remain absent.
+- Cloudflare Workers deploy succeeded: Version ID `b949b867-e38b-40e2-8690-1097caf9ac39`.
