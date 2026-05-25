@@ -2,6 +2,7 @@
 
 import { createApiSuccess, createApiError, ERROR_CODES, type ApiResponse } from '~/lib/api-utils';
 import { getAuthenticatedUser } from './auth';
+import { createSystemNotification } from './notifications';
 
 interface ServiceRatingRow {
   id: string;
@@ -108,6 +109,12 @@ export async function submitServiceRating(data: {
   }
 
   const created = (await res.json()) as ServiceRatingRow[];
+  await createSystemNotification({
+    type: 'SERVICE_RATED',
+    title: 'Pengunjung menilai petugas',
+    message: `Pengunjung memberikan rating ${data.rating}/5 untuk antrean ${data.queueId}.`,
+    userId: data.adminId,
+  });
   return createApiSuccess(created[0]);
 }
 

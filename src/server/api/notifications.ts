@@ -3,7 +3,7 @@
 import { createApiSuccess, createApiError, createHashedResponse, ERROR_CODES, type ApiResponse, type HashedResponse } from '~/lib/api-utils';
 import { getAuthenticatedUser } from './auth';
 
-interface NotificationRow {
+export interface NotificationRow {
   id: string;
   type: string;
   title: string;
@@ -199,4 +199,45 @@ export async function createNotification(data: {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   });
+}
+
+export async function createSystemNotification(data: {
+  type: string;
+  title: string;
+  message: string;
+  userId?: string | null;
+}): Promise<NotificationRow | null> {
+  try {
+    const url = getAppSupabaseUrl();
+    const headers = restHeaders();
+    const now = new Date().toISOString();
+    const res = await fetch(`${url}/rest/v1/Notification`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        type: data.type,
+        title: data.title,
+        message: data.message,
+        userId: data.userId ?? null,
+        isRead: false,
+        updatedAt: now,
+      }),
+    });
+    if (!res.ok) return null;
+    const created = await res.json();
+    const row = Array.isArray(created) ? created[0] : created;
+    if (!row) return null;
+    return {
+      id: row.id,
+      type: row.type,
+      title: row.title,
+      message: row.message,
+      isRead: Boolean(row.isRead),
+      userId: row.userId ?? null,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    };
+  } catch {
+    return null;
+  }
 }

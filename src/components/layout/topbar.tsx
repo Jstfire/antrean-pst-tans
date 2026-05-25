@@ -6,6 +6,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Badge } from '~/components/ui/badge';
 import { cn } from '~/lib/utils';
 import { getEmployeeInfoByUsername, type EmployeeInfo } from '~/server/api/users';
+import { getNotifications, markAllAsRead, type NotificationRow } from '~/server/api/notifications';
 
 interface TopbarProps {
   onMenuClick: () => void;
@@ -17,7 +18,8 @@ const Topbar: Component<TopbarProps> = (props) => {
   const location = useLocation();
   const [userMenuOpen, setUserMenuOpen] = createSignal(false);
   const [notificationMenuOpen, setNotificationMenuOpen] = createSignal(false);
-  const [notificationCount] = createSignal(0);
+  const [notifications, setNotifications] = createSignal<NotificationRow[]>([]);
+  const [notificationsHash, setNotificationsHash] = createSignal<string | undefined>();
   const [employeeInfo, setEmployeeInfo] = createSignal<EmployeeInfo | null>(null);
 
   createEffect(() => {
@@ -30,6 +32,28 @@ const Topbar: Component<TopbarProps> = (props) => {
       setEmployeeInfo(result.success ? result.data : null);
     });
   });
+
+  const loadNotifications = async () => {
+    const userId = auth.user?.id;
+    if (!userId) {
+      setNotifications([]);
+      setNotificationsHash(undefined);
+      return;
+    }
+    const result = await getNotifications(userId, notificationsHash());
+    if (!result.success) return;
+    setNotificationsHash(result.data.hash);
+    if (result.data.hasChanges) setNotifications(result.data.data);
+  };
+
+  createEffect(() => {
+    if (!auth.user?.id) return;
+    void loadNotifications();
+    const interval = window.setInterval(() => void loadNotifications(), 15000);
+    onCleanup(() => window.clearInterval(interval));
+  });
+
+  const unreadNotificationCount = () => notifications().filter((item) => !item.isRead).length;
 
   const breadcrumb = () => {
     const path = location.pathname;
@@ -122,12 +146,12 @@ const Topbar: Component<TopbarProps> = (props) => {
             }}
           >
             <Bell size={20} class="text-muted-foreground" />
-            <Show when={notificationCount() > 0}>
+            <Show when={unreadNotificationCount() > 0}>
               <Badge
                 variant="destructive"
                 class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full p-0 text-xs"
               >
-                {notificationCount()}
+                {unreadNotificationCount()}
               </Badge>
             </Show>
           </button>
@@ -141,13 +165,54 @@ const Topbar: Component<TopbarProps> = (props) => {
                 <p class="text-sm font-semibold">Notifikasi</p>
                 <p class="text-xs text-[#7A5C49] dark:text-[#D9B79E]">Pembaruan sistem dan antrean</p>
               </div>
-              <div class="px-4 py-6 text-center">
-                <div class="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full bg-[#FFF4EA] text-[#C96B2C] dark:bg-white/[0.08] dark:text-[#F6C39C]">
-                  <Bell size={18} />
+              <Show
+                when={notifications().length > 0}
+                fallback={
+                  <div class="px-4 py-6 text-center">
+                    <div class="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full bg-[#FFF4EA] text-[#C96B2C] dark:bg-white/[0.08] dark:text-[#F6C39C]">
+                      <Bell size={18} />
+                    </div>
+                    <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Tidak ada notifikasi saat ini</p>
+                    <p class="mt-1 text-xs leading-5 text-[#7A5C49] dark:text-[#D9B79E]">Notifikasi baru akan muncul di sini.</p>
+                  </div>
+                }
+              >
+                <div class="max-h-80 overflow-y-auto py-2">
+                  <For each={notifications().slice(0, 10)}>
+                    {(item) => (
+                      <div class="mx-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-[#FFF4EA] dark:hover:bg-white/[0.07]">
+                        <div class="flex items-start gap-2">
+                          <span class={cn('mt-1 h-2 w-2 shrink-0 rounded-full', item.isRead ? 'bg-[#D9B79E]' : 'bg-[#C96B2C] dark:bg-[#F6C39C]')} />
+                          <div class="min-w-0">
+                            <p class="font-semibold text-[#3C2517] dark:text-[#FFF1E6]">{item.title}</p>
+                            <p class="mt-0.5 line-clamp-2 text-xs leading-5 text-[#7A5C49] dark:text-[#D9B79E]">{item.message}</p>
+                            <p class="mt-1 text-[0.68rem] uppercase tracking-[0.08em] text-[#9A785F] dark:text-[#CFAE94]">
+                              {new Date(item.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </For>
                 </div>
-                <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Tidak ada notifikasi saat ini</p>
-                <p class="mt-1 text-xs leading-5 text-[#7A5C49] dark:text-[#D9B79E]">Notifikasi baru akan muncul di sini.</p>
-              </div>
+                <Show when={unreadNotificationCount() > 0}>
+                  <div class="border-t border-[#EED5C2] px-3 py-2 dark:border-white/10">
+                    <button
+                      type="button"
+                      class="w-full rounded-lg px-3 py-2 text-sm font-medium text-[#9A4E1E] transition-colors hover:bg-[#FFF4EA] dark:text-[#F6C39C] dark:hover:bg-white/[0.07]"
+                      onClick={async () => {
+                        const userId = auth.user?.id;
+                        if (!userId) return;
+                        await markAllAsRead(userId);
+                        setNotifications(notifications().map((item) => ({ ...item, isRead: true })));
+                        void loadNotifications();
+                      }}
+                    >
+                      Tandai semua sudah dibaca
+                    </button>
+                  </div>
+                </Show>
+              </Show>
             </div>
           </Show>
         </div>

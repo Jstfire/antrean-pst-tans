@@ -72,3 +72,5 @@
 | `b949b867` | 2026-05-25 | Kelola Admin Role Akses checkboxes themed/custom, not plain browser checkboxes |
 
 | `bf8e6ead` | 2026-05-25 | Topbar notification dropdown added with empty state `Tidak ada notifikasi saat ini` |
+
+| `2e3ec2e1` | 2026-05-25 | Real notification dropdown + system event notifications for queue/status/rating/SKD events |

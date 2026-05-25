@@ -1,5 +1,7 @@
 "use server";
 
+import { createSystemNotification } from './notifications';
+
 export type QueueStatus = 'WAITING' | 'SERVING' | 'COMPLETED' | 'CANCELED';
 export type QueueType = 'ONLINE' | 'OFFLINE';
 
@@ -153,6 +155,38 @@ async function getCurrentAppUserId(): Promise<string | null> {
   return getAppUserIdByUsername('m.mahbubbillah');
 }
 
+async function getQueueNotificationContext(queueId: string): Promise<{ queueNumber: number | null; visitorName: string | null; serviceName: string | null }> {
+  const url = getAppSupabaseUrl();
+  const headers = restHeaders();
+  const res = await fetch(
+    `${url}/rest/v1/Queue?id=eq.${encodeURIComponent(queueId)}&select=queueNumber,visitorId,serviceId&limit=1`,
+    { headers }
+  );
+  if (!res.ok) return { queueNumber: null, visitorName: null, serviceName: null };
+  const rows = await res.json() as Array<{ queueNumber: number; visitorId: string | null; serviceId: string | null }>;
+  const row = rows[0];
+  if (!row) return { queueNumber: null, visitorName: null, serviceName: null };
+
+  const [visitorRes, serviceRes] = await Promise.all([
+    row.visitorId ? fetch(`${url}/rest/v1/Visitor?id=eq.${encodeURIComponent(row.visitorId)}&select=name&limit=1`, { headers }) : null,
+    row.serviceId ? fetch(`${url}/rest/v1/Service?id=eq.${encodeURIComponent(row.serviceId)}&select=name&limit=1`, { headers }) : null,
+  ]);
+  const visitors = visitorRes?.ok ? await visitorRes.json() as Array<{ name: string | null }> : [];
+  const services = serviceRes?.ok ? await serviceRes.json() as Array<{ name: string | null }> : [];
+  return {
+    queueNumber: row.queueNumber ?? null,
+    visitorName: visitors[0]?.name ?? null,
+    serviceName: services[0]?.name ?? null,
+  };
+}
+
+function formatQueueNotificationMessage(ctx: { queueNumber: number | null; visitorName: string | null; serviceName: string | null }, fallback: string) {
+  const queueLabel = ctx.queueNumber ? `#${ctx.queueNumber}` : fallback;
+  const visitor = ctx.visitorName ? ` untuk ${ctx.visitorName}` : '';
+  const service = ctx.serviceName ? ` (${ctx.serviceName})` : '';
+  return `Antrean ${queueLabel}${visitor}${service}`;
+}
+
 export async function getQueues(filters?: QueueFilters): Promise<QueueItem[]> {
   const url = getAppSupabaseUrl();
   const headers = restHeaders();
@@ -292,6 +326,12 @@ export async function serveQueue(queueId: string): Promise<{ success: boolean; e
     if (!res.ok) {
       return { success: false, error: 'Gagal melayani antrean' };
     }
+    const context = await getQueueNotificationContext(queueId);
+    await createSystemNotification({
+      type: 'QUEUE_STATUS_CHANGED',
+      title: 'Antrean mulai dilayani',
+      message: `${formatQueueNotificationMessage(context, queueId)} sedang dilayani.`,
+    });
     return { success: true };
   } catch {
     return { success: false, error: 'Gagal melayani antrean' };
@@ -313,6 +353,12 @@ export async function completeQueue(queueId: string): Promise<{ success: boolean
     if (!res.ok) {
       return { success: false, error: 'Gagal menyelesaikan antrean' };
     }
+    const context = await getQueueNotificationContext(queueId);
+    await createSystemNotification({
+      type: 'QUEUE_STATUS_CHANGED',
+      title: 'Antrean selesai dilayani',
+      message: `${formatQueueNotificationMessage(context, queueId)} telah selesai dilayani.`,
+    });
     return { success: true };
   } catch {
     return { success: false, error: 'Gagal menyelesaikan antrean' };
@@ -334,6 +380,12 @@ export async function cancelQueue(queueId: string, _reason?: string): Promise<{ 
     if (!res.ok) {
       return { success: false, error: 'Gagal membatalkan antrean' };
     }
+    const context = await getQueueNotificationContext(queueId);
+    await createSystemNotification({
+      type: 'QUEUE_STATUS_CHANGED',
+      title: 'Antrean dibatalkan',
+      message: `${formatQueueNotificationMessage(context, queueId)} dibatalkan.`,
+    });
     return { success: true };
   } catch {
     return { success: false, error: 'Gagal membatalkan antrean' };

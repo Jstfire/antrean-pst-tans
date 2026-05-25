@@ -1,7 +1,7 @@
 import { Title, Meta } from '@solidjs/meta';
 import { createSignal, createEffect, Show } from 'solid-js';
 import { useSearchParams } from '@solidjs/router';
-import { trackQueue, updateSkdStatus } from '~/server/api/visitor';
+import { recordSkdLinkClick, trackQueue, updateSkdStatus } from '~/server/api/visitor';
 import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
@@ -328,6 +328,7 @@ export default function TrackQueuePage() {
                         href={SKD_SURVEY_URL}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => void recordSkdLinkClick(data().id)}
                         class="inline-flex w-64 items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 md:w-80"
                       >
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

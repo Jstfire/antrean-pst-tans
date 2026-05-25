@@ -405,3 +405,15 @@ Multiple UI components in `src/components/ui/` modified for:
 - Opening notification dropdown closes profile menu; opening profile menu closes notification dropdown.
 - Authenticated live QA confirmed notification button expands and DOM contains `Tidak ada notifikasi saat ini`.
 - Cloudflare Workers deploy succeeded: Version ID `bf8e6ead-3f26-4b0e-89cc-a4cf05beb32a`.
+
+## 2026-05-25 — Real notification events implementation (live deploy `2e3ec2e1`)
+
+- User requested notification dropdown actually work, with empty state and real events.
+- `src/components/layout/topbar.tsx`: notification dropdown now fetches persisted notifications via `getNotifications(auth.user.id, hash)`, shows unread badge, lists latest notifications, supports `Tandai semua sudah dibaca`, and keeps `Tidak ada notifikasi saat ini` fallback. Polling refresh interval: 15 seconds.
+- `src/server/api/notifications.ts`: `NotificationRow` exported and `createSystemNotification()` added for server-side/system event notification creation without requiring a logged-in browser action.
+- `src/server/api/visitor.ts`: creates `QUEUE_CREATED` notification on visitor form submit, `SKD_LINK_CLICKED` notification on SKD link click, and `SKD_FILLED` notification when SKD status is marked filled.
+- `src/server/api/queue.ts`: creates `QUEUE_STATUS_CHANGED` notifications when queues move to serving/completed/canceled.
+- `src/server/api/service-ratings.ts`: creates `SERVICE_RATED` notification when visitor submits staff rating.
+- `src/routes/visitor-form/track.tsx`: records SKD link click before opening the SKD URL.
+- Build + Cloudflare deploy succeeded: Version ID `2e3ec2e1-a864-45de-af46-995e943dad6d`.
+- Live browser QA status: login and topbar dropdown were previously verified; during visitor-form QA the browser automation reset to `about:blank` when clicking a service option, so end-to-end queue creation notification still needs one manual/live retry after this deploy. Do not claim full E2E completion until retried.

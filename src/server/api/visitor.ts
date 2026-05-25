@@ -4,6 +4,7 @@ import { createApiSuccess, createApiError, ERROR_CODES, type ApiResponse } from 
 import { validateInput, SubmitVisitorFormSchema } from '~/lib/validators';
 import { nanoid } from 'nanoid';
 import { getJakartaDayBounds } from '~/lib/jakarta-date';
+import { createSystemNotification } from './notifications';
 
 type QueueType = 'ONLINE' | 'OFFLINE';
 
@@ -275,13 +276,13 @@ export async function submitVisitorForm(data: {
   }
 
   const serviceRes = await fetch(
-    `${url}/rest/v1/Service?id=eq.${encodeURIComponent(validData.serviceId)}&select=id,status&limit=1`,
+    `${url}/rest/v1/Service?id=eq.${encodeURIComponent(validData.serviceId)}&select=id,name,status&limit=1`,
     { headers: restHeaders() }
   );
   if (!serviceRes.ok) {
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal memeriksa layanan');
   }
-  const serviceRows = await serviceRes.json() as Array<{ id: string; status?: string }>;
+  const serviceRows = await serviceRes.json() as Array<{ id: string; name?: string | null; status?: string }>;
   if (serviceRows.length === 0) {
     return createApiError(ERROR_CODES.NOT_FOUND, 'Layanan tidak ditemukan');
   }
@@ -344,6 +345,12 @@ export async function submitVisitorForm(data: {
     });
   }
 
+  await createSystemNotification({
+    type: 'QUEUE_CREATED',
+    title: 'Antrean baru masuk',
+    message: `Antrean #${nextQueueNumber} untuk ${validData.name} (${serviceRows[0]?.name ?? 'Layanan'}) telah masuk.`,
+  });
+
   return createApiSuccess({
     queueId: queue.id,
     queueNumber: nextQueueNumber,
@@ -404,6 +411,20 @@ export async function trackQueue(tempUuid: string): Promise<ApiResponse<QueueTra
   });
 }
 
+export async function recordSkdLinkClick(queueId: string): Promise<ApiResponse<{ id: string }>> {
+  if (!queueId || queueId.trim().length === 0) {
+    return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Queue ID tidak valid');
+  }
+
+  await createSystemNotification({
+    type: 'SKD_LINK_CLICKED',
+    title: 'Pengunjung membuka link SKD',
+    message: `Pengunjung telah klik link SKD untuk antrean ${queueId}.`,
+  });
+
+  return createApiSuccess({ id: queueId });
+}
+
 export async function updateSkdStatus(queueId: string, filled: boolean): Promise<ApiResponse<{ id: string }>> {
   const url = getAppSupabaseUrl();
   if (!queueId || queueId.trim().length === 0) {
@@ -430,6 +451,14 @@ export async function updateSkdStatus(queueId: string, filled: boolean): Promise
   });
   if (!updateRes.ok) {
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengupdate status SKD');
+  }
+
+  if (filled) {
+    await createSystemNotification({
+      type: 'SKD_FILLED',
+      title: 'SKD telah diisi',
+      message: `Pengunjung telah mengisi SKD untuk antrean ${queueId}.`,
+    });
   }
 
   return createApiSuccess({ id: queueId });
