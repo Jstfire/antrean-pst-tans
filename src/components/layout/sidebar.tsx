@@ -92,7 +92,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
         )}
       >
         {/* Logo */}
-        <div class="border-b border-white/70 px-4 py-4 text-center lg:px-5">
+        <div class="border-b border-[#EED5C2]/35 px-4 py-4 text-center dark:border-white/5 lg:px-5">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
               <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="mx-auto h-auto w-full max-w-[7.75rem] object-contain dark:hidden" />

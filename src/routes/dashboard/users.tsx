@@ -184,18 +184,15 @@ const UsersPage: Component = () => {
     },
     {
       id: 'employee',
-      header: 'Info Pegawai',
+      header: 'Nama Pegawai',
       enableSorting: false,
       cell: (info) => {
         const row = info.row.original;
         const emp = row.employee;
         const nama = emp?.name?.trim() || employeeFallback;
         return (
-          <div class="min-w-[18rem] max-w-[32rem] space-y-0.5 text-sm">
-            <p class="break-words font-medium text-foreground">{nama}</p>
-            <p class="break-words text-xs text-muted-foreground">NIP: {emp?.nip ?? 'Belum tersedia'}</p>
-            <p class="break-words text-xs text-muted-foreground">Jabatan: {emp?.position ?? 'Belum tersedia'}</p>
-            <p class="break-words text-xs text-muted-foreground">Unit: {emp?.unit ?? 'Belum tersedia'}</p>
+          <div class="min-w-[16rem] max-w-[24rem]">
+            <p class="break-words text-sm font-medium text-foreground">{nama}</p>
           </div>
         );
       },
@@ -329,7 +326,6 @@ const UsersPage: Component = () => {
             columns={columns()}
             loading={usersLoading()}
             enableSearch
-            enableFilters
             enableSorting
             enablePagination
             enableColumnVisibility
@@ -369,6 +365,22 @@ const UsersPage: Component = () => {
                 <div class="grid grid-cols-[9rem_1fr] gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Jabatan</span>
                   <span class="break-words text-foreground">{target().employee?.position ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
+                </div>
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pangkat/Golongan</span>
+                  <span class="break-words text-foreground">{target().employee?.pangkat ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
+                </div>
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Status Pegawai</span>
+                  <span class="break-words text-foreground">{target().employee?.status ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
+                </div>
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Jenis Kelamin</span>
+                  <span class="break-words text-foreground">{target().employee?.gender ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
+                </div>
+                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pendidikan</span>
+                  <span class="break-words text-foreground">{target().employee?.education ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
                 <div class="grid grid-cols-[9rem_1fr] gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Unit Kerja</span>

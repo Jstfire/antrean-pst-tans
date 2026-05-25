@@ -11,6 +11,10 @@ export interface EmployeeInfo {
   nip: string | null;
   position: string | null;
   unit: string | null;
+  pangkat: string | null;    // dari mst_golongan.pangkat
+  status: string | null;     // PNS / non-PNS / PTT
+  gender: string | null;      // L / P
+  education: string | null;   // tingkat_pendidikan
 }
 
 interface UserRow {
@@ -99,6 +103,10 @@ function mapEmployee(username: string, row: Record<string, unknown> | undefined)
     nip: pickString(row, ['nip', 'NIP']),
     position: pickString(row, ['jabatan', 'nama_jabatan', 'position', 'role']),
     unit: pickString(row, ['unit_kerja', 'satuan_kerja', 'satker', 'unit', 'organisasi']),
+    pangkat: pickString(row, ['pangkat', 'golongan_pangkat']),
+    status: pickString(row, ['status']),
+    gender: pickString(row, ['jenis_kelamin']),
+    education: pickString(row, ['tingkat_pendidikan', 'pendidikan']),
   };
 }
 
@@ -139,7 +147,7 @@ export async function getEmployeeInfoByUsername(username: string | null | undefi
     const appKey = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY;
     if (!appKey) {
       const knownName = KNOWN_EMPLOYEE_NAMES[normalized.toLowerCase()];
-      return createApiSuccess(knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null } : null);
+      return createApiSuccess(knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null, pangkat: null, status: null, gender: null, education: null } : null);
     }
     const res = await fetch(
       `${appUrl}/rest/v1/mst_pegawai?username=eq.${encodeURIComponent(normalized)}&select=*&limit=1`,
@@ -147,15 +155,15 @@ export async function getEmployeeInfoByUsername(username: string | null | undefi
     );
     if (!res.ok) {
       const knownName = KNOWN_EMPLOYEE_NAMES[normalized.toLowerCase()];
-      return createApiSuccess(knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null } : null);
+      return createApiSuccess(knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null, pangkat: null, status: null, gender: null, education: null } : null);
     }
     const rows = (await res.json()) as Array<Record<string, unknown>>;
     const mapped = mapEmployee(normalized, rows[0]);
     const knownName = KNOWN_EMPLOYEE_NAMES[normalized.toLowerCase()];
-    return createApiSuccess(mapped ?? (knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null } : null));
+    return createApiSuccess(mapped ?? (knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null, pangkat: null, status: null, gender: null, education: null } : null));
   } catch {
     const knownName = KNOWN_EMPLOYEE_NAMES[normalized.toLowerCase()];
-    return createApiSuccess(knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null } : null);
+    return createApiSuccess(knownName ? { username: normalized, name: knownName, nip: null, position: null, unit: null, pangkat: null, status: null, gender: null, education: null } : null);
   }
 }
 
@@ -250,7 +258,7 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
                 .flatMap((id) => [`nip_baru.eq.${encodeURIComponent(id)}`, `nip_lama.eq.${encodeURIComponent(id)}`])
                 .join(',');
               const pegawaiRes = await fetch(
-                `${authUrl}/rest/v1/mst_pegawai?or=(${nipFilter})&select=nip_baru,nip_lama,nama_pegawai,jabatan_id,golongan_id`,
+                `${authUrl}/rest/v1/mst_pegawai?or=(${nipFilter})&select=nip_baru,nip_lama,nama_pegawai,jabatan_id,golongan_id,kode_pendidikan,status,jenis_kelamin`,
                 { headers: serviceHeaders(authKey) }
               );
 
@@ -277,6 +285,40 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
                   }
                 }
 
+                // Batch fetch mst_golongan untuk pangkat
+                const golonganIds = Array.from(new Set(
+                  pegawaiRows.map((r) => r.golongan_id).filter((id): id is number => id != null)
+                ));
+                const golonganMap = new Map<number, string>();
+                if (golonganIds.length > 0) {
+                  const golonganFilter = golonganIds.map((id) => `id.eq.${id}`).join(',');
+                  const golonganRes = await fetch(
+                    `${authUrl}/rest/v1/mst_golongan?or=(${golonganFilter})&select=id,golongan,pangkat`,
+                    { headers: serviceHeaders(authKey) }
+                  );
+                  if (golonganRes.ok) {
+                    const golonganRows = (await golonganRes.json()) as Array<{ id: number; golongan: string; pangkat: string }>;
+                    for (const g of golonganRows) golonganMap.set(g.id, `${g.golongan} / ${g.pangkat}`);
+                  }
+                }
+
+                // Batch fetch mst_pendidikan untuk tingkat pendidikan
+                const pendidikanIds = Array.from(new Set(
+                  pegawaiRows.map((r) => r.kode_pendidikan).filter((id): id is number => id != null)
+                ));
+                const pendidikanMap = new Map<number, string>();
+                if (pendidikanIds.length > 0) {
+                  const pendidikanFilter = pendidikanIds.map((id) => `kode_pendidikan.eq.${id}`).join(',');
+                  const pendidikanRes = await fetch(
+                    `${authUrl}/rest/v1/mst_pendidikan?or=(${pendidikanFilter})&select=kode_pendidikan,tingkat_pendidikan`,
+                    { headers: serviceHeaders(authKey) }
+                  );
+                  if (pendidikanRes.ok) {
+                    const pendidikanRows = (await pendidikanRes.json()) as Array<{ kode_pendidikan: number; tingkat_pendidikan: string }>;
+                    for (const p of pendidikanRows) pendidikanMap.set(p.kode_pendidikan, p.tingkat_pendidikan);
+                  }
+                }
+
                 for (const row of pegawaiRows) {
                   const nipBaru = pickString(row, ['nip_baru']);
                   const nipLama = pickString(row, ['nip_lama']);
@@ -284,13 +326,17 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
                   if (!username) continue;
                   const jabatanId = typeof row.jabatan_id === 'number' ? row.jabatan_id : null;
                   const jabatanNama = jabatanId ? (jabatanMap.get(jabatanId) ?? null) : null;
-                  // Enrich row dengan jabatan name + NIP eksplisit
+                  const golonganId = typeof row.golongan_id === 'number' ? row.golongan_id : null;
+                  const pangkatNama = golonganId ? (golonganMap.get(golonganId) ?? null) : null;
+                  const pendidikanId = typeof row.kode_pendidikan === 'number' ? row.kode_pendidikan : null;
+                  const pendidikanNama = pendidikanId ? (pendidikanMap.get(pendidikanId) ?? null) : null;
                   const enrichedRow: Record<string, unknown> = {
                     ...row,
                     nip: nipBaru ?? nipLama,
                     jabatan: jabatanNama,
                     nama_jabatan: jabatanNama,
-                    unit_kerja: 'Seksi Statistik Terpadu', // Default unit kerja untuk PST
+                    pangkat: pangkatNama,
+                    tingkat_pendidikan: pendidikanNama,
                   };
                   empMap.set(username, mapEmployee(username, enrichedRow)!);
                 }
@@ -305,7 +351,7 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
     let employee = empMap.get(username) ?? null;
     if (!employee) {
       const knownName = KNOWN_EMPLOYEE_NAMES[username.toLowerCase()];
-      if (knownName) employee = { username, name: knownName, nip: null, position: null, unit: null };
+      if (knownName) employee = { username, name: knownName, nip: null, position: null, unit: null, pangkat: null, status: null, gender: null, education: null };
     }
     return { username, roles: rolesByUser.get(username) ?? [], employee };
   });

@@ -57,7 +57,6 @@ const Topbar: Component<TopbarProps> = (props) => {
 
   const displayName = () => employeeInfo()?.name ?? auth.user?.name ?? auth.user?.username ?? 'Petugas';
   const displaySubtitle = () => employeeInfo()?.position ?? auth.user?.role ?? 'Petugas PST';
-  const displayUnit = () => employeeInfo()?.unit ?? 'PST BPS Buton Selatan';
   const displayRole = () => auth.user?.role ?? 'Petugas';
 
   return (
@@ -157,10 +156,6 @@ const Topbar: Component<TopbarProps> = (props) => {
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Jabatan</span>
                   <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{displaySubtitle()}</span>
-                </div>
-                <div class="flex items-center justify-between gap-3">
-                  <span class="text-xs font-medium uppercase tracking-[0.08em]">Unit Kerja</span>
-                  <span class="max-w-[11rem] truncate text-right text-[#3C2517] dark:text-[#FFF1E6]">{displayUnit()}</span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <span class="text-xs font-medium uppercase tracking-[0.08em]">Role</span>
