@@ -2,7 +2,7 @@ import { Title, Meta } from '@solidjs/meta';
 import { createSignal, Show } from 'solid-js';
 import {
   Sun, Moon, Users, Monitor, ListOrdered, BarChart2,
-  CheckCircle, Zap, Shield, Bell
+  CheckCircle, Shield, Bell
 } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { useTheme } from '~/components/theme-provider';

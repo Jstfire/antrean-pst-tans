@@ -2,7 +2,7 @@
 
 import { createApiError, createApiSuccess, ERROR_CODES, type ApiResponse } from '~/lib/api-utils';
 import { getAuthenticatedUser } from './auth';
-import { resolveRolesForUsername, getAvailableRoles, updateRoleAccess } from './role-access';
+import { getAvailableRoles, updateRoleAccess } from './role-access';
 import type { Role } from '~/lib/auth';
 
 export interface EmployeeInfo {
@@ -167,14 +167,6 @@ export async function getEmployeeInfoByUsername(username: string | null | undefi
   }
 }
 
-async function getEmployeesByUsername(usernames: string[]): Promise<Map<string, EmployeeInfo>> {
-  const result = new Map<string, EmployeeInfo>();
-  await Promise.all(usernames.map(async (username) => {
-    const employee = await getEmployeeInfoByUsername(username);
-    if (employee.success && employee.data) result.set(username, employee.data);
-  }));
-  return result;
-}
 
 async function requireSuperAdmin(): Promise<ApiResponse<never> | null> {
   const user = await getAuthenticatedUser();

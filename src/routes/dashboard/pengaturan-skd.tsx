@@ -17,7 +17,6 @@ export default function SkdSettingsPage() {
   const [saving, setSaving] = createSignal(false);
   const [saved, setSaved] = createSignal(false);
   const [toast, setToast] = createSignal<ToastState | null>(null);
-  const [loading, setLoading] = createSignal(true);
 
   let toastTimer: number | undefined;
   const showToast = (message: string, type: ToastState['type']) => {
@@ -38,8 +37,6 @@ export default function SkdSettingsPage() {
       }
     } catch {
       showToast('Gagal memuat konfigurasi SKD.', 'error');
-    } finally {
-      setLoading(false);
     }
   });
 
@@ -54,7 +51,7 @@ export default function SkdSettingsPage() {
       setSaved(true);
       showToast('Konfigurasi SKD berhasil disimpan.', 'success');
       setTimeout(() => setSaved(false), 2500);
-    } catch (e) {
+    } catch {
       showToast('Terjadi kesalahan saat menyimpan.', 'error');
     } finally {
       setSaving(false);

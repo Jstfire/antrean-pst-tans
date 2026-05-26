@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/com
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
 import { ORG_NAME } from '~/lib/constants';
-import { getSkdUrl, getSkdYear, getSkdNarrative } from '~/lib/skd-config';
+import { getSkdUrl } from '~/lib/skd-config';
 
 interface TrackingData {
   id: string;
@@ -143,8 +143,6 @@ export default function TrackQueuePage() {
   };
 
   const SKD_SURVEY_URL = getSkdUrl();
-  const SKD_YEAR = getSkdYear();
-  const SKD_NARRATIVE = getSkdNarrative();
 
   return (
     <>

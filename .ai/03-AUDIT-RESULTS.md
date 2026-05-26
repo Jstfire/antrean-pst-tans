@@ -444,3 +444,15 @@ Video behavior check:
 - Validation: `bunx tsc --noEmit` passed; production build/deploy passed; Cloudflare version `6b5f98d7-d134-41fa-9b9e-cf3e29976850`.
 - Live route sanity returned HTTP 200 for `/dashboard/analisis`, `/dashboard/kinerja-petugas`, and `/dashboard/ubah-role`.
 - Operational note: direct local psql migration attempt could not be completed because available `.env` database credentials/URI were not accepted for the current target DB; apply the SQL migration in Supabase before assigning `VIEWER` in production if the enum is not already present.
+
+## 2026-05-26 — Autonomous lint hygiene pass
+
+- Continued autonomous maintenance after user requested continuous work.
+- Re-read all `.ai` files; `.ai` still contains exactly 10 files and no folders.
+- Ran `bunx tsc --noEmit` and `bunx eslint src/ --max-warnings=0`; initial eslint surfaced 8 pre-existing unused warnings.
+- Removed unused `Zap` imports from login/index pages while preserving visible theme toggle and login layout.
+- Removed unused SKD loading signal/empty finally block and unused catch binding in `pengaturan-skd`.
+- Removed unused SKD constants/imports in visitor tracking page.
+- Removed unused role/employee helper imports/function in `server/api/users.ts`.
+- Re-ran `bunx tsc --noEmit` and strict eslint successfully with zero warnings.
+- Production build/deploy completed; Cloudflare version `df960835-1514-41a6-86f5-93fe065f51a2`.
