@@ -721,3 +721,21 @@ Multiple UI components in `src/components/ui/` modified for:
 - Validation passed: `bunx tsc --noEmit`, strict eslint, production build, Cloudflare deploy.
 - Deployment version: `e4811062-d14e-4355-a66b-60a5375ab5dc`; live route smoke `/dashboard/pengaturan-skd` returned HTTP 200.
 - No raw secrets were written to `.ai`.
+
+## 2026-05-26 — Role/menu policy update: viewer analytics and admin role editor
+
+- User requested removal of the standalone `Ubah Role` sidebar menu, replacement of the `Hapus Akses` button on `Kelola Admin` with `Ubah Role`, improved dark-mode modal colors, and role policy where VIEWER can access operational + analytics menus while ADMIN cannot access analytics.
+- `.ai` inventory checked first: still exactly 10 files and no folders.
+- Existing role model already included `VIEWER` in `src/lib/auth.ts`, validators, DB enum, and role-access fallback list.
+- Existing analytics route guards already allowed `SUPERADMIN` + `VIEWER` and blocked `ADMIN` for `/dashboard/analisis`, `/dashboard/kinerja-petugas`, and staff performance export.
+- Patched `src/components/layout/sidebar.tsx`:
+  - Removed standalone `/dashboard/ubah-role` navigation item.
+  - Preserved analytics menu filter: analytics visible only for `SUPERADMIN` and `VIEWER`, not `ADMIN`.
+- Patched `src/routes/dashboard/admin.tsx`:
+  - Removed `deleteUserAccess` usage and removed the `Hapus Akses` action from the admin list.
+  - Replaced row action with `Ubah Role` button.
+  - Added in-place role edit modal that reuses available role options and `updateRoleAccessProxy`.
+  - Modal colors were made explicit for light/dark mode using the app's brown/orange palette to avoid odd dark-mode contrast.
+  - Save handler now returns a boolean so the edit modal only closes after a successful role update.
+- Validation passed: `bunx tsc --noEmit`, strict eslint, production build, Cloudflare deploy.
+- Deployment version: `511fa779-4a7c-4801-9d6b-75fdfacdcda8`.

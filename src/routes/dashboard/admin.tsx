@@ -1,12 +1,12 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
-import { Check, Info, Shield, Trash2, UserCog } from 'lucide-solid';
+import { Check, Info, Shield, UserCog } from 'lucide-solid';
 import type { ColumnDef } from '@tanstack/solid-table';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
 import { DataTable } from '~/components/ui/data-table';
 import { useAuth } from '~/lib/auth-context';
-import { deleteUserAccess, getUsers, getAvailableRolesProxy, updateRoleAccessProxy, type EmployeeInfo } from '~/server/api/users';
+import { getUsers, getAvailableRolesProxy, updateRoleAccessProxy, type EmployeeInfo } from '~/server/api/users';
 import type { Role } from '~/lib/auth';
 import { APP_SHORT } from '~/lib/constants';
 
@@ -40,7 +40,7 @@ const UsersPage: Component = () => {
   const [, setRolesLoading] = createSignal(true);
   const [initialLoadDone, setInitialLoadDone] = createSignal(false);
   const [infoTarget, setInfoTarget] = createSignal<UserRoleRow | null>(null);
-  const [deleteTarget, setDeleteTarget] = createSignal<UserRoleRow | null>(null);
+  const [editTarget, setEditTarget] = createSignal<UserRoleRow | null>(null);
 
   const withTimeout = async <T,>(promise: Promise<T>, message: string, timeoutMs = 12000): Promise<T> => {
     let timer: number | undefined;
@@ -123,9 +123,9 @@ const UsersPage: Component = () => {
     );
   };
 
-  const saveAccess = async () => {
+  const saveAccess = async (): Promise<boolean> => {
     const username = newUsername().trim();
-    if (!username) return;
+    if (!username) return false;
 
     setSubmitting(true);
     const result = await updateRoleAccessProxy(username, selectedRoles());
@@ -133,31 +133,26 @@ const UsersPage: Component = () => {
 
     if (!result.success) {
       showToast(result.error.message, 'error');
-      return;
+      return false;
     }
 
     showToast('Akses pengguna berhasil disimpan', 'success');
     setNewUsername('');
     setSelectedRoles(['ADMIN']);
     void loadUsers();
+    return true;
   };
 
-  const removeAccess = async () => {
-    const target = deleteTarget();
-    if (!target) return;
+  const openRoleEditor = (row: UserRoleRow) => {
+    setEditTarget(row);
+    setNewUsername(row.username);
+    setSelectedRoles(row.roles.length > 0 ? row.roles : ['ADMIN']);
+  };
 
-    setSubmitting(true);
-    const result = await deleteUserAccess(target.username);
-    setSubmitting(false);
-    setDeleteTarget(null);
-
-    if (!result.success) {
-      showToast(result.error.message, 'error');
-      return;
-    }
-
-    showToast('Akses pengguna berhasil dihapus', 'success');
-    void loadUsers();
+  const closeRoleEditor = () => {
+    setEditTarget(null);
+    setNewUsername('');
+    setSelectedRoles(['ADMIN']);
   };
 
   const employeeName = (row: UserRoleRow) => row.employee?.name?.trim() || null;
@@ -221,9 +216,9 @@ const UsersPage: Component = () => {
               <Info class="h-4 w-4" />
               Info Pegawai
             </Button>
-            <Button variant="outline" size="sm" class="min-h-9 gap-1.5" disabled={submitting()} onClick={() => setDeleteTarget(row)}>
-              <Trash2 class="h-4 w-4 text-destructive" />
-              Hapus Akses
+            <Button variant="outline" size="sm" class="min-h-9 gap-1.5" disabled={submitting()} onClick={() => openRoleEditor(row)}>
+              <Shield class="h-4 w-4 text-orange-600 dark:text-orange-400" />
+              Ubah Role
             </Button>
           </div>
         );
@@ -404,21 +399,51 @@ const UsersPage: Component = () => {
         )}
       </Show>
 
-      <Show when={deleteTarget()}>
+      <Show when={editTarget()}>
         {(target) => (
-          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]" role="dialog" aria-modal="true" aria-label="Konfirmasi hapus akses admin">
-            <div class="w-full max-w-md rounded-[1.35rem] border border-white/70 bg-white/90 p-5 text-card-foreground shadow-[0_22px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611]/92">
-              <h3 class="text-base font-semibold text-foreground">Hapus Akses Admin</h3>
-              <p class="mt-2 text-sm text-muted-foreground">Penghapusan hanya menghapus akses di sistem antrean PST. Data induk pegawai tidak ikut terhapus.</p>
-              <div class="mt-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 text-sm text-muted-foreground dark:border-white/10 dark:bg-white/[0.045]">
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/70 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Ubah role admin">
+            <div class="w-full max-w-lg rounded-[1.35rem] border border-[#EED5C2] bg-[#FFFCF8] p-5 text-[#2C1B12] shadow-[0_22px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611] dark:text-[#FFF1E6]">
+              <h3 class="text-base font-semibold text-[#2C1B12] dark:text-[#FFF1E6]">Ubah Role Pengguna</h3>
+              <p class="mt-2 text-sm text-[#765541] dark:text-[#D9B79E]">Pilih role yang aktif untuk pengguna ini. Tombol hapus akses dihilangkan agar perubahan role lebih aman.</p>
+              <div class="mt-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 text-sm text-[#765541] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#D9B79E]">
                 <p><span class="font-medium text-foreground">Username: </span>{target().username}</p>
                 <p class="break-words"><span class="font-medium text-foreground">Nama: </span>{employeeName(target()) ?? employeeFallback}</p>
               </div>
+              <div class="mt-4">
+                <div id="edit-role-access-label" class="mb-2 block text-sm font-medium text-[#2C1B12] dark:text-[#FFF1E6]">Role Akses</div>
+                <div class="grid gap-3 sm:grid-cols-2" role="group" aria-labelledby="edit-role-access-label">
+                  <For each={availableRoles() ?? []}>
+                    {(role) => {
+                      const checked = () => selectedRoles().includes(role.code);
+                      return (
+                        <label class="group flex cursor-pointer items-start gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/82 p-3 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] transition-all hover:border-[#D9874A]/70 hover:bg-[#FFF4EA] dark:border-white/10 dark:bg-white/[0.06] dark:hover:border-[#F6C39C]/45 dark:hover:bg-white/[0.09]">
+                          <input
+                            type="checkbox"
+                            aria-labelledby={`edit-role-${role.code}-name`}
+                            checked={checked()}
+                            onChange={() => toggleRole(role.code)}
+                            class="peer sr-only"
+                          />
+                          <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[0.45rem] border border-[#D8A37A]/80 bg-[#FFF8F0] text-transparent shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.08] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]">
+                            <Check class="h-3.5 w-3.5 stroke-[3]" />
+                          </span>
+                          <div>
+                            <div id={`edit-role-${role.code}-name`} class="text-sm font-semibold text-[#2C1B12] dark:text-[#FFF1E6]">{role.name}</div>
+                            <div class="text-xs text-[#765541] dark:text-[#D9B79E]">{role.description}</div>
+                          </div>
+                        </label>
+                      );
+                    }}
+                  </For>
+                </div>
+              </div>
               <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
-                <Button variant="outline" class="min-h-10" onClick={() => setDeleteTarget(null)}>Batal</Button>
-                <Button variant="destructive" class="min-h-10 gap-1.5" disabled={submitting()} onClick={() => void removeAccess()}>
-                  <Trash2 class="h-4 w-4" />
-                  {submitting() ? 'Menghapus...' : 'Ya, Hapus Akses'}
+                <Button variant="outline" class="min-h-10" onClick={closeRoleEditor}>Batal</Button>
+                <Button class="min-h-10 gap-1.5" disabled={submitting() || selectedRoles().length === 0} onClick={async () => {
+                  if (await saveAccess()) setEditTarget(null);
+                }}>
+                  <Shield class="h-4 w-4" />
+                  {submitting() ? 'Menyimpan...' : 'Simpan Role'}
                 </Button>
               </div>
             </div>

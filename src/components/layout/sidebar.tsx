@@ -36,7 +36,7 @@ const navItems: NavItem[] = [
   { href: '/dashboard/analisis', label: 'Analisis', icon: BarChart3, analyticOnly: true, group: 'analitik' },
   { href: '/dashboard/kinerja-petugas', label: 'Kinerja Petugas', shortLabel: 'Kinerja', icon: Award, analyticOnly: true, group: 'analitik' },
   { href: '/dashboard/admin', label: 'Admin', icon: Users, superadminOnly: true, group: 'admin' },
-  { href: '/dashboard/ubah-role', label: 'Ubah Role', icon: Users, superadminOnly: true, group: 'admin' },
+
   { href: '/dashboard/layanan', label: 'Layanan', icon: Settings, superadminOnly: true, group: 'admin' },
   { href: '/dashboard/video', label: 'Video Display', shortLabel: 'Video', icon: Video, superadminOnly: true, group: 'integrasi' },
   { href: '/dashboard/wa-bot', label: 'API WA Bot', shortLabel: 'WA Bot', icon: Bot, superadminOnly: true, group: 'integrasi' },
