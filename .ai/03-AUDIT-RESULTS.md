@@ -489,3 +489,11 @@ Video behavior check:
 - Removed the logo icon wrapper/background box on mobile; mobile logo is now a plain image (`antrean_light.png`/`antrean_dark.png`) beside app text.
 - Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `4e54e724-0e65-46f6-b20c-9b113dc6d4f5`.
 - Live QA for `/login`: 360x800, 390x844, 768x1024, and 1366x768 all had `overflowX=0`; mobile logo visible as plain image; card/CTA widths fit viewport.
+
+## 2026-05-26 — Login mobile public display CTA alignment
+
+- User reported the `Ingin melihat tampilan antrean publik?` text and SVG were still not aligned on mobile.
+- Reworked the login CTA layout: icon and text now live inside a dedicated inline flex row, while the action button remains full-width underneath on mobile and inline on larger screens.
+- Synced the same change from `src/routes/index.tsx` to `src/routes/login.tsx`.
+- Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `aabcdeb6-ccf9-435b-b76d-8fe56985c0dd`.
+- Live mobile QA for `/login`: 360x800 and 390x844 both had `overflowX=0`; icon/text top delta was 3px, indicating aligned mobile CTA row.

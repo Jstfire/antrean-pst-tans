@@ -216,13 +216,15 @@ export default function LoginPage() {
             </div>
 
             {/* CTA Tampilan Antrean — di luar card */}
-            <div class="mt-4 flex flex-col items-stretch gap-3 rounded-2xl border border-[#C07840]/25 bg-white/60 px-4 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] sm:flex-row sm:items-center sm:px-6">
-              <Monitor size={16} class="shrink-0 text-[#B04E1E] dark:text-[#F0B46D]" aria-hidden="true" />
-              <span class="text-sm text-[#5C3D2A] dark:text-[#C4A08A]">Ingin melihat tampilan antrean publik?</span>
+            <div class="mt-4 rounded-2xl border border-[#C07840]/25 bg-white/60 px-4 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] sm:flex sm:items-center sm:gap-3 sm:px-6">
+              <div class="flex items-center gap-2.5">
+                <Monitor size={16} class="mt-0.5 shrink-0 text-[#B04E1E] dark:text-[#F0B46D]" aria-hidden="true" />
+                <span class="text-sm leading-5 text-[#5C3D2A] dark:text-[#C4A08A]">Ingin melihat tampilan antrean publik?</span>
+              </div>
               <button
                 type="button"
                 onClick={() => { window.location.href = '/tampilan-antrean'; }}
-                class="w-full shrink-0 rounded-xl border border-[#B04E1E] px-4 py-2 text-sm font-semibold text-[#B04E1E] transition-colors hover:bg-[#B04E1E] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:border-[#F0B46D] dark:text-[#F0B46D] dark:hover:bg-[#F0B46D] dark:hover:text-[#1C0F08] dark:focus:ring-offset-[#0A0604] sm:ml-auto sm:w-auto"
+                class="mt-3 w-full shrink-0 rounded-xl border border-[#B04E1E] px-4 py-2 text-sm font-semibold text-[#B04E1E] transition-colors hover:bg-[#B04E1E] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:border-[#F0B46D] dark:text-[#F0B46D] dark:hover:bg-[#F0B46D] dark:hover:text-[#1C0F08] dark:focus:ring-offset-[#0A0604] sm:ml-auto sm:mt-0 sm:w-auto"
               >
                 Lihat Tampilan Antrean
               </button>
