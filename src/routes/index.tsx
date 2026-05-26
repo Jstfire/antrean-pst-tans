@@ -129,12 +129,13 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={toggleTheme}
-              class="absolute -top-2 right-0 rounded-lg p-2 text-[#6B4C3B] transition-colors hover:bg-[#E8D5C4] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:text-[#C4A08A] dark:hover:bg-white/10 dark:focus:ring-offset-[#0A0604]"
+              class="absolute -top-4 right-0 z-10 inline-flex items-center gap-2 rounded-full border border-[#C07840]/25 bg-white/85 px-3 py-2 text-xs font-bold text-[#6B4C3B] shadow-sm backdrop-blur transition-colors hover:bg-[#FFF0E6] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:border-white/10 dark:bg-white/[0.08] dark:text-[#F0D9C0] dark:hover:bg-white/12 dark:focus:ring-offset-[#0A0604]"
               aria-label={theme() === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
             >
-              <Show when={theme() === 'dark'} fallback={<Moon size={18} aria-hidden="true" />}>
-                <Sun size={18} aria-hidden="true" />
+              <Show when={theme() === 'dark'} fallback={<Moon size={16} aria-hidden="true" />}>
+                <Sun size={16} aria-hidden="true" />
               </Show>
+              <span>{theme() === 'dark' ? 'Mode Terang' : 'Mode Gelap'}</span>
             </button>
 
             {/* Card */}

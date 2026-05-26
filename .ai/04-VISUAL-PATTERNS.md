@@ -343,3 +343,12 @@ If adding a new page, start with:
 - Existing dashboard sidebar already used `antrean_light.png` in light mode and `antrean_dark.png` in dark mode, so no sidebar change was needed.
 - Validation: `bunx tsc --noEmit` passed; production build/deploy passed; Cloudflare version `610e5ad2-0102-439f-b5a7-d9ca6b428a35`.
 - Live browser QA on `/login`: light mode shows `/antrean_light.png`; after setting theme to dark and reloading, dark mode shows `/antrean_dark.png`.
+
+## 2026-05-26 — Login theme toggle made explicit
+
+- User requested a dark/light toggle on the login page.
+- Login already had a small icon-only toggle, but it was easy to miss; changed it into an explicit pill button with icon plus text.
+- The button now shows `Mode Gelap` in light mode and `Mode Terang` in dark mode, with the existing aria labels retained (`Ganti ke mode gelap/terang`).
+- Synced `src/routes/index.tsx` and `src/routes/login.tsx` because the project keeps both login entry files mirrored before deploy.
+- Validation: `bunx tsc --noEmit` passed; production build/deploy passed; Cloudflare version `1ccfd852-5992-440c-b783-5033cebfdec6`.
+- Live browser QA on `/login`: initial state shows `Mode Gelap`; clicking toggles document class to `dark` and text/label changes to `Mode Terang` / `Ganti ke mode terang`.

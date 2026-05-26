@@ -93,3 +93,5 @@
 | `4e18dddc` | 2026-05-26 | Enlarged service/admin typography on `/tampilan-antrean` queue detail panels |
 
 | `610e5ad2` | 2026-05-26 | Fixed login/index logo asset switching for light/dark mode |
+
+| `1ccfd852` | 2026-05-26 | Made login dark/light toggle explicit with visible text label |
