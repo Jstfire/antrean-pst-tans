@@ -25,13 +25,15 @@ function getRuntimeEnv(): Record<string, string | undefined> {
 function getSupabaseUrl(): string {
   const env = getRuntimeEnv();
   if (env.NEW_SUPABASE_URL) return env.NEW_SUPABASE_URL;
-  if (env.SUPABASE_URL) return env.SUPABASE_URL;
-  throw new Error('Missing SUPABASE_URL');
+  const dbUrl = env.NEW_DATABASE_URL || '';
+  const match = dbUrl.match(/^postgres(?:ql)?:\/\/postgres\.([^:]+):/i);
+  if (!match?.[1]) throw new Error('Unable to derive NEW_SUPABASE_URL from NEW_DATABASE_URL');
+  return `https://${match[1]}.supabase.co`;
 }
 
 function restHeaders(): Record<string, string> {
-  const key = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY ?? getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY');
+  const key = getRuntimeEnv().NEW_SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error('Missing NEW_SUPABASE_SERVICE_ROLE_KEY');
   return {
     apikey: key,
     Authorization: `Bearer ${key}`,

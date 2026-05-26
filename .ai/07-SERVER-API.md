@@ -48,3 +48,18 @@
 - Validation: `bunx tsc --noEmit` passed, strict eslint passed, production build/deploy passed.
 - Deployment version: `455b4bfb-60c4-4e20-8d4d-01c03ec2f14c`; live smoke `/login` and `/dashboard/notifikasi` returned HTTP 200.
 - Authenticated visual/click QA for the actual notification dropdown still requires an active browser login session.
+
+## 2026-05-26 — SKD config Invalid API key root-cause patch
+
+- User clarified queue inserts to the new app DB work, while SKD config save fails with Supabase `Invalid API key` against the same new DB.
+- Re-read `.ai` file inventory; `.ai` still contains exactly 10 files and no folders.
+- Root cause found in code path difference:
+  - Queue API (`src/server/api/queue.ts`) uses app DB REST config strictly from `NEW_SUPABASE_URL` and `NEW_SUPABASE_SERVICE_ROLE_KEY`, deriving URL from `NEW_DATABASE_URL` when needed.
+  - SKD config API (`src/server/api/skd-config.ts`) still allowed fallback to legacy `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`.
+  - If legacy URL/key or mixed new URL + old key is present in Worker runtime, SKD can hit the wrong Supabase project/key even though queue writes still work.
+- Patched `src/server/api/skd-config.ts` to match the queue API's app-DB-only behavior:
+  - `getSupabaseUrl()` now uses `NEW_SUPABASE_URL` or derives the project URL from `NEW_DATABASE_URL`.
+  - `restHeaders()` now requires `NEW_SUPABASE_SERVICE_ROLE_KEY` and no longer falls back to legacy auth DB keys.
+- Validation passed: `bunx tsc --noEmit`, strict eslint, production build, Cloudflare deploy.
+- Deployment version: `e4811062-d14e-4355-a66b-60a5375ab5dc`; live route smoke `/dashboard/pengaturan-skd` returned HTTP 200.
+- No raw secrets were written to `.ai`.
