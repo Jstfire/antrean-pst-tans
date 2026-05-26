@@ -421,13 +421,18 @@ export default function QueueDisplay() {
                         setVideoError(false);
                         setVideoFrameKey((prev) => prev + 1);
                       }}
-                      class={`h-10 min-w-10 rounded-full transition-all ${
-                        currentVideoIndex() === index()
-                          ? 'bg-[#C96B2C]'
-                          : 'bg-[#CDA27E] hover:bg-[#B85D22] dark:bg-white/30 dark:hover:bg-white/55'
-                      }`}
+                      class="flex h-10 min-w-10 items-center justify-center rounded-full"
                       aria-label={`Video ${index() + 1}`}
-                    />
+                    >
+                      <span
+                        class={`h-2 w-2 rounded-full transition-all ${
+                          currentVideoIndex() === index()
+                            ? 'w-6 bg-[#C96B2C]'
+                            : 'bg-[#CDA27E] hover:bg-[#B85D22] dark:bg-white/30 dark:hover:bg-white/55'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
                   )}
                 </For>
               </div>

@@ -530,3 +530,11 @@ Multiple UI components in `src/components/ui/` modified for:
 - Repo was clean at start; latest functional deploy remains Cloudflare version `9fe4b8a7-7aa3-47e9-a729-900736263fdf` from commit `42badd1`.
 - `bunx tsc --noEmit` passed.
 - Live route sanity returned HTTP 200 for `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/dashboard/antrean`, and `/dashboard/notifikasi`.
+
+## 2026-05-26 — Video playlist circle size corrected
+
+- User reported the playlist circles on `Video Informasi PST` were too large across all 4 tested viewport sizes.
+- Fixed by separating visual dot size from tap target size: button remains 40x40 for mobile accessibility, but inner visual indicator returns to small dot/pill (`8x8`, active `24x8`).
+- Validation: `bunx tsc --noEmit` passed; production build passed.
+- First deploy attempt hit a transient Cloudflare/Wrangler `fetch failed`; retry succeeded with Cloudflare version `d61e5c20-c4e5-405a-9ac9-1dce8f66288e`.
+- Live 4-viewport QA: 360x800, 390x844, 768x1024, and 1366x768 all reported `overflowX=0`, button hit area 40x40, visual dots 24x8 active and 8x8 inactive.

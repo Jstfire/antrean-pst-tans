@@ -87,3 +87,5 @@
 | `03d8b5ae` | 2026-05-25 | Hardened `/tampilan-antrean` YouTube ended-event listener; 4 viewport live QA passes with no horizontal overflow or small tap targets |
 
 | `9fe4b8a7` | 2026-05-25 | Aligned `/tampilan-antrean` video info panel with light-mode warm card palette; video iframe remains black |
+
+| `d61e5c20` | 2026-05-26 | Reduced visual playlist circles on `/tampilan-antrean` while keeping 40x40 mobile tap target |
