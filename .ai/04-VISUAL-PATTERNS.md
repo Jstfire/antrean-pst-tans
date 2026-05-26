@@ -395,3 +395,20 @@ If adding a new page, start with:
 - Synced the same change from `src/routes/index.tsx` to `src/routes/login.tsx`.
 - Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `aabcdeb6-ccf9-435b-b76d-8fe56985c0dd`.
 - Live mobile QA for `/login`: 360x800 and 390x844 both had `overflowX=0`; icon/text top delta was 3px, indicating aligned mobile CTA row.
+
+## 2026-05-26 — Full mobile layout QA pass and global shell hardening
+
+- User requested full mobile QA across the app because layouts were still messy.
+- Re-read `.ai`; `.ai` stayed exactly 10 files and no folders.
+- Ran Playwright mobile QA at 360x800/touch for public routes: `/`, `/login`, `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/form-pengunjung/lacak`.
+- Public route QA found no actual horizontal document overflow, but detected an offscreen decorative blob on `/tampilan-antrean`; the blob was resized/repositioned for mobile.
+- Hardened shared dashboard mobile shell for authenticated pages that could not be visually accessed without a fresh login session:
+  - `DashboardLayout` mobile content padding reduced from 16px to 12px.
+  - `Topbar` mobile margin/height/gaps/padding reduced for small screens.
+  - Notification and user dropdowns now use `w-[calc(100vw-1.5rem)]` with max widths so they cannot exceed phone viewport.
+  - Notification items use larger touch padding and `touch-manipulation`.
+  - Sidebar mobile width now caps at `min(18rem, calc(100vw - 2rem))`.
+  - Shared dialogs now use viewport-safe width/height, vertical scroll, smaller mobile padding, and stacked mobile footers.
+- Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `59aeb044-0f57-4bfc-81b5-1eab237875a9`.
+- Post-deploy public mobile QA at 360x800 returned `overflowX=0` for all six public routes above.
+- Protected dashboard visual QA remains limited by lack of authenticated session, so changes focused on shared shell/components used by all dashboard pages.

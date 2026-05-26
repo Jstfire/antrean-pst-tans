@@ -93,7 +93,7 @@ const Sidebar: Component<SidebarProps> = (props) => {
       {/* Sidebar */}
       <aside
         class={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[18rem] flex-col overflow-hidden border-r border-[#EED5C2] bg-[linear-gradient(180deg,rgba(255,252,248,0.98),rgba(255,243,232,0.96))] text-card-foreground shadow-[18px_0_54px_-42px_rgba(92,44,12,0.82)] backdrop-blur-xl transition-transform duration-300 dark:border-white/10 dark:bg-[linear-gradient(180deg,rgba(37,22,14,0.98),rgba(18,12,9,0.97))] lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[min(18rem,calc(100vw-2rem))] flex-col overflow-hidden border-r border-[#EED5C2] bg-[linear-gradient(180deg,rgba(255,252,248,0.98),rgba(255,243,232,0.96))] text-card-foreground shadow-[18px_0_54px_-42px_rgba(92,44,12,0.82)] backdrop-blur-xl transition-transform duration-300 dark:border-white/10 dark:bg-[linear-gradient(180deg,rgba(37,22,14,0.98),rgba(18,12,9,0.97))] lg:static lg:w-[18rem] lg:translate-x-0',
           props.open ? 'translate-x-0' : '-translate-x-full'
         )}
       >

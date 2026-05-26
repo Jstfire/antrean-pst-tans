@@ -107,7 +107,7 @@ const Topbar: Component<TopbarProps> = (props) => {
   };
 
   return (
-    <header class="sticky top-0 z-30 mx-3 mt-3 flex h-[4.25rem] items-center gap-3 rounded-[1.35rem] border border-white/70 bg-white/70 px-4 text-card-foreground shadow-[0_18px_55px_-38px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055] sm:px-5 lg:mx-4 lg:px-6">
+    <header class="sticky top-0 z-30 mx-2 mt-2 flex h-[4rem] items-center gap-2 rounded-[1.2rem] border border-white/70 bg-white/70 px-2.5 text-card-foreground shadow-[0_18px_55px_-38px_rgba(92,44,12,0.75)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055] sm:mx-3 sm:mt-3 sm:h-[4.25rem] sm:gap-3 sm:px-5 lg:mx-4 lg:px-6">
       {/* Mobile menu button */}
       <button
         aria-label="Menu Utama"
@@ -142,7 +142,7 @@ const Topbar: Component<TopbarProps> = (props) => {
       </div>
 
       {/* Right side */}
-      <div class="ml-auto flex items-center gap-2">
+      <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
         {/* Theme toggle */}
         <button
           class="rounded-md border border-transparent p-2 text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground"
@@ -161,7 +161,7 @@ const Topbar: Component<TopbarProps> = (props) => {
             aria-label="Notifikasi"
             aria-haspopup="menu"
             aria-expanded={notificationMenuOpen()}
-            class="relative rounded-md border border-transparent p-2 text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground"
+            class="relative rounded-md border border-transparent p-2 text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground touch-manipulation"
             onClick={() => {
               setNotificationMenuOpen(!notificationMenuOpen());
               setUserMenuOpen(false);
@@ -181,7 +181,7 @@ const Topbar: Component<TopbarProps> = (props) => {
           <Show when={notificationMenuOpen()}>
             <div
               role="menu"
-              class="absolute right-0 top-full z-40 mt-2 w-[18rem] rounded-xl border border-[#EED5C2] bg-[#FFFCF8] text-[#3C2517] shadow-[0_22px_60px_-30px_rgba(36,24,16,0.7)] backdrop-blur-xl dark:border-white/10 dark:bg-[#24160F] dark:text-[#FFF1E6]"
+              class="absolute right-0 top-full z-40 mt-2 w-[calc(100vw-1.5rem)] max-w-[18rem] rounded-xl border border-[#EED5C2] bg-[#FFFCF8] text-[#3C2517] shadow-[0_22px_60px_-30px_rgba(36,24,16,0.7)] backdrop-blur-xl dark:border-white/10 dark:bg-[#24160F] dark:text-[#FFF1E6]"
             >
               <div class="border-b border-[#EED5C2] px-4 py-3 dark:border-white/10">
                 <p class="text-sm font-semibold">Notifikasi</p>
@@ -205,7 +205,7 @@ const Topbar: Component<TopbarProps> = (props) => {
                       <a
                         href={notificationHref(item.type)}
                         role="menuitem"
-                        class="mx-2 block w-[calc(100%-1rem)] rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-[#FFF4EA] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 dark:hover:bg-white/[0.07] dark:focus:ring-[#F6C39C]/30"
+                        class="mx-2 block w-[calc(100%-1rem)] rounded-lg px-3 py-2.5 text-left text-sm transition-colors hover:bg-[#FFF4EA] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 dark:hover:bg-white/[0.07] dark:focus:ring-[#F6C39C]/30 touch-manipulation"
                         onClick={(event) => {
                           event.preventDefault();
                           openNotification(item);
@@ -250,7 +250,7 @@ const Topbar: Component<TopbarProps> = (props) => {
         {/* User dropdown */}
         <div class="relative">
           <button
-            class="flex items-center gap-2 rounded-[1rem] border border-white/70 bg-white/72 px-3 py-2 text-left shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] backdrop-blur transition-colors hover:border-[#E5CBB5] hover:bg-[#FFF5ED] dark:border-white/10 dark:bg-white/[0.045] dark:hover:bg-white/[0.08]"
+            class="flex items-center gap-2 rounded-[1rem] border border-white/70 bg-white/72 px-2.5 py-2 text-left shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] backdrop-blur transition-colors hover:border-[#E5CBB5] hover:bg-[#FFF5ED] dark:border-white/10 dark:bg-white/[0.045] dark:hover:bg-white/[0.08] sm:px-3"
             onClick={() => {
               setUserMenuOpen(!userMenuOpen());
               setNotificationMenuOpen(false);
@@ -272,7 +272,7 @@ const Topbar: Component<TopbarProps> = (props) => {
           <Show when={userMenuOpen()}>
           <div
             role="menu"
-            class="absolute right-0 top-full z-40 mt-2 w-[19.5rem] rounded-xl border border-[#EED5C2] bg-[#FFFCF8] text-[#3C2517] shadow-[0_22px_60px_-30px_rgba(36,24,16,0.7)] backdrop-blur-xl dark:border-white/10 dark:bg-[#24160F] dark:text-[#FFF1E6]"
+            class="absolute right-0 top-full z-40 mt-2 w-[calc(100vw-1.5rem)] max-w-[19.5rem] rounded-xl border border-[#EED5C2] bg-[#FFFCF8] text-[#3C2517] shadow-[0_22px_60px_-30px_rgba(36,24,16,0.7)] backdrop-blur-xl dark:border-white/10 dark:bg-[#24160F] dark:text-[#FFF1E6]"
           >
               <div class="border-b border-[#EED5C2] px-4 py-3 dark:border-white/10">
                 <p class="text-sm font-semibold">{displayName()}</p>

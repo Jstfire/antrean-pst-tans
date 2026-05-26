@@ -22,7 +22,7 @@ const DashboardLayout: ParentComponent = (props) => {
           <Topbar onMenuClick={() => setSidebarOpen(true)} />
 
           {/* Content */}
-          <main id="main-content" class="flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5 lg:px-6 lg:py-6">
+          <main id="main-content" class="flex-1 overflow-y-auto px-3 py-3 sm:px-5 sm:py-5 lg:px-6 lg:py-6">
             {props.children}
           </main>
         </div>

@@ -213,7 +213,7 @@ export default function QueueDisplay() {
       <Meta name="twitter:title" content={`Informasi Antrean - ${ORG_NAME}`} />
       <Meta name="twitter:description" content={`Pantau nomor antrean layanan PST ${ORG_NAME} secara real-time.`} />
       <div class="relative flex min-h-screen flex-col overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(247,144,57,0.22),transparent_34rem),linear-gradient(135deg,#FFF9F4_0%,#FFF0E3_48%,#FFE1C8_100%)] p-3 text-[#2D241E] dark:bg-[radial-gradient(circle_at_top_left,rgba(247,144,57,0.16),transparent_34rem),linear-gradient(135deg,#110C09_0%,#1A120E_52%,#2B1A10_100%)] dark:text-[#FFF7F0] sm:p-4 md:p-5">
-        <div class="pointer-events-none absolute -right-24 top-16 h-72 w-72 rounded-full bg-[#F79039]/20 blur-3xl" />
+        <div class="pointer-events-none absolute right-0 top-16 h-32 w-32 rounded-full bg-[#F79039]/20 blur-3xl sm:-right-24 sm:h-72 sm:w-72" />
         <div class="pointer-events-none absolute -bottom-28 left-8 h-80 w-80 rounded-full bg-[#9A0501]/10 blur-3xl" />
         <div class="relative z-[120] mb-3 overflow-visible rounded-[1.15rem] border border-white/70 bg-white/68 px-3 py-2 shadow-[0_16px_52px_-44px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05] sm:px-4">
           <div class="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
