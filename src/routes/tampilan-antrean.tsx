@@ -475,8 +475,8 @@ export default function QueueDisplay() {
                         <div class="mt-3">{queueTypeBadge(queue().queueType)}</div>
                       </div>
                       <div class="text-left sm:text-right">
-                        <p class="text-xl text-muted-foreground">Layanan</p>
-                        <p class="mt-1 text-xl font-medium">{queue().serviceName}</p>
+                        <p class="text-2xl font-bold text-muted-foreground sm:text-3xl">Layanan</p>
+                        <p class="mt-1 text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">{queue().serviceName}</p>
                       </div>
                     </div>
                   </div>
@@ -524,10 +524,10 @@ export default function QueueDisplay() {
                               <div class="mt-3">{queueTypeBadge(queue.queueType)}</div>
                             </div>
                             <div class="text-left sm:max-w-[48%] sm:text-right">
-                              <p class="text-xl text-muted-foreground">Layanan</p>
-                              <p class="mt-1 text-xl font-medium">{queue.serviceName}</p>
-                              <p class="mt-3 text-base text-muted-foreground">Dilayani oleh</p>
-                              <p class="mt-1 text-xl font-medium leading-tight tracking-[-0.01em]">
+                              <p class="text-2xl font-bold text-muted-foreground sm:text-3xl">Layanan</p>
+                              <p class="mt-1 text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">{queue.serviceName}</p>
+                              <p class="mt-4 text-xl font-bold text-muted-foreground sm:text-2xl">Dilayani oleh</p>
+                              <p class="mt-1 text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">
                                 {queue.adminName || 'Petugas PST'}
                               </p>
                             </div>

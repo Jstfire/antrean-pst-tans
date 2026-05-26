@@ -89,3 +89,5 @@
 | `9fe4b8a7` | 2026-05-25 | Aligned `/tampilan-antrean` video info panel with light-mode warm card palette; video iframe remains black |
 
 | `d61e5c20` | 2026-05-26 | Reduced visual playlist circles on `/tampilan-antrean` while keeping 40x40 mobile tap target |
+
+| `4e18dddc` | 2026-05-26 | Enlarged service/admin typography on `/tampilan-antrean` queue detail panels |

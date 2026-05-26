@@ -323,3 +323,14 @@ If adding a new page, start with:
 - Validation: `bunx tsc --noEmit` passed; production build passed.
 - First deploy attempt hit a transient Cloudflare/Wrangler `fetch failed`; retry succeeded with Cloudflare version `d61e5c20-c4e5-405a-9ac9-1dce8f66288e`.
 - Live 4-viewport QA: 360x800, 390x844, 768x1024, and 1366x768 all reported `overflowX=0`, button hit area 40x40, visual dots 24x8 active and 8x8 inactive.
+
+## 2026-05-26 — Tampilan Antrean service/admin typography enlarged
+
+- User reported `Layanan / Konsultasi Statistik` and `Dilayani oleh / Muhammad Ahnaf Raes, S.Tr.Stat.` were still too small on `/tampilan-antrean`.
+- Enlarged only the right-side service/admin typography in both `Antrean Berikutnya` and `Sedang Dilayani` cards:
+  - `Layanan` label: from `text-xl` to `text-2xl sm:text-3xl` with `font-bold`.
+  - Service value: from `text-xl` to `text-2xl sm:text-3xl` with `font-semibold` and tighter leading.
+  - `Dilayani oleh` label: from `text-base` to `text-xl sm:text-2xl` with `font-bold`.
+  - Admin name: from `text-xl` to `text-2xl sm:text-3xl` with `font-semibold`.
+- Content and colors were not changed.
+- Validation: `bunx tsc --noEmit` passed; production build/deploy passed; Cloudflare version `4e18dddc-9323-4f78-ae2e-278ca5b22596`.
