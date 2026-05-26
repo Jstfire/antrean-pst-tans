@@ -12,7 +12,7 @@ export const CreateUserSchema = v.object({
   username: v.pipe(v.string(), v.minLength(3, 'Username minimal 3 karakter')),
   password: v.pipe(v.string(), v.minLength(6, 'Password minimal 6 karakter')),
   name: v.pipe(v.string(), v.minLength(1, 'Nama wajib diisi')),
-  role: v.picklist(['SUPERADMIN', 'ADMIN'], 'Role tidak valid'),
+  role: v.picklist(['SUPERADMIN', 'ADMIN', 'VIEWER'], 'Role tidak valid'),
 });
 
 export type CreateUserInput = v.InferOutput<typeof CreateUserSchema>;
@@ -21,7 +21,7 @@ export const UpdateUserSchema = v.object({
   name: v.optional(v.pipe(v.string(), v.minLength(1, 'Nama wajib diisi'))),
   username: v.optional(v.pipe(v.string(), v.minLength(3, 'Username minimal 3 karakter'))),
   password: v.optional(v.pipe(v.string(), v.minLength(6, 'Password minimal 6 karakter'))),
-  role: v.optional(v.picklist(['SUPERADMIN', 'ADMIN'], 'Role tidak valid')),
+  role: v.optional(v.picklist(['SUPERADMIN', 'ADMIN', 'VIEWER'], 'Role tidak valid')),
 });
 
 export type UpdateUserInput = v.InferOutput<typeof UpdateUserSchema>;

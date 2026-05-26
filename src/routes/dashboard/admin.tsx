@@ -204,7 +204,7 @@ const UsersPage: Component = () => {
       cell: (info) => (
         <div class="flex flex-wrap gap-1.5">
           <For each={info.row.original.roles}>{(role) => (
-            <Badge variant={role === 'SUPERADMIN' ? 'default' : 'secondary'}>{role}</Badge>
+            <Badge variant={role === 'SUPERADMIN' ? 'default' : role === 'VIEWER' ? 'outline' : 'secondary'}>{role}</Badge>
           )}</For>
         </div>
       ),
@@ -390,7 +390,7 @@ const UsersPage: Component = () => {
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Role Sistem</span>
                   <div class="flex flex-wrap gap-1.5">
                     <For each={target().roles}>{(role) => (
-                      <Badge variant={role === 'SUPERADMIN' ? 'default' : 'secondary'}>{role}</Badge>
+                      <Badge variant={role === 'SUPERADMIN' ? 'default' : role === 'VIEWER' ? 'outline' : 'secondary'}>{role}</Badge>
                     )}</For>
                   </div>
                 </div>

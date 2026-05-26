@@ -63,7 +63,7 @@ export default function StaffPerformance() {
   let hasLoadedStats = false;
   createEffect(() => {
     if (auth.isLoading) return;
-    if (auth.user?.role !== 'SUPERADMIN') {
+    if (auth.user?.role !== 'SUPERADMIN' && auth.user?.role !== 'VIEWER') {
       setLoading(false);
       return;
     }
@@ -174,7 +174,7 @@ export default function StaffPerformance() {
 
   const bestStaff = calculateQuarterlyBest();
 
-  const isSuperadmin = () => auth.user?.role === 'SUPERADMIN';
+  const canAccessAnalytics = () => auth.user?.role === 'SUPERADMIN' || auth.user?.role === 'VIEWER';
 
   const selectedPeriodLabel = () => {
     const period = selectedPeriod();
@@ -225,7 +225,7 @@ export default function StaffPerformance() {
         </div>
         </section>
 
-        <Show when={!auth.isLoading && !isSuperadmin()}>
+        <Show when={!auth.isLoading && !canAccessAnalytics()}>
           <Card>
             <CardContent class="py-12 text-center">
               <p class="text-muted-foreground">
@@ -235,7 +235,7 @@ export default function StaffPerformance() {
           </Card>
         </Show>
 
-        <Show when={isSuperadmin() && bestStaff}>
+        <Show when={canAccessAnalytics() && bestStaff}>
           {(staff) => (
             <Card class="border-2 border-primary/50 bg-primary/5">
               <CardHeader>
@@ -267,7 +267,7 @@ export default function StaffPerformance() {
           )}
         </Show>
 
-        <Show when={isSuperadmin()}>
+        <Show when={canAccessAnalytics()}>
           <div class="grid gap-2 sm:flex sm:flex-wrap sm:gap-3">
             <Button
               class="w-full sm:w-auto"
@@ -296,7 +296,7 @@ export default function StaffPerformance() {
           </div>
         </Show>
 
-        <Show when={isSuperadmin()}>
+        <Show when={canAccessAnalytics()}>
           <Card>
             <CardHeader>
               <CardTitle>Statistik Petugas</CardTitle>

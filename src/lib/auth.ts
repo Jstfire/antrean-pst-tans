@@ -5,7 +5,7 @@ import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils';
 import { randomBytes } from '@noble/hashes/utils';
 
 // Types
-export type Role = 'SUPERADMIN' | 'ADMIN';
+export type Role = 'SUPERADMIN' | 'ADMIN' | 'VIEWER';
 
 export interface User {
   id: string;

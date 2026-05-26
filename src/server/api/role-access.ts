@@ -79,7 +79,9 @@ export async function resolveRolesForUsername(username: string): Promise<Role[]>
 
 export async function resolvePrimaryRoleForUsername(username: string): Promise<Role> {
   const roles = await resolveRolesForUsername(username);
-  return roles.includes('SUPERADMIN') ? 'SUPERADMIN' : 'ADMIN';
+  if (roles.includes('SUPERADMIN')) return 'SUPERADMIN';
+  if (roles.includes('VIEWER')) return 'VIEWER';
+  return 'ADMIN';
 }
 
 async function requireSuperAdmin(): Promise<ApiResponse<never> | null> {
@@ -106,6 +108,7 @@ async function ensureDefaultRoles(): Promise<void> {
   const defaults: Array<{ code: Role; name: string; description: string }> = [
     { code: 'SUPERADMIN', name: 'Super Admin', description: 'Akses penuh termasuk kelola akses pengguna' },
     { code: 'ADMIN', name: 'Admin', description: 'Akses operasional aplikasi tanpa kelola akses global' },
+    { code: 'VIEWER', name: 'Viewer', description: 'Akses semua menu operasional dan semua menu analitik tanpa menu master data' },
   ];
 
   const missing = defaults.filter((role) => !existingCodes.has(role.code));

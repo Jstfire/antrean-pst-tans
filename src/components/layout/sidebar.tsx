@@ -24,6 +24,7 @@ interface NavItem {
   shortLabel?: string;
   icon: Component<{ size?: number; class?: string }>;
   superadminOnly?: boolean;
+  analyticOnly?: boolean;
   group: 'utama' | 'analitik' | 'admin' | 'integrasi';
 }
 
@@ -32,9 +33,10 @@ const navItems: NavItem[] = [
   { href: '/dashboard/antrean', label: 'Antrean Aktif', shortLabel: 'Antrean', icon: ListOrdered, group: 'utama' },
   { href: '/dashboard/semua-antrean', label: 'Semua Antrean', icon: List, group: 'utama' },
   { href: '/dashboard/kode-qr', label: 'QR Code', icon: QrCode, group: 'utama' },
-  { href: '/dashboard/analisis', label: 'Analisis', icon: BarChart3, group: 'analitik' },
-  { href: '/dashboard/kinerja-petugas', label: 'Kinerja Petugas', shortLabel: 'Kinerja', icon: Award, superadminOnly: true, group: 'analitik' },
+  { href: '/dashboard/analisis', label: 'Analisis', icon: BarChart3, analyticOnly: true, group: 'analitik' },
+  { href: '/dashboard/kinerja-petugas', label: 'Kinerja Petugas', shortLabel: 'Kinerja', icon: Award, analyticOnly: true, group: 'analitik' },
   { href: '/dashboard/admin', label: 'Admin', icon: Users, superadminOnly: true, group: 'admin' },
+  { href: '/dashboard/ubah-role', label: 'Ubah Role', icon: Users, superadminOnly: true, group: 'admin' },
   { href: '/dashboard/layanan', label: 'Layanan', icon: Settings, superadminOnly: true, group: 'admin' },
   { href: '/dashboard/video', label: 'Video Display', shortLabel: 'Video', icon: Video, superadminOnly: true, group: 'integrasi' },
   { href: '/dashboard/wa-bot', label: 'API WA Bot', shortLabel: 'WA Bot', icon: Bot, superadminOnly: true, group: 'integrasi' },
@@ -66,7 +68,11 @@ const Sidebar: Component<SidebarProps> = (props) => {
 
   const filteredItems = () =>
     navItems.filter((item) => {
-      if (item.superadminOnly && auth.user?.role !== 'SUPERADMIN') {
+      const role = auth.user?.role;
+      if (item.superadminOnly && role !== 'SUPERADMIN') {
+        return false;
+      }
+      if (item.analyticOnly && role !== 'SUPERADMIN' && role !== 'VIEWER') {
         return false;
       }
       return true;

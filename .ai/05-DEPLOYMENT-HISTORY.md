@@ -95,3 +95,5 @@
 | `610e5ad2` | 2026-05-26 | Fixed login/index logo asset switching for light/dark mode |
 
 | `1ccfd852` | 2026-05-26 | Made login dark/light toggle explicit with visible text label |
+
+| `6b5f98d7` | 2026-05-26 | Analytics UI polish, VIEWER role code support, and `/dashboard/ubah-role` menu/route |

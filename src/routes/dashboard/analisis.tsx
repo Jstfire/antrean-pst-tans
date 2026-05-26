@@ -10,6 +10,7 @@ import { Bar, Pie, Line } from 'solid-chartjs';
 import { Download } from 'lucide-solid';
 import { format } from 'date-fns';
 import { APP_SHORT } from '~/lib/constants';
+import { useAuth } from '~/lib/auth-context';
 import { DATE_RANGE_OPTIONS, resolvePeriodBounds, periodLabel, yearOptionsFromYears, type PeriodKey } from '~/lib/period-filter';
 
 // Register Chart.js components
@@ -75,6 +76,7 @@ interface AnalyticsResult {
 }
 
 const AnalyticsPage: Component = () => {
+  const auth = useAuth();
   const [timeRange, setTimeRange] = createSignal<PeriodKey>('month');
   const [queueYearOptions, setQueueYearOptions] = createSignal(yearOptionsFromYears([]));
   const [bounds, setBounds] = createSignal(resolvePeriodBounds('month'));
@@ -84,8 +86,15 @@ const AnalyticsPage: Component = () => {
 
   const [analyticsData, setAnalyticsData] = createSignal<AnalyticsResult | null>(null);
   const [analyticsLoading, setAnalyticsLoading] = createSignal(true);
+  const canAccessAnalytics = () => auth.user?.role === 'SUPERADMIN' || auth.user?.role === 'VIEWER';
 
   const loadAnalytics = async (rangeBounds = bounds()) => {
+    if (!canAccessAnalytics()) {
+      setAnalyticsData(null);
+      setLastUpdated(null);
+      setAnalyticsLoading(false);
+      return;
+    }
     setAnalyticsLoading(true);
     const result = await getAnalytics(rangeBounds.dateFrom, rangeBounds.dateTo);
     if (result.success) {
@@ -100,8 +109,12 @@ const AnalyticsPage: Component = () => {
   };
 
   onMount(() => {
-    void loadAnalytics();
-    void getQueueYears().then((years) => setQueueYearOptions(yearOptionsFromYears(years))).catch(() => setQueueYearOptions([]));
+    if (canAccessAnalytics()) {
+      void loadAnalytics();
+      void getQueueYears().then((years) => setQueueYearOptions(yearOptionsFromYears(years))).catch(() => setQueueYearOptions([]));
+    } else {
+      setAnalyticsLoading(false);
+    }
   });
 
   const handleRangeChange = (range: PeriodKey) => {
@@ -147,13 +160,16 @@ const AnalyticsPage: Component = () => {
           label: 'Jumlah Antrean',
           data: data.serviceDistribution.map((s) => s.count),
           backgroundColor: [
-            'rgba(59, 130, 246, 0.7)',
-            'rgba(16, 185, 129, 0.7)',
-            'rgba(245, 158, 11, 0.7)',
-            'rgba(239, 68, 68, 0.7)',
-            'rgba(139, 92, 246, 0.7)',
-            'rgba(236, 72, 153, 0.7)',
+            'rgba(201, 107, 44, 0.82)',
+            'rgba(247, 144, 57, 0.78)',
+            'rgba(154, 78, 30, 0.76)',
+            'rgba(118, 85, 65, 0.72)',
+            'rgba(217, 121, 53, 0.72)',
+            'rgba(191, 86, 35, 0.70)',
           ],
+          borderColor: 'rgba(255, 245, 236, 0.82)',
+          borderWidth: 1,
+          borderRadius: 10,
         },
       ],
     };
@@ -167,7 +183,9 @@ const AnalyticsPage: Component = () => {
       datasets: [
         {
           data: data.queueTypeDistribution.map((t) => t.count),
-          backgroundColor: ['rgba(59, 130, 246, 0.7)', 'rgba(245, 158, 11, 0.7)'],
+          backgroundColor: ['rgba(201, 107, 44, 0.84)', 'rgba(247, 144, 57, 0.72)'],
+          borderColor: ['rgba(255, 245, 236, 0.86)', 'rgba(255, 245, 236, 0.86)'],
+          borderWidth: 2,
         },
       ],
     };
@@ -182,8 +200,8 @@ const AnalyticsPage: Component = () => {
         {
           label: 'Antrean per Hari',
           data: data.dailyTrends.map((d) => d.count),
-          borderColor: 'rgba(59, 130, 246, 1)',
-          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          borderColor: 'rgba(201, 107, 44, 1)',
+          backgroundColor: 'rgba(247, 144, 57, 0.16)',
           fill: true,
           tension: 0.3,
         },
@@ -200,13 +218,17 @@ const AnalyticsPage: Component = () => {
         {
           label: 'Antrean Dilayani',
           data: data.adminPerformance.map((a) => a.served),
-          backgroundColor: 'rgba(16, 185, 129, 0.7)',
+          backgroundColor: 'rgba(201, 107, 44, 0.78)',
+          borderColor: 'rgba(255, 245, 236, 0.82)',
+          borderWidth: 1,
+          borderRadius: 10,
         },
       ],
     };
   };
 
-  const chartCardClass = 'rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]';
+  const statCardClass = 'overflow-hidden rounded-[1.35rem] border border-[#EBC7A8]/75 bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(255,244,234,0.82))] shadow-[0_20px_58px_-46px_rgba(92,44,12,0.9)] ring-1 ring-white/65 backdrop-blur dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(43,26,17,0.78),rgba(24,16,12,0.84))] dark:ring-white/5';
+  const chartCardClass = 'overflow-hidden rounded-[1.5rem] border border-[#EBC7A8]/75 bg-[radial-gradient(circle_at_top_left,rgba(247,144,57,0.12),transparent_18rem),linear-gradient(135deg,rgba(255,255,255,0.94),rgba(255,247,239,0.86))] shadow-[0_24px_70px_-52px_rgba(92,44,12,0.9)] ring-1 ring-white/70 backdrop-blur dark:border-white/10 dark:bg-[radial-gradient(circle_at_top_left,rgba(247,144,57,0.12),transparent_18rem),linear-gradient(135deg,rgba(38,23,15,0.88),rgba(18,12,9,0.92))] dark:ring-white/5';
   const chartBoxClass = 'h-72 min-w-[32rem] sm:min-w-0';
 
   const chartOptions = {
@@ -275,6 +297,12 @@ const AnalyticsPage: Component = () => {
           .shadow-sm { box-shadow: none !important; }
         }
       `}</style>
+      <Show when={auth.isLoading || canAccessAnalytics()} fallback={
+        <Card class="rounded-[1.5rem] border border-[#EBC7A8]/75 bg-white/82 p-6 shadow-[0_20px_58px_-46px_rgba(92,44,12,0.9)] dark:border-white/10 dark:bg-white/[0.06]">
+          <CardTitle class="text-xl font-semibold text-[#3B2417] dark:text-[#FFF1E6]">Akses analitik dibatasi</CardTitle>
+          <CardDescription class="mt-2 text-[#765541] dark:text-[#D9B79E]">Role ADMIN hanya dapat mengakses menu operasional. Gunakan role VIEWER atau SUPERADMIN untuk membuka menu analitik.</CardDescription>
+        </Card>
+      }>
       <section class="relative overflow-hidden rounded-[1.75rem] border border-white/75 bg-[radial-gradient(circle_at_18%_14%,rgba(247,144,57,0.22),transparent_22rem),linear-gradient(135deg,rgba(255,255,255,0.86),rgba(255,247,239,0.72))] p-5 shadow-[0_26px_80px_-54px_rgba(92,44,12,0.9)] backdrop-blur-xl dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(41,24,13,0.76),rgba(20,14,10,0.82))] sm:p-6">
         <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -326,7 +354,7 @@ const AnalyticsPage: Component = () => {
 
       {/* Stats Cards */}
       <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+        <Card class={statCardClass}>
           <CardHeader class="pb-2">
             <CardTitle class="text-sm font-medium">Total Pengunjung</CardTitle>
           </CardHeader>
@@ -347,7 +375,7 @@ const AnalyticsPage: Component = () => {
           </CardContent>
         </Card>
 
-        <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+        <Card class={statCardClass}>
           <CardHeader class="pb-2">
             <CardTitle class="font-medium text-sm">Layanan Selesai</CardTitle>
           </CardHeader>
@@ -356,7 +384,7 @@ const AnalyticsPage: Component = () => {
           </CardContent>
         </Card>
 
-        <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+        <Card class={statCardClass}>
           <CardHeader class="pb-2">
             <CardTitle class="font-medium text-sm">Rata-rata Waktu Tunggu</CardTitle>
           </CardHeader>
@@ -365,7 +393,7 @@ const AnalyticsPage: Component = () => {
           </CardContent>
         </Card>
 
-        <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+        <Card class={statCardClass}>
           <CardHeader class="pb-2">
             <CardTitle class="font-medium text-sm">Rata-rata Waktu Layanan</CardTitle>
           </CardHeader>
@@ -382,7 +410,7 @@ const AnalyticsPage: Component = () => {
           <div class="grid gap-6 lg:grid-cols-2">
             <For each={Array.from({ length: 4 })}>
               {() => (
-                <Card class="rounded-md border border-input/80 shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]">
+                <Card class={chartCardClass}>
                   <CardContent class="p-5">
                     <div class="h-64 animate-pulse rounded bg-muted" />
                   </CardContent>
@@ -492,6 +520,7 @@ const AnalyticsPage: Component = () => {
             </CardContent>
           </Card>
         </div>
+      </Show>
       </Show>
 
       {/* Toast Notification */}

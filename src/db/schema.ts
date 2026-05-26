@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 // Enums
-export const roleEnum = pgEnum("Role", ["SUPERADMIN", "ADMIN"]);
+export const roleEnum = pgEnum("Role", ["SUPERADMIN", "ADMIN", "VIEWER"]);
 export const serviceStatusEnum = pgEnum("ServiceStatus", ["ACTIVE", "INACTIVE"]);
 export const queueStatusEnum = pgEnum("QueueStatus", [
   "WAITING",

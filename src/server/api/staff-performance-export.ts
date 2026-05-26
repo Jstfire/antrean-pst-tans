@@ -16,11 +16,11 @@ export interface StaffPerformanceExportParams {
 }
 
 export async function exportStaffPerformanceCSV(params: StaffPerformanceExportParams): Promise<{ content: string; filename: string; mimeType: string }> {
-  // Auth check - only SUPERADMIN can export
+  // Auth check - analytic roles can export staff performance
   const user = await getAuthenticatedUser();
   
-  if (!user || user.role !== "SUPERADMIN") {
-    throw new Error("Forbidden: SUPERADMIN access required");
+  if (!user || (user.role !== "SUPERADMIN" && user.role !== "VIEWER")) {
+    throw new Error("Forbidden: analytic role access required");
   }
 
   const { period, year, month, quarter } = params;

@@ -352,3 +352,16 @@ If adding a new page, start with:
 - Synced `src/routes/index.tsx` and `src/routes/login.tsx` because the project keeps both login entry files mirrored before deploy.
 - Validation: `bunx tsc --noEmit` passed; production build/deploy passed; Cloudflare version `1ccfd852-5992-440c-b783-5033cebfdec6`.
 - Live browser QA on `/login`: initial state shows `Mode Gelap`; clicking toggles document class to `dark` and text/label changes to `Mode Terang` / `Ganti ke mode terang`.
+
+## 2026-05-26 — Analytics theme polish + Viewer role + Ubah Role menu
+
+- Read `.ai`; confirmed exactly 10 files and no subfolders before changes.
+- Analytics page card surfaces were too close to the app background, so stats/chart cards now use warm bordered gradient surfaces, ring, blur, and stronger shadows aligned with the existing PST warm UI.
+- Chart colors were changed from generic blue/green/purple palette to the app warm orange/brown palette with rounded bars and softer borders.
+- Added `VIEWER` role in app types/schema validators and default AppRole seed logic. Primary role resolution priority is now `SUPERADMIN > VIEWER > ADMIN`.
+- Access model: `ADMIN` sees operational menus only; `VIEWER` sees operational + analytic menus; `SUPERADMIN` keeps full access.
+- Added `Ubah Role` menu item without deleting existing `Admin` menu; new route `/dashboard/ubah-role` reuses the existing role management page.
+- Added migration `migrations/2026-05-26-add-viewer-role.sql` to add enum value `VIEWER` and seed/update the `AppRole` row.
+- Validation: `bunx tsc --noEmit` passed; production build/deploy passed; Cloudflare version `6b5f98d7-d134-41fa-9b9e-cf3e29976850`.
+- Live route sanity returned HTTP 200 for `/dashboard/analisis`, `/dashboard/kinerja-petugas`, and `/dashboard/ubah-role`.
+- Operational note: direct local psql migration attempt could not be completed because available `.env` database credentials/URI were not accepted for the current target DB; apply the SQL migration in Supabase before assigning `VIEWER` in production if the enum is not already present.
