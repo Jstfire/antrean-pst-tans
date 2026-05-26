@@ -104,3 +104,16 @@
 - Validation passed: `bunx tsc --noEmit`, strict eslint, production build, Cloudflare deploy.
 - Deployment version: `689419bd-ad8d-4edd-ad16-1bbec7d1b8f2`; live smoke `/dashboard/kelola-akses` returned HTTP 200.
 - `.ai` remains exactly 10 files and 0 folders.
+
+## 2026-05-26 — Emergency login recovery: restore split Supabase secrets
+
+- User reported login failure immediately after access-role changes.
+- Root cause identified as Cloudflare Worker secrets being overwritten with the app/new Supabase credentials for both `SUPABASE_*` and `NEW_SUPABASE_*` names.
+- Login/auth RPC uses legacy/auth DB secrets: `SUPABASE_URL`, `DATABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+- App data uses new DB secrets: `NEW_SUPABASE_URL`, `NEW_DATABASE_URL`, `NEW_SUPABASE_ANON_KEY`, and `NEW_SUPABASE_SERVICE_ROLE_KEY`.
+- Restored Cloudflare Worker secrets from local `.env` without printing raw secret values:
+  - `SUPABASE_*` and `DATABASE_URL` back to legacy/auth DB.
+  - `NEW_SUPABASE_*` and `NEW_DATABASE_URL` to new app DB.
+- No source-code changes were required for this recovery step.
+- Live `/login` smoke returned HTTP 200 after secret restore.
+- Important: future Supabase secret work must never overwrite `SUPABASE_*` with `NEW_SUPABASE_*`; keep auth DB and app DB separated.
