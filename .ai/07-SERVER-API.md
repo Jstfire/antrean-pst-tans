@@ -107,3 +107,24 @@
   - Clicked `Simpan Konfigurasi`.
 - Post-save live browser QA confirmed the field persisted as `2026` and the page preview shows SKD 2026.
 - No hardcoded source change and no direct API write was used to change the year.
+
+## 2026-05-26 — SKD config PATCH hotfix with WHERE clause
+
+- User reported live save still failed with PostgREST code `21000`: `UPDATE requires a WHERE clause`.
+- Root cause: `updateSkdConfigAction` used `PATCH /rest/v1/skd_configs?limit=1`; PostgREST requires an actual filter such as `id=eq...`, and `limit=1` is not a WHERE clause.
+- Patched `src/server/api/skd-config.ts`:
+  - Existing row lookup now requests `select=id&order=updated_at.desc&limit=1`.
+  - PATCH endpoint now uses `id=eq.${existing[0].id}`.
+  - Added a short code comment explaining why the WHERE filter is required.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - `bunx eslint src/ --max-warnings=0` passed.
+  - Production deploy version: `b3f35cb1-daaf-488f-a63f-6cc5be73c54d`.
+- Live browser QA was performed through the UI only:
+  - Logged into `https://antrean.buseldata.com` as the provided account.
+  - Opened `/dashboard/pengaturan-skd`.
+  - Filled `Tahun SKD` with `2026`.
+  - Clicked `Simpan Konfigurasi`.
+  - Observed `_server` responses HTTP 200.
+  - Confirmed no `Gagal menyimpan`, no `UPDATE requires`, and no `PGRST205` appeared.
+  - Confirmed the input value remained `2026` and previews showed SKD 2026.

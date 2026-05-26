@@ -63,7 +63,7 @@ export async function getSkdConfigAction(): Promise<ApiResponse<SkdConfigData>> 
       return createApiSuccess(DEFAULT_CONFIG);
     }
     const rows = await res.json() as Array<{
-      year: number; url: string; narrative?: string | null;
+      id?: string; year: number; url: string; narrative?: string | null;
       updated_at?: string | null; updated_by?: string | null;
     }>;
     if (!rows || rows.length === 0) return createApiSuccess(DEFAULT_CONFIG);
@@ -97,13 +97,13 @@ export async function updateSkdConfigAction(
     };
 
     // Cek apakah row sudah ada
-    const checkRes = await fetch(`${baseUrl}/rest/v1/skd_configs?limit=1`, { headers: restHeaders() });
-    const existing = checkRes.ok ? await checkRes.json() as unknown[] : [];
+    const checkRes = await fetch(`${baseUrl}/rest/v1/skd_configs?select=id&order=updated_at.desc&limit=1`, { headers: restHeaders() });
+    const existing = checkRes.ok ? await checkRes.json() as Array<{ id: string }> : [];
 
     let res: Response;
     if (existing && existing.length > 0) {
-      // Update row pertama
-      res = await fetch(`${baseUrl}/rest/v1/skd_configs?limit=1`, {
+      // PostgREST requires a real WHERE filter for PATCH; limit alone is rejected.
+      res = await fetch(`${baseUrl}/rest/v1/skd_configs?id=eq.${encodeURIComponent(existing[0].id)}`, {
         method: 'PATCH',
         headers: restHeaders(),
         body: JSON.stringify(payload),
