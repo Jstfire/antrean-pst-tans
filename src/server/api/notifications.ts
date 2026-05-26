@@ -145,8 +145,9 @@ export async function markAllAsRead(
   const headers = restHeaders();
   const now = new Date().toISOString();
 
+  const userFilter = isUuid(userId) ? `or=(userId.eq.${encodeURIComponent(userId)},userId.is.null)` : 'userId=is.null';
   const res = await fetch(
-    `${url}/rest/v1/Notification?userId=eq.${encodeURIComponent(userId)}&isRead=eq.false`,
+    `${url}/rest/v1/Notification?${userFilter}&isRead=eq.false`,
     {
       method: 'PATCH',
       headers: { ...headers, Prefer: 'return=representation' },

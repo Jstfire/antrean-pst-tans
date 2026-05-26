@@ -441,3 +441,19 @@ If adding a new page, start with:
 - Validation passed: `bunx tsc --noEmit`, strict eslint, production build, Cloudflare deploy.
 - Deployment version: `cdd777a8-70fe-49f9-a13c-4bf409eaa534`.
 - Public mobile QA at 360x800/touch still returned `overflowX=0` for `/`, `/login`, `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, and `/form-pengunjung/lacak`.
+
+## 2026-05-26 — Notification unread dropdown + history behavior
+
+- User reported notifications still appeared after redirect/read actions and requested a notification history button containing all notifications that ever arrived.
+- `.ai` governance checked via file listing: still exactly 10 markdown files and no folders.
+- Patched `src/components/layout/topbar.tsx`:
+  - Dropdown default list now shows only unread notifications (`unreadNotifications()`), so read items disappear immediately from the active notification list.
+  - Clicking a notification now optimistically marks it read locally, awaits `markAsRead(id)`, then redirects to the mapped URL.
+  - `Tandai semua sudah dibaca` now optimistically marks all loaded notifications as read, clears notification hash to force fresh reload, rolls back on server failure, and then reloads.
+  - Added `Riwayat notifikasi` toggle in the notification menu; history view shows all loaded notifications (up to 50), including read items.
+  - Empty unread state still exposes the history button, so users can open history even when no unread notifications remain.
+- Patched `src/server/api/notifications.ts`:
+  - `markAllAsRead(userId)` now includes global notifications (`userId is null`) plus user-specific notifications when the user ID is a UUID; legacy/non-UUID auth users still mark global notifications read.
+- Validation: `bunx tsc --noEmit` passed, strict eslint passed, production build/deploy passed.
+- Deployment version: `455b4bfb-60c4-4e20-8d4d-01c03ec2f14c`; live smoke `/login` and `/dashboard/notifikasi` returned HTTP 200.
+- Authenticated visual/click QA for the actual notification dropdown still requires an active browser login session.

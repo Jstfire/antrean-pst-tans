@@ -6,7 +6,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Badge } from '~/components/ui/badge';
 import { cn } from '~/lib/utils';
 import { getEmployeeInfoByUsername, type EmployeeInfo } from '~/server/api/users';
-import { getNotifications, markAllAsRead, type NotificationRow } from '~/server/api/notifications';
+import { getNotifications, markAllAsRead, markAsRead, type NotificationRow } from '~/server/api/notifications';
 
 interface TopbarProps {
   onMenuClick: () => void;
@@ -19,6 +19,7 @@ const Topbar: Component<TopbarProps> = (props) => {
 
   const [userMenuOpen, setUserMenuOpen] = createSignal(false);
   const [notificationMenuOpen, setNotificationMenuOpen] = createSignal(false);
+  const [notificationHistoryOpen, setNotificationHistoryOpen] = createSignal(false);
   const [notifications, setNotifications] = createSignal<NotificationRow[]>([]);
   const [notificationsHash, setNotificationsHash] = createSignal<string | undefined>();
   const [employeeInfo, setEmployeeInfo] = createSignal<EmployeeInfo | null>(null);
@@ -54,7 +55,8 @@ const Topbar: Component<TopbarProps> = (props) => {
     onCleanup(() => window.clearInterval(interval));
   });
 
-  const unreadNotificationCount = () => notifications().filter((item) => !item.isRead).length;
+  const unreadNotifications = () => notifications().filter((item) => !item.isRead);
+  const unreadNotificationCount = () => unreadNotifications().length;
 
   const breadcrumb = () => {
     const path = location.pathname;
@@ -101,9 +103,32 @@ const Topbar: Component<TopbarProps> = (props) => {
     if (type.startsWith('SKD_')) return '/dashboard/pengaturan-skd';
     return '/dashboard/notifikasi';
   };
-  const openNotification = (item: NotificationRow) => {
+  const markNotificationReadLocal = (notificationId: string) => {
+    setNotifications((current) => current.map((item) => (
+      item.id === notificationId ? { ...item, isRead: true, updatedAt: new Date().toISOString() } : item
+    )));
+    setNotificationsHash(undefined);
+  };
+
+  const openNotification = async (item: NotificationRow) => {
     setNotificationMenuOpen(false);
+    markNotificationReadLocal(item.id);
+    await markAsRead(item.id);
     window.location.href = notificationHref(item.type);
+  };
+
+  const handleMarkAllAsRead = async () => {
+    const userId = auth.user?.id;
+    if (!userId) return;
+    const previous = notifications();
+    setNotifications(previous.map((item) => ({ ...item, isRead: true, updatedAt: new Date().toISOString() })));
+    setNotificationsHash(undefined);
+    const result = await markAllAsRead(userId);
+    if (!result.success) {
+      setNotifications(previous);
+      return;
+    }
+    void loadNotifications();
   };
 
   return (
@@ -164,6 +189,7 @@ const Topbar: Component<TopbarProps> = (props) => {
             class="relative rounded-md border border-transparent p-2 text-muted-foreground transition-[background-color,color,border-color] hover:border-input/80 hover:bg-muted/70 hover:text-foreground touch-manipulation"
             onClick={() => {
               setNotificationMenuOpen(!notificationMenuOpen());
+              setNotificationHistoryOpen(false);
               setUserMenuOpen(false);
             }}
           >
@@ -184,23 +210,49 @@ const Topbar: Component<TopbarProps> = (props) => {
               class="absolute right-0 top-full z-40 mt-2 w-[calc(100vw-1.5rem)] max-w-[18rem] rounded-xl border border-[#EED5C2] bg-[#FFFCF8] text-[#3C2517] shadow-[0_22px_60px_-30px_rgba(36,24,16,0.7)] backdrop-blur-xl dark:border-white/10 dark:bg-[#24160F] dark:text-[#FFF1E6]"
             >
               <div class="border-b border-[#EED5C2] px-4 py-3 dark:border-white/10">
-                <p class="text-sm font-semibold">Notifikasi</p>
-                <p class="text-xs text-[#7A5C49] dark:text-[#D9B79E]">Pembaruan sistem dan antrean</p>
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-sm font-semibold">{notificationHistoryOpen() ? 'Riwayat Notifikasi' : 'Notifikasi'}</p>
+                    <p class="text-xs text-[#7A5C49] dark:text-[#D9B79E]">
+                      {notificationHistoryOpen() ? 'Semua notifikasi yang pernah masuk' : 'Pembaruan sistem dan antrean'}
+                    </p>
+                  </div>
+                  <Show when={notificationHistoryOpen()}>
+                    <button
+                      type="button"
+                      class="rounded-lg px-2 py-1 text-xs font-semibold text-[#9A4E1E] transition-colors hover:bg-[#FFF4EA] dark:text-[#F6C39C] dark:hover:bg-white/[0.07]"
+                      onClick={() => setNotificationHistoryOpen(false)}
+                    >
+                      Kembali
+                    </button>
+                  </Show>
+                </div>
               </div>
               <Show
-                when={notifications().length > 0}
+                when={(notificationHistoryOpen() ? notifications() : unreadNotifications()).length > 0}
                 fallback={
                   <div class="px-4 py-6 text-center">
                     <div class="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full bg-[#FFF4EA] text-[#C96B2C] dark:bg-white/[0.08] dark:text-[#F6C39C]">
                       <Bell size={18} />
                     </div>
-                    <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">Tidak ada notifikasi saat ini</p>
-                    <p class="mt-1 text-xs leading-5 text-[#7A5C49] dark:text-[#D9B79E]">Notifikasi baru akan muncul di sini.</p>
+                    <p class="text-sm font-medium text-[#3C2517] dark:text-[#FFF1E6]">
+                      {notificationHistoryOpen() ? 'Belum ada riwayat notifikasi' : 'Tidak ada notifikasi belum dibaca'}
+                    </p>
+                    <p class="mt-1 text-xs leading-5 text-[#7A5C49] dark:text-[#D9B79E]">
+                      {notificationHistoryOpen() ? 'Riwayat akan muncul setelah notifikasi pertama masuk.' : 'Notifikasi baru akan muncul di sini.'}
+                    </p>
+                    <button
+                      type="button"
+                      class="mt-4 w-full rounded-lg border border-[#EED5C2] px-3 py-2 text-sm font-medium text-[#5C3D2A] transition-colors hover:bg-[#FFF4EA] dark:border-white/10 dark:text-[#D9B79E] dark:hover:bg-white/[0.07]"
+                      onClick={() => setNotificationHistoryOpen(!notificationHistoryOpen())}
+                    >
+                      {notificationHistoryOpen() ? 'Lihat notifikasi belum dibaca' : 'Riwayat notifikasi'}
+                    </button>
                   </div>
                 }
               >
                 <div class="max-h-80 overflow-y-auto py-2">
-                  <For each={notifications().slice(0, 10)}>
+                  <For each={(notificationHistoryOpen() ? notifications() : unreadNotifications()).slice(0, notificationHistoryOpen() ? 50 : 10)}>
                     {(item) => (
                       <a
                         href={notificationHref(item.type)}
@@ -208,7 +260,7 @@ const Topbar: Component<TopbarProps> = (props) => {
                         class="mx-2 block w-[calc(100%-1rem)] rounded-lg px-3 py-2.5 text-left text-sm transition-colors hover:bg-[#FFF4EA] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 dark:hover:bg-white/[0.07] dark:focus:ring-[#F6C39C]/30 touch-manipulation"
                         onClick={(event) => {
                           event.preventDefault();
-                          openNotification(item);
+                          void openNotification(item);
                         }}
                       >
                         <div class="flex items-start gap-2">
@@ -225,23 +277,24 @@ const Topbar: Component<TopbarProps> = (props) => {
                     )}
                   </For>
                 </div>
-                <Show when={unreadNotificationCount() > 0}>
-                  <div class="border-t border-[#EED5C2] px-3 py-2 dark:border-white/10">
+                <div class="border-t border-[#EED5C2] px-3 py-2 dark:border-white/10">
+                  <button
+                    type="button"
+                    class="w-full rounded-lg px-3 py-2 text-sm font-medium text-[#5C3D2A] transition-colors hover:bg-[#FFF4EA] dark:text-[#D9B79E] dark:hover:bg-white/[0.07]"
+                    onClick={() => setNotificationHistoryOpen(!notificationHistoryOpen())}
+                  >
+                    {notificationHistoryOpen() ? 'Lihat notifikasi belum dibaca' : 'Riwayat notifikasi'}
+                  </button>
+                  <Show when={unreadNotificationCount() > 0 && !notificationHistoryOpen()}>
                     <button
                       type="button"
                       class="w-full rounded-lg px-3 py-2 text-sm font-medium text-[#9A4E1E] transition-colors hover:bg-[#FFF4EA] dark:text-[#F6C39C] dark:hover:bg-white/[0.07]"
-                      onClick={async () => {
-                        const userId = auth.user?.id;
-                        if (!userId) return;
-                        await markAllAsRead(userId);
-                        setNotifications(notifications().map((item) => ({ ...item, isRead: true })));
-                        void loadNotifications();
-                      }}
+                      onClick={() => void handleMarkAllAsRead()}
                     >
                       Tandai semua sudah dibaca
                     </button>
-                  </div>
-                </Show>
+                  </Show>
+                </div>
               </Show>
             </div>
           </Show>
