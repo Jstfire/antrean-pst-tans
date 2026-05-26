@@ -158,7 +158,7 @@ export default function VisitorFormPage() {
                   </svg>
                 </div>
                 <h2 class="text-xl font-semibold text-foreground">Antrean Berhasil Dibuat</h2>
-                <div class="mt-4 rounded-[1.5rem] border border-orange-200/80 bg-orange-50/75 p-4 dark:border-orange-500/20 dark:bg-orange-500/10">
+                <div class="mt-5 rounded-[1.5rem] border border-orange-200/80 bg-orange-50/75 p-4 dark:border-orange-500/20 dark:bg-orange-500/10 md:p-6">
                   <p class="text-sm text-orange-700 dark:text-orange-200">Nomor Antrean Anda</p>
                   <p class="text-5xl font-black text-accent">
                     {String(success().queueNumber).padStart(3, '0')}

@@ -1,5 +1,5 @@
 import { Title, Meta } from '@solidjs/meta';
-import { createSignal, createEffect, Show } from 'solid-js';
+import { createSignal, createEffect, onMount, Show } from 'solid-js';
 import { useSearchParams } from '@solidjs/router';
 import { recordSkdLinkClick, trackQueue, updateSkdStatus } from '~/server/api/visitor';
 import { useTheme } from '~/components/theme-provider';
@@ -7,7 +7,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/com
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
 import { ORG_NAME } from '~/lib/constants';
-import { getSkdUrl } from '~/lib/skd-config';
+import { SKD_CONFIG } from '~/lib/skd-config';
+import { getSkdConfigAction } from '~/server/api/skd-config';
 
 interface TrackingData {
   id: string;
@@ -48,7 +49,8 @@ export default function TrackQueuePage() {
   const [error, setError] = createSignal('');
   const [notFound, setNotFound] = createSignal(false);
   const [markingSkd, setMarkingSkd] = createSignal(false);
-
+  const [skdYear, setSkdYear] = createSignal(SKD_CONFIG.year);
+  const [skdUrl, setSkdUrl] = createSignal(SKD_CONFIG.url);
 
   const fetchTracking = async (id?: string) => {
     const searchId = id ?? trackingId();
@@ -98,6 +100,14 @@ export default function TrackQueuePage() {
     }
   });
 
+  onMount(async () => {
+    const result = await getSkdConfigAction();
+    if (result.success) {
+      setSkdYear(result.data.year);
+      setSkdUrl(result.data.url);
+    }
+  });
+
   const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     fetchTracking();
@@ -141,8 +151,6 @@ export default function TrackQueuePage() {
     // Position is approximated from queue number context
     return '~10 menit per antrean';
   };
-
-  const SKD_SURVEY_URL = getSkdUrl();
 
   return (
     <>
@@ -235,7 +243,7 @@ export default function TrackQueuePage() {
           <Show when={trackingData()}>
             {(data) => (
               <Card class="overflow-hidden border-white/45 bg-white/78 shadow-[0_24px_80px_-40px_rgba(120,53,15,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/72">
-                <CardContent class="space-y-4 p-6">
+                <CardContent class="space-y-5 p-6 md:p-8">
                   {/* Queue number */}
                   <div class="text-center">
                     <p class="text-sm text-muted-foreground">Nomor Antrean Anda</p>
@@ -317,13 +325,13 @@ export default function TrackQueuePage() {
                   </Show>
 
                   {/* SKD Survey section */}
-                  <div class="rounded-[1.5rem] border border-orange-200/80 bg-orange-50/70 p-4 text-center dark:border-orange-500/20 dark:bg-orange-500/10">
+                  <div class="rounded-[1.5rem] border border-orange-200/80 bg-orange-50/70 p-4 text-center dark:border-orange-500/20 dark:bg-orange-500/10 md:p-6">
                     <p class="mb-3 text-sm text-orange-800 dark:text-orange-200">
-                      Mohon isi Survei Kebutuhan Data (SKD) 2025 untuk membantu kami meningkatkan pelayanan.
+                      Mohon isi Survei Kebutuhan Data (SKD) {skdYear()} untuk membantu kami meningkatkan pelayanan.
                     </p>
                     <div class="flex flex-col items-center gap-2">
                       <a
-                        href={SKD_SURVEY_URL}
+                        href={skdUrl()}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => void recordSkdLinkClick(data().id)}
@@ -332,7 +340,7 @@ export default function TrackQueuePage() {
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
-                        Isi SKD 2025
+                        Isi SKD {skdYear()}
                       </a>
                       <Show
                         when={!data().filledSKD}

@@ -128,3 +128,23 @@
   - Observed `_server` responses HTTP 200.
   - Confirmed no `Gagal menyimpan`, no `UPDATE requires`, and no `PGRST205` appeared.
   - Confirmed the input value remained `2026` and previews showed SKD 2026.
+
+## 2026-05-26 — Tracking page SKD config and desktop spacing fix
+
+- User reported the public tracking page still displayed hardcoded SKD 2025 text/buttons after Kelola SKD was set to 2026.
+- Root cause: `src/routes/form-pengunjung/lacak.tsx` used hardcoded copy `SKD 2025` and `getSkdUrl()` from the browser/local static config instead of reading the persisted server config.
+- Patched tracking page:
+  - Import and call `getSkdConfigAction()` on mount.
+  - Store `skdYear` and `skdUrl` signals with safe fallback to `SKD_CONFIG`.
+  - Render SKD narrative/button dynamically with `skdYear()`.
+  - Use `skdUrl()` for the survey link.
+- Spacing fix:
+  - Increased desktop padding/vertical rhythm in the tracking result card (`space-y-5 p-6 md:p-8`).
+  - Increased SKD panel desktop padding (`md:p-6`).
+  - Increased success queue-number panel padding in `src/routes/form-pengunjung/[uuid].tsx` (`mt-5 ... md:p-6`) to keep “Nomor Antrean Anda” away from borders on desktop.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - `bunx eslint src/ --max-warnings=0` passed.
+  - Production deploy version: `13a84e0b-58a5-4b39-be55-c0e84e8097c5`.
+  - Live browser QA opened `/form-pengunjung/lacak?id=HDys5BuUG-TegKkN` and confirmed SKD text/button show 2026 and no 2025 text remains.
+  - Desktop screenshot/vision QA confirmed the “Nomor Antrean Anda” card has comfortable spacing and SKD section shows 2026.
