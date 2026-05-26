@@ -132,3 +132,18 @@ Legacy English route files were removed after user clarified they must not remai
 - Validation passed: `bunx tsc --noEmit`, strict eslint, production build, and Cloudflare deploy.
 - Deployment version: `2aca9c42-a6df-4388-ae9c-bd61941b4901`.
 - Post-deploy mobile QA at 360x800/touch for public routes (`/`, `/login`, `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/form-pengunjung/lacak`) returned `overflowX=0` for all routes.
+
+## 2026-05-26 — Autonomous mobile QA continuation: semua-antrean page
+
+- User again requested continuous autonomous QA and `.ai` governance.
+- Re-read all `.ai` files; confirmed exactly 10 files and 0 folders.
+- Continued source-level mobile audit on `/dashboard/semua-antrean` because it has dense filters, a wide archive table, pagination, and a custom detail modal.
+- Patched `src/routes/dashboard/semua-antrean.tsx`:
+  - Removed duplicate inner page padding so it relies on shared `DashboardLayout` mobile padding.
+  - Refresh button is full-width on mobile, auto-width from `sm` up.
+  - Status filter chips now live in a horizontal scroll container on phones instead of wrapping into messy multi-row blocks.
+  - Pagination summary can wrap naturally instead of forcing `whitespace-nowrap`.
+  - Detail modal now uses `max-h`/internal scroll, smaller mobile padding, stacked label/value rows, break-word values, and full-width close button on mobile.
+- Validation passed: `bunx tsc --noEmit`, strict eslint, production build, Cloudflare deploy.
+- Deployment version: `cdd777a8-70fe-49f9-a13c-4bf409eaa534`.
+- Public mobile QA at 360x800/touch still returned `overflowX=0` for `/`, `/login`, `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, and `/form-pengunjung/lacak`.

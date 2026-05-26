@@ -186,7 +186,7 @@ export default function AllQueuesPage() {
           .shadow-sm { box-shadow: none !important; }
         }
       `}</style>
-      <div class="w-full space-y-5 px-3 py-4 sm:px-5 lg:px-6">
+      <div class="w-full space-y-5">
         <section class="relative overflow-hidden rounded-[1.75rem] border border-white/75 bg-[radial-gradient(circle_at_18%_14%,rgba(247,144,57,0.22),transparent_22rem),linear-gradient(135deg,rgba(255,255,255,0.86),rgba(255,247,239,0.72))] p-5 shadow-[0_26px_80px_-54px_rgba(92,44,12,0.9)] backdrop-blur-xl dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(41,24,13,0.76),rgba(20,14,10,0.82))] sm:p-6">
           <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Queue Archive</p>
           <h1 class="text-[2.25rem] font-semibold leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Semua Antrean</h1>
@@ -208,7 +208,7 @@ export default function AllQueuesPage() {
                 <svg class="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               </div>
               <div class="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:justify-end">
-                <button type="button" disabled={loading()} onClick={handleRefresh} class="h-9 shrink-0 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
+                <button type="button" disabled={loading()} onClick={handleRefresh} class="h-9 w-full shrink-0 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60 sm:w-auto">
                   {loading() ? 'Memperbarui...' : 'Perbarui Data'}
                 </button>
                 <p class="text-[0.8125rem] leading-relaxed text-muted-foreground sm:max-w-[260px]">
@@ -224,8 +224,8 @@ export default function AllQueuesPage() {
               </div>
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Status</p>
-                <div class="overflow-x-auto pb-1">
-                  <div class="flex w-full flex-wrap gap-1 rounded-lg border border-input bg-background p-1 sm:w-auto">
+                <div class="w-full overflow-x-auto pb-1 sm:w-auto">
+                  <div class="flex w-max min-w-full gap-1 rounded-lg border border-input bg-background p-1 sm:min-w-0 sm:flex-wrap">
                     <For each={(['ALL','WAITING','SERVING','COMPLETED','CANCELED'] as const)}>{(value) => (
                       <button type="button" onClick={() => { setStatusFilter(value); setCurrentPage(1); }} class={`shrink-0 rounded-md px-3 py-2 text-sm whitespace-nowrap ${statusFilter() === value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}>
                         {value === 'ALL' ? 'Semua Status' : value === 'WAITING' ? 'Menunggu' : value === 'SERVING' ? 'Sedang Dilayani' : value === 'COMPLETED' ? 'Selesai' : 'Dibatalkan'}
@@ -311,8 +311,8 @@ export default function AllQueuesPage() {
                 </table>
               </div>
               <div class="flex flex-col gap-3 px-4 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                <div class="whitespace-nowrap">Menampilkan {Math.min((currentPage() - 1) * pageSize() + 1, filteredQueues().length)} hingga {Math.min(currentPage() * pageSize(), filteredQueues().length)} dari {filteredQueues().length} data</div>
-                <div class="flex flex-wrap items-center gap-1">
+                <div>Menampilkan {Math.min((currentPage() - 1) * pageSize() + 1, filteredQueues().length)} hingga {Math.min(currentPage() * pageSize(), filteredQueues().length)} dari {filteredQueues().length} data</div>
+                <div class="flex flex-wrap items-center gap-1 sm:justify-end">
                   <button type="button" aria-label="Halaman pertama" disabled={currentPage() === 1} onClick={() => changePage(1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronsLeft class="h-4 w-4" /></button>
                   <button type="button" aria-label="Halaman sebelumnya" disabled={currentPage() === 1} onClick={() => changePage(currentPage() - 1)} class="rounded-md border border-input p-1.5 hover:bg-muted disabled:opacity-40"><ChevronLeft class="h-4 w-4" /></button>
                   <span class="px-2">Halaman {currentPage()} dari {totalPages()}</span>
@@ -326,22 +326,22 @@ export default function AllQueuesPage() {
 
         <Show when={showDetail() && selectedQueue()}>
           <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/65 p-4 backdrop-blur-[1.5px]" role="dialog" aria-modal="true" aria-label="Detail antrean">
-            <div class="w-full max-w-lg rounded-md border border-input/90 bg-background p-6 shadow-[0_18px_40px_-24px_rgba(36,24,16,0.6)]">
+            <div class="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-md border border-input/90 bg-background p-4 shadow-[0_18px_40px_-24px_rgba(36,24,16,0.6)] sm:p-6">
               <h3 class="text-base font-medium leading-snug">Detail Antrean #{selectedQueue()!.queueNumber}</h3>
               <div class="mt-4 space-y-3 text-sm">
-                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Status</span>{statusBadge(selectedQueue()!.status)}</div>
-                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Tipe Antrean</span>{typeBadge(selectedQueue()!.queueType)}</div>
-                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Pengunjung</span><span class="font-medium">{selectedQueue()!.visitorName}</span></div>
-                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Telepon</span><span class="font-medium">{selectedQueue()!.visitorPhone || '-'}</span></div>
-                <Show when={selectedQueue()!.visitorInstitution}><div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Institusi</span><span class="font-medium">{selectedQueue()!.visitorInstitution}</span></div></Show>
-                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Layanan</span><span class="font-medium">{selectedQueue()!.serviceName}</span></div>
-                <div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Waktu Daftar</span><span>{formatDateTime(selectedQueue()!.createdAt)}</span></div>
-                <Show when={selectedQueue()!.startTime}><div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Waktu Mulai</span><span>{formatDateTime(selectedQueue()!.startTime)}</span></div></Show>
-                <Show when={selectedQueue()!.endTime}><div class="flex justify-between border-b border-border py-2"><span class="text-muted-foreground">Waktu Selesai</span><span>{formatDateTime(selectedQueue()!.endTime)}</span></div></Show>
-                <Show when={selectedQueue()!.adminName}><div class="flex justify-between py-2"><span class="text-muted-foreground">Petugas</span><span class="font-medium">{selectedQueue()!.adminName}</span></div></Show>
+                <div class="flex flex-col gap-1 border-b border-border py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Status</span>{statusBadge(selectedQueue()!.status)}</div>
+                <div class="flex flex-col gap-1 border-b border-border py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Tipe Antrean</span>{typeBadge(selectedQueue()!.queueType)}</div>
+                <div class="flex flex-col gap-1 border-b border-border py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Pengunjung</span><span class="break-words font-medium">{selectedQueue()!.visitorName}</span></div>
+                <div class="flex flex-col gap-1 border-b border-border py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Telepon</span><span class="break-words font-medium">{selectedQueue()!.visitorPhone || '-'}</span></div>
+                <Show when={selectedQueue()!.visitorInstitution}><div class="flex flex-col gap-1 border-b border-border py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Institusi</span><span class="break-words font-medium">{selectedQueue()!.visitorInstitution}</span></div></Show>
+                <div class="flex flex-col gap-1 border-b border-border py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Layanan</span><span class="break-words font-medium">{selectedQueue()!.serviceName}</span></div>
+                <div class="flex flex-col gap-1 border-b border-border py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Waktu Daftar</span><span>{formatDateTime(selectedQueue()!.createdAt)}</span></div>
+                <Show when={selectedQueue()!.startTime}><div class="flex flex-col gap-1 border-b border-border py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Waktu Mulai</span><span>{formatDateTime(selectedQueue()!.startTime)}</span></div></Show>
+                <Show when={selectedQueue()!.endTime}><div class="flex flex-col gap-1 border-b border-border py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Waktu Selesai</span><span>{formatDateTime(selectedQueue()!.endTime)}</span></div></Show>
+                <Show when={selectedQueue()!.adminName}><div class="flex flex-col gap-1 py-2 sm:flex-row sm:justify-between"><span class="text-muted-foreground">Petugas</span><span class="break-words font-medium">{selectedQueue()!.adminName}</span></div></Show>
               </div>
               <div class="mt-6 flex justify-end">
-                <button type="button" onClick={() => setShowDetail(false)} class="rounded-md border border-input px-4 py-2 text-sm hover:bg-muted">Tutup</button>
+                <button type="button" onClick={() => setShowDetail(false)} class="w-full rounded-md border border-input px-4 py-2 text-sm hover:bg-muted sm:w-auto">Tutup</button>
               </div>
             </div>
           </div>
