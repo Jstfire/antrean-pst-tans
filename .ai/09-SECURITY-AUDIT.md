@@ -131,3 +131,20 @@
 - Production deploy version: `c13aa7d7-7be8-48dc-ab6f-823c7c7c6f63`.
 - Post-deploy live Playwright QA using the provided account succeeded and landed on `/dashboard`; dashboard body showed logged-in user `m.mahbubbillah` with `SUPERADMIN`.
 - Follow-up: the legacy/auth service role key in `.env` / Worker remains invalid for REST and should be rotated/replaced later, but login is restored because the RPC works with anon key.
+
+## 2026-05-26 — SKD config save recovery and live UI update to 2026
+
+- User reported SKD config save failed with PostgREST `PGRST205` because `public.skd_configs` was missing from the new app Supabase schema.
+- Confirmed via REST that `skd_configs` and `SkdConfig` were absent; PostgREST only suggested existing `public.WaBotConfig`.
+- Created the missing DB table structure only, without setting SKD year directly:
+  - `public.skd_configs(id uuid primary key default gen_random_uuid(), year integer not null, url text not null, narrative text, updated_at timestamptz not null default now(), updated_by text)`.
+  - `skd_configs_updated_at_idx` on `updated_at desc`.
+  - Sent `notify pgrst, 'reload schema'` so PostgREST could see the table.
+- Verified REST `GET /rest/v1/skd_configs?select=*&limit=1` returns HTTP 200 instead of PGRST205.
+- Per user instruction, changed SKD year to `2026` only through live browser UI:
+  - Logged in live as provided account.
+  - Opened `/dashboard/pengaturan-skd`.
+  - Filled `Tahun SKD` with `2026`.
+  - Clicked `Simpan Konfigurasi`.
+- Post-save live browser QA confirmed the field persisted as `2026` and the page preview shows SKD 2026.
+- No hardcoded source change and no direct API write was used to change the year.
