@@ -72,6 +72,7 @@ const Topbar: Component<TopbarProps> = (props) => {
       layanan: 'Layanan',
       services: 'Layanan',
       admin: 'Admin',
+      'kelola-akses': 'Kelola Akses',
       users: 'Admin',
       'kode-qr': 'QR Code',
       qrcode: 'QR Code',

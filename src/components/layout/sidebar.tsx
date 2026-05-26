@@ -35,7 +35,7 @@ const navItems: NavItem[] = [
   { href: '/dashboard/kode-qr', label: 'QR Code', icon: QrCode, group: 'utama' },
   { href: '/dashboard/analisis', label: 'Analisis', icon: BarChart3, analyticOnly: true, group: 'analitik' },
   { href: '/dashboard/kinerja-petugas', label: 'Kinerja Petugas', shortLabel: 'Kinerja', icon: Award, analyticOnly: true, group: 'analitik' },
-  { href: '/dashboard/admin', label: 'Admin', icon: Users, superadminOnly: true, group: 'admin' },
+  { href: '/dashboard/kelola-akses', label: 'Kelola Akses', icon: Users, superadminOnly: true, group: 'admin' },
 
   { href: '/dashboard/layanan', label: 'Layanan', icon: Settings, superadminOnly: true, group: 'admin' },
   { href: '/dashboard/video', label: 'Video Display', shortLabel: 'Video', icon: Video, superadminOnly: true, group: 'integrasi' },

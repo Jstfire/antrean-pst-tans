@@ -10,6 +10,12 @@ export interface RoleAccessRow {
   description: string | null;
 }
 
+const DEFAULT_ROLES: RoleAccessRow[] = [
+  { code: 'SUPERADMIN', name: 'Super Admin', description: 'Akses penuh termasuk kelola akses pengguna' },
+  { code: 'ADMIN', name: 'Admin', description: 'Akses operasional aplikasi tanpa kelola akses global' },
+  { code: 'VIEWER', name: 'Viewer', description: 'Akses semua menu operasional dan semua menu analitik tanpa menu master data' },
+];
+
 function getRuntimeEnv(): Record<string, string | undefined> {
   if (typeof process !== 'undefined' && process.env) {
     return process.env as Record<string, string | undefined>;
@@ -105,13 +111,7 @@ async function ensureDefaultRoles(): Promise<void> {
   const existing = (await checkRes.json()) as Array<{ code: Role }>;
   const existingCodes = new Set(existing.map((r) => r.code));
 
-  const defaults: Array<{ code: Role; name: string; description: string }> = [
-    { code: 'SUPERADMIN', name: 'Super Admin', description: 'Akses penuh termasuk kelola akses pengguna' },
-    { code: 'ADMIN', name: 'Admin', description: 'Akses operasional aplikasi tanpa kelola akses global' },
-    { code: 'VIEWER', name: 'Viewer', description: 'Akses semua menu operasional dan semua menu analitik tanpa menu master data' },
-  ];
-
-  const missing = defaults.filter((role) => !existingCodes.has(role.code));
+  const missing = DEFAULT_ROLES.filter((role) => !existingCodes.has(role.code));
   for (const role of missing) {
     await fetch(`${supabaseUrl}/rest/v1/AppRole`, {
       method: 'POST',
@@ -136,7 +136,10 @@ export async function getAvailableRoles(): Promise<ApiResponse<RoleAccessRow[]>>
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil data peran');
   }
   const rows = (await res.json()) as Array<{ code: Role; name: string; description: string | null }>;
-  return createApiSuccess(rows.map((row) => ({ code: row.code, name: row.name, description: row.description ?? null })));
+  const byCode = new Map<Role, RoleAccessRow>();
+  for (const role of DEFAULT_ROLES) byCode.set(role.code, role);
+  for (const row of rows) byCode.set(row.code, { code: row.code, name: row.name, description: row.description ?? byCode.get(row.code)?.description ?? null });
+  return createApiSuccess(DEFAULT_ROLES.map((role) => byCode.get(role.code) ?? role));
 }
 
 export async function getRoleAccessByUsername(username: string): Promise<ApiResponse<Role[]>> {

@@ -228,7 +228,7 @@ const DashboardIndex: Component = () => {
                 <p class="mb-3 text-muted-foreground text-xs">Akses cepat ke halaman konfigurasi sistem</p>
                 <div class="flex flex-wrap gap-2">
                   <A href="/dashboard/layanan"><Button variant="outline" size="sm" class="text-xs">Kelola Layanan</Button></A>
-                  <A href="/dashboard/admin"><Button variant="outline" size="sm" class="text-xs">Kelola Pengguna</Button></A>
+                  <A href="/dashboard/kelola-akses"><Button variant="outline" size="sm" class="text-xs">Kelola Akses</Button></A>
                   <A href="/dashboard/kode-qr"><Button variant="outline" size="sm" class="text-xs">QR Code</Button></A>
                   <A href="/dashboard/analisis"><Button variant="outline" size="sm" class="text-xs">Analisis</Button></A>
                   <A href="/dashboard/ui-showcase"><Button variant="outline" size="sm" class="text-xs">UI Showcase</Button></A>

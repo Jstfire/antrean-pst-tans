@@ -603,3 +603,16 @@ Video behavior check:
   - Save handler now returns a boolean so the edit modal only closes after a successful role update.
 - Validation passed: `bunx tsc --noEmit`, strict eslint, production build, Cloudflare deploy.
 - Deployment version: `511fa779-4a7c-4801-9d6b-75fdfacdcda8`.
+
+## 2026-05-26 — Kelola Akses route rename and guaranteed VIEWER role option
+
+- User clarified that the VIEWER option was still missing in the role picker under the access management page, and requested renaming `Kelola Admin` to `Kelola Akses` with a matching URI.
+- Patched `src/server/api/role-access.ts` so `getAvailableRoles()` always returns the canonical role list (`SUPERADMIN`, `ADMIN`, `VIEWER`) even when the `AppRole` table is missing/stale or the VIEWER insert has not materialized yet. DB rows still override names/descriptions when available.
+- Renamed route file from `src/routes/dashboard/admin.tsx` to `src/routes/dashboard/kelola-akses.tsx`.
+- Removed old `src/routes/dashboard/ubah-role.tsx` alias route.
+- Patched navigation and dashboard quick link to use `/dashboard/kelola-akses` and label `Kelola Akses`.
+- Patched topbar breadcrumb label for `kelola-akses`.
+- Updated page title/header/copy from `Kelola Admin` to `Kelola Akses` / access-user wording.
+- Validation passed: `bunx tsc --noEmit`, strict eslint, production build, Cloudflare deploy.
+- Deployment version: `689419bd-ad8d-4edd-ad16-1bbec7d1b8f2`; live smoke `/dashboard/kelola-akses` returned HTTP 200.
+- `.ai` remains exactly 10 files and 0 folders.
