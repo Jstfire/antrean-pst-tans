@@ -117,8 +117,8 @@ export const QueueFiltersBar: Component<QueueFiltersProps> = (props) => {
   };
 
   return (
-    <div class="flex flex-wrap items-end gap-3">
-      <div class="min-w-[160px]">
+    <div class="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
+      <div class="min-w-0 lg:min-w-[160px]">
         <Select
           label="Status"
           options={statusOptions}
@@ -127,7 +127,7 @@ export const QueueFiltersBar: Component<QueueFiltersProps> = (props) => {
           placeholder="Semua Status"
         />
       </div>
-      <div class="min-w-[160px]">
+      <div class="min-w-0 lg:min-w-[160px]">
         <Select
           label="Periode"
           options={dateOptions}
@@ -136,7 +136,7 @@ export const QueueFiltersBar: Component<QueueFiltersProps> = (props) => {
           placeholder="Semua Waktu"
         />
       </div>
-      <div class="min-w-[180px]">
+      <div class="min-w-0 sm:col-span-2 lg:col-span-1 lg:min-w-[180px]">
         <Select
           label="Layanan"
           options={serviceOptions()}
@@ -147,21 +147,21 @@ export const QueueFiltersBar: Component<QueueFiltersProps> = (props) => {
       </div>
       {datePeriod() === 'custom' && (
         <>
-          <div class="flex flex-col gap-1.5">
+          <div class="flex min-w-0 flex-col gap-1.5">
             <label for="date-from" class="text-sm font-medium text-muted-foreground">Dari</label>
             <input
               id="date-from"
               type="date"
-              class="rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
+              class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
               onChange={handleCustomDateFrom}
             />
           </div>
-          <div class="flex flex-col gap-1.5">
+          <div class="flex min-w-0 flex-col gap-1.5">
             <label for="date-to" class="text-sm font-medium text-muted-foreground">Sampai</label>
             <input
               id="date-to"
               type="date"
-              class="rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
+              class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
               onChange={handleCustomDateTo}
             />
           </div>

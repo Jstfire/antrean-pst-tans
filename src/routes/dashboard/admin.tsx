@@ -354,39 +354,39 @@ const UsersPage: Component = () => {
               </div>
 
               <div class="space-y-2.5 rounded-lg border border-border bg-muted/40 p-4 text-sm">
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Username</span>
                   <span class="break-words text-foreground">{target().username}</span>
                 </div>
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Nama Pegawai</span>
                   <span class="break-words text-foreground">{employeeName(target()) ?? <span class="italic text-muted-foreground">Belum terdeteksi</span>}</span>
                 </div>
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">NIP</span>
                   <span class="break-words text-foreground">{target().employee?.nip ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Jabatan</span>
                   <span class="break-words text-foreground">{target().employee?.position ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pangkat/Golongan</span>
                   <span class="break-words text-foreground">{target().employee?.pangkat ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Status Pegawai</span>
                   <span class="break-words text-foreground">{target().employee?.status ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Jenis Kelamin</span>
                   <span class="break-words text-foreground">{target().employee?.gender ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pendidikan</span>
                   <span class="break-words text-foreground">{target().employee?.education ?? <span class="italic text-muted-foreground">Belum tersedia</span>}</span>
                 </div>
-                <div class="grid grid-cols-[9rem_1fr] gap-2">
+                <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:gap-2">
                   <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Role Sistem</span>
                   <div class="flex flex-wrap gap-1.5">
                     <For each={target().roles}>{(role) => (

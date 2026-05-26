@@ -77,9 +77,9 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
   return (
     <div class="w-full space-y-4">
       {/* Toolbar */}
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="grid gap-3 sm:flex sm:flex-wrap sm:items-center">
         <Show when={props.enableSearch !== false}>
-          <div class="relative flex-1 min-w-[200px]">
+          <div class="relative w-full min-w-0 sm:min-w-[200px] sm:flex-1">
             <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80" />
             <input
               type="text"
@@ -103,7 +103,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               Kolom
             </button>
             <Show when={showColumnVisibility()}>
-              <div class="absolute right-0 top-full z-10 mt-1 w-full min-w-48 rounded-md border border-input/90 bg-card p-2 text-card-foreground shadow-[0_12px_28px_-18px_rgba(36,24,16,0.5)] sm:w-48">
+              <div class="absolute right-0 top-full z-10 mt-1 w-full rounded-md border border-input/90 bg-card p-2 text-card-foreground shadow-[0_12px_28px_-18px_rgba(36,24,16,0.5)] sm:w-48 sm:min-w-48">
                 <For each={table.getAllLeafColumns()}>
                   {(column) => (
                     <Show when={column.getCanHide()}>
@@ -138,7 +138,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                   <For each={headerGroup.headers}>
                     {(header) => (
                       <th
-                        class="px-5 py-3 text-[0.78rem] font-semibold tracking-[0.01em] text-muted-foreground first:pl-6 last:pr-6"
+                        class="px-3 py-3 text-[0.78rem] font-semibold tracking-[0.01em] text-muted-foreground sm:px-5 sm:first:pl-6 sm:last:pr-6"
                         colSpan={header.colSpan}
                       >
                         <Show
@@ -184,7 +184,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                   <tr class="border-t border-[#EBC7A8]/40 bg-white/45 dark:border-white/10 dark:bg-white/[0.025]">
                     <For each={headerGroup.headers}>
                       {(header) => (
-                          <th class="px-5 pb-3 pt-0 first:pl-6 last:pr-6">
+                          <th class="px-3 pb-3 pt-0 sm:px-5 sm:first:pl-6 sm:last:pr-6">
                           <Show when={!header.isPlaceholder && header.column.getCanFilter()}>
                             <input
                               type="text"
@@ -241,7 +241,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                     <tr class="transition-colors hover:bg-[#FFF4EA]/70 dark:hover:bg-white/[0.045]">
                       <For each={row.getVisibleCells()}>
                         {(cell) => (
-                          <td class="px-5 py-3 text-muted-foreground first:pl-6 last:pr-6">
+                          <td class="px-3 py-3 text-muted-foreground sm:px-5 sm:first:pl-6 sm:last:pr-6">
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </td>
                         )}
@@ -257,7 +257,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
 
       {/* Pagination */}
       <Show when={props.enablePagination !== false}>
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="grid gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
           <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span class="rounded-md border border-[#EBC7A8]/60 bg-white/55 px-2.5 py-1 text-xs font-semibold text-[#3C2517] dark:border-white/10 dark:bg-white/[0.045] dark:text-[#FFF1E6]">
               {props.enableRowSelection ? `${table.getFilteredSelectedRowModel().rows.length} dipilih` : `${table.getCoreRowModel().rows.length} baris`}
@@ -266,7 +266,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               {globalFilter() || columnFilters().length > 0 ? `${table.getFilteredRowModel().rows.length} cocok` : 'Semua baris'}
             </span>
           </div>
-          <div class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
+          <div class="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
             <Select
               options={[
                 { value: '10', label: '10 / halaman' },
@@ -276,10 +276,10 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               ]}
               value={String(table.getState().pagination.pageSize)}
               onChange={(v) => table.setPageSize(Number(v))}
-              class="w-full min-w-[128px] sm:w-[128px]"
+              class="col-span-2 w-full sm:col-span-1 sm:w-[128px]"
               ariaLabel="Baris per halaman"
             />
-            <span class="text-sm text-muted-foreground">
+            <span class="text-sm text-muted-foreground sm:whitespace-nowrap">
               Halaman {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}
             </span>
             <button

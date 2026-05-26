@@ -178,3 +178,17 @@
 - Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `59aeb044-0f57-4bfc-81b5-1eab237875a9`.
 - Post-deploy public mobile QA at 360x800 returned `overflowX=0` for all six public routes above.
 - Protected dashboard visual QA remains limited by lack of authenticated session, so changes focused on shared shell/components used by all dashboard pages.
+
+## 2026-05-26 — Autonomous mobile QA continuation: tables, filters, cards
+
+- User asked to continue autonomously/continuously and reminded `.ai` governance.
+- Re-read all `.ai` files; confirmed `.ai` has exactly 10 files and 0 folders.
+- Source-level mobile audit continued for protected dashboard routes/components because fresh authenticated browser session is still unavailable.
+- Patched shared components used across dashboard pages:
+  - `src/components/ui/card.tsx`: `CardContent`/`CardFooter` now use smaller mobile padding (`p-4`) while keeping `sm:p-6` desktop spacing.
+  - `src/components/ui/data-table.tsx`: toolbar/search stacks cleanly on phones, column dropdown no longer has mobile min-width, table cell padding is reduced on phones, and pagination becomes a two-column mobile grid with page-size select full width.
+  - `src/components/queue/queue-filters.tsx`: filters changed from min-width flex wrapping to a mobile-first grid; date inputs become full width.
+  - `src/routes/dashboard/admin.tsx`: employee detail modal label/value rows stack on mobile instead of fixed `9rem + 1fr` grid.
+- Validation passed: `bunx tsc --noEmit`, strict eslint, production build, and Cloudflare deploy.
+- Deployment version: `2aca9c42-a6df-4388-ae9c-bd61941b4901`.
+- Post-deploy mobile QA at 360x800/touch for public routes (`/`, `/login`, `/tampilan-antrean`, `/penilaian-layanan`, `/form-pengunjung/akses-publik`, `/form-pengunjung/lacak`) returned `overflowX=0` for all routes.
