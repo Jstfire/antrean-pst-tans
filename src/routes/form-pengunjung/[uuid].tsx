@@ -6,6 +6,7 @@ import { useTheme } from '~/components/theme-provider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '~/components/ui/card';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
+import { Select } from '~/components/ui/select';
 import { APP_SHORT, ORG_NAME, ORG_FULL } from '~/lib/constants';
 type SelectOption = { value: string; label: string };
 
@@ -94,8 +95,8 @@ export default function VisitorFormPage() {
     <>
       <Title>Form Pengunjung PST - {APP_SHORT}</Title>
       <Meta name="description" content={`Isi form pengunjung layanan PST ${ORG_NAME}. Daftarkan kunjungan Anda untuk mendapatkan nomor antrean.`} />
-      <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-8">
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.24),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(120,53,15,0.18),transparent_36%)]" />
+      <div class="relative flex min-h-screen items-start justify-center overflow-hidden bg-[linear-gradient(135deg,#FFF7EF_0%,#F6E1CD_48%,#EED3BA_100%)] px-3 py-5 dark:bg-[radial-gradient(circle_at_15%_10%,rgba(247,144,57,0.18),transparent_28rem),linear-gradient(135deg,#1B110D_0%,#2A1A12_54%,#120C09_100%)] sm:px-4 sm:py-8 lg:items-center">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.26),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(120,53,15,0.18),transparent_36%)]" />
         <button
           type="button"
           onClick={toggleTheme}
@@ -181,26 +182,25 @@ export default function VisitorFormPage() {
         </Show>
 
         <Show when={!isValidating() && !validationError() && !submitSuccess()}>
-          <Card class="relative w-full max-w-md overflow-hidden border-white/45 bg-white/78 shadow-[0_24px_80px_-40px_rgba(120,53,15,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/72">
-            <CardHeader class="text-center">
+          <Card class="relative w-full max-w-xl overflow-hidden rounded-[1.75rem] border border-white/70 bg-white/82 shadow-[0_28px_90px_-48px_rgba(92,44,12,0.82)] ring-1 ring-white/70 backdrop-blur-2xl dark:border-white/10 dark:bg-[#1B110D]/82 dark:ring-white/5">
+            <CardHeader class="space-y-2 px-5 pt-6 text-center sm:px-7 sm:pt-7">
               <div class="mx-auto mb-2 inline-flex rounded-full border border-orange-200/70 bg-orange-50/80 px-3 py-1 text-xs font-semibold text-orange-800 dark:border-orange-500/25 dark:bg-orange-500/10 dark:text-orange-200">
                 Registrasi Kunjungan
               </div>
-              <CardTitle class="text-2xl font-semibold tracking-[-0.02em] text-primary">Form Pengunjung PST</CardTitle>
-              <CardDescription>{ORG_FULL}</CardDescription>
+              <CardTitle class="text-3xl font-semibold tracking-[-0.055em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[2.35rem]">Form Pengunjung PST</CardTitle>
+              <CardDescription class="mx-auto max-w-md text-sm leading-6 text-[#765541] dark:text-[#D9B79E]">{ORG_FULL}</CardDescription>
             </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} class="space-y-4">
+            <CardContent class="px-5 pb-6 sm:px-7 sm:pb-7">
+              <form onSubmit={handleSubmit} class="space-y-5">
                 <Input id="visitor-name" label="Nama" type="text" placeholder="Masukkan nama lengkap" value={name()} onInput={(e) => setName(e.currentTarget.value)} disabled={isSubmitting()} required />
                 <Input id="visitor-phone" label="Nomor Telepon" type="tel" placeholder="Masukkan nomor telepon" value={phone()} onInput={(e) => setPhone(e.currentTarget.value)} disabled={isSubmitting()} required />
                 <Input id="visitor-institution" label="Instansi (Opsional)" type="text" placeholder="Masukkan nama instansi" value={institution()} onInput={(e) => setInstitution(e.currentTarget.value)} disabled={isSubmitting()} />
                 <Input id="visitor-email" label="Email (Opsional)" type="email" placeholder="Masukkan alamat email" value={email()} onInput={(e) => setEmail(e.currentTarget.value)} disabled={isSubmitting()} />
 
                 <fieldset class="space-y-2">
-                  <legend class="text-sm font-medium text-foreground">Layanan</legend>
-                  <p class="text-xs text-muted-foreground">Pilih satu layanan yang ingin dikunjungi.</p>
+                  <legend class="text-sm font-semibold text-[#3B2417] dark:text-[#FFF1E6]">Layanan</legend>
                   <Show when={isLoadingServices()}>
-                    <div class="text-sm text-muted-foreground">Memuat layanan...</div>
+                    <div class="rounded-[1rem] border border-orange-200/70 bg-orange-50/70 px-3 py-3 text-sm text-[#765541] dark:border-orange-500/20 dark:bg-orange-500/10 dark:text-[#F7D2B6]">Memuat layanan...</div>
                   </Show>
                   <Show when={!isLoadingServices() && serviceOptions().length === 0}>
                     <div class="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
@@ -208,37 +208,39 @@ export default function VisitorFormPage() {
                     </div>
                   </Show>
                   <Show when={!isLoadingServices() && serviceOptions().length > 0}>
-                    <div class="grid gap-2">
-                      {serviceOptions().map((option) => (
-                        <button
-                          type="button"
-                          onClick={() => setServiceId(option.value)}
-                          disabled={isSubmitting()}
-                          class={`rounded-[1.25rem] border px-3 py-3 text-left text-sm transition ${serviceId() === option.value ? 'border-orange-500 bg-orange-50 text-orange-800 ring-2 ring-orange-500/20 dark:border-orange-300 dark:bg-orange-500/10 dark:text-orange-100 dark:ring-orange-300/20' : 'border-input/80 bg-background/70 text-card-foreground text-foreground hover:border-orange-300 hover:bg-orange-50/70 dark:hover:border-orange-500/40 dark:hover:bg-orange-500/10'}`}
-                        >
-                          <div class="flex items-center justify-between gap-3">
-                            <span class="font-medium">{option.label}</span>
-                            <Show when={serviceId() === option.value}>
-                              <span class="rounded-full bg-orange-600 px-2 py-0.5 text-xs font-semibold text-white dark:bg-orange-300 dark:text-orange-950">Dipilih</span>
-                            </Show>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
+                    <Select
+                      options={serviceOptions()}
+                      value={serviceId()}
+                      onChange={setServiceId}
+                      placeholder="Pilih Layanan"
+                      ariaLabel="Pilih layanan kunjungan"
+                      disabled={isSubmitting()}
+                      class="rounded-[1rem] border-[#EBC7A8] bg-white/78 text-[#3B2417] shadow-[0_10px_30px_-24px_rgba(92,44,12,0.75)] focus:ring-orange-500 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#FFF1E6] dark:focus:ring-orange-300"
+                    />
                   </Show>
                 </fieldset>
 
                 <fieldset class="space-y-2">
-                  <legend class="text-sm font-medium text-foreground">Tipe Antrean</legend>
-                  <div class="flex gap-4">
-                    <label class="flex cursor-pointer items-center gap-2">
-                      <input type="radio" name="queueType" value="OFFLINE" checked={queueType() === 'OFFLINE'} onChange={() => setQueueType('OFFLINE')} disabled={isSubmitting()} class="h-4 w-4 text-blue-600 focus:ring-blue-500" />
-                      <span class="text-sm text-foreground">Offline (Di Lokasi PST)</span>
-                    </label>
-                    <label class="flex cursor-pointer items-center gap-2">
-                      <input type="radio" name="queueType" value="ONLINE" checked={queueType() === 'ONLINE'} onChange={() => setQueueType('ONLINE')} disabled={isSubmitting()} class="h-4 w-4 text-blue-600 focus:ring-blue-500" />
-                      <span class="text-sm text-foreground">Online (Daring)</span>
-                    </label>
+                  <legend class="text-sm font-semibold text-[#3B2417] dark:text-[#FFF1E6]">Tipe Antrean</legend>
+                  <div class="grid gap-2 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => setQueueType('OFFLINE')}
+                      disabled={isSubmitting()}
+                      class={`rounded-[1.15rem] border px-4 py-3 text-left transition ${queueType() === 'OFFLINE' ? 'border-orange-500 bg-orange-50/92 text-orange-900 shadow-[0_16px_34px_-26px_rgba(201,107,44,0.9)] ring-2 ring-orange-500/18 dark:border-orange-300 dark:bg-orange-500/14 dark:text-orange-50 dark:ring-orange-300/18' : 'border-[#EBC7A8]/80 bg-white/62 text-[#765541] hover:border-orange-300 hover:bg-orange-50/72 dark:border-white/10 dark:bg-white/[0.045] dark:text-[#D9B79E] dark:hover:border-orange-500/40 dark:hover:bg-orange-500/10'}`}
+                    >
+                      <span class="block text-sm font-semibold">Offline</span>
+                      <span class="mt-1 block text-xs opacity-80">Di lokasi PST</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQueueType('ONLINE')}
+                      disabled={isSubmitting()}
+                      class={`rounded-[1.15rem] border px-4 py-3 text-left transition ${queueType() === 'ONLINE' ? 'border-orange-500 bg-orange-50/92 text-orange-900 shadow-[0_16px_34px_-26px_rgba(201,107,44,0.9)] ring-2 ring-orange-500/18 dark:border-orange-300 dark:bg-orange-500/14 dark:text-orange-50 dark:ring-orange-300/18' : 'border-[#EBC7A8]/80 bg-white/62 text-[#765541] hover:border-orange-300 hover:bg-orange-50/72 dark:border-white/10 dark:bg-white/[0.045] dark:text-[#D9B79E] dark:hover:border-orange-500/40 dark:hover:bg-orange-500/10'}`}
+                    >
+                      <span class="block text-sm font-semibold">Online</span>
+                      <span class="mt-1 block text-xs opacity-80">Daring/jarak jauh</span>
+                    </button>
                   </div>
                 </fieldset>
 

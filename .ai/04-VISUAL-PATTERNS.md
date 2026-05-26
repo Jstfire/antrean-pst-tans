@@ -365,3 +365,15 @@ If adding a new page, start with:
 - Validation: `bunx tsc --noEmit` passed; production build/deploy passed; Cloudflare version `6b5f98d7-d134-41fa-9b9e-cf3e29976850`.
 - Live route sanity returned HTTP 200 for `/dashboard/analisis`, `/dashboard/kinerja-petugas`, and `/dashboard/ubah-role`.
 - Operational note: direct local psql migration attempt could not be completed because available `.env` database credentials/URI were not accepted for the current target DB; apply the SQL migration in Supabase before assigning `VIEWER` in production if the enum is not already present.
+
+## 2026-05-26 — QR direct URL + visitor form layout correction
+
+- User corrected the QR target: must be direct `https://antrean.buseldata.com/form-pengunjung/akses-publik`, not preload.
+- Regenerated `public/qrcodes/pst-qrcode-public.png` with direct target `https://antrean.buseldata.com/form-pengunjung/akses-publik`.
+- Updated dashboard QR page to display the direct URL and cache-bust with `20260526-direct-akses-publik`.
+- Updated visitor form `/form-pengunjung/[uuid]`: service input changed from stacked option cards to dropdown with placeholder `Pilih Layanan`.
+- Restyled queue type input from default blue radio controls to warm themed two-card selector matching the current UI.
+- Reworked visitor form shell for cleaner responsive layout: wider `max-w-xl`, warm page gradient, stronger card surface, tuned padding and typography.
+- Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `6cb6bac8-e179-43e0-b8a5-1f71a195b545`.
+- Live QA 4 viewports for `/form-pengunjung/akses-publik`: 360x800, 390x844, 768x1024, 1366x768 all had `overflowX=0`, showed `Pilih Layanan`, and showed themed `Offline`/`Online` selectors.
+- Live QR asset check returned HTTP 200 and 10886 bytes for `/qrcodes/pst-qrcode-public.png?v=20260526-direct-akses-publik`.

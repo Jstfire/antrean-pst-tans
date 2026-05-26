@@ -109,3 +109,26 @@
 - Removed unused role/employee helper imports/function in `server/api/users.ts`.
 - Re-ran `bunx tsc --noEmit` and strict eslint successfully with zero warnings.
 - Production build/deploy completed; Cloudflare version `df960835-1514-41a6-86f5-93fe065f51a2`.
+
+## 2026-05-26 — QR Code target corrected to preload public flow
+
+- User reported QR code was still not updated and then clarified the QR target URL was still wrong.
+- Re-read `.ai`; `.ai` remained exactly 10 files and no folders.
+- Confirmed visitor backend uses default public UUID `akses-publik` with form route `/form-pengunjung/akses-publik`, and the preload flow exists at `/form-pengunjung/preload/akses-publik` -> `/form-pengunjung/akses-publik?directToForm=true`.
+- Re-generated QR image `public/qrcodes/pst-qrcode-public.png` with target `https://antrean.buseldata.com/form-pengunjung/preload/akses-publik`.
+- Updated dashboard QR page to display the same preload URL and use cache-busted image version `20260526-preload-akses-publik`.
+- Validation: `bunx tsc --noEmit` passed; strict eslint passed; live preload target returned HTTP 200 before deploy.
+- Production build/deploy passed; Cloudflare version `253fbeba-cf41-4223-b5e7-7d868ce7c25f`.
+- Live asset check returned HTTP 200 and 12075 bytes for `/qrcodes/pst-qrcode-public.png?v=20260526-preload-akses-publik`.
+
+## 2026-05-26 — QR direct URL + visitor form layout correction
+
+- User corrected the QR target: must be direct `https://antrean.buseldata.com/form-pengunjung/akses-publik`, not preload.
+- Regenerated `public/qrcodes/pst-qrcode-public.png` with direct target `https://antrean.buseldata.com/form-pengunjung/akses-publik`.
+- Updated dashboard QR page to display the direct URL and cache-bust with `20260526-direct-akses-publik`.
+- Updated visitor form `/form-pengunjung/[uuid]`: service input changed from stacked option cards to dropdown with placeholder `Pilih Layanan`.
+- Restyled queue type input from default blue radio controls to warm themed two-card selector matching the current UI.
+- Reworked visitor form shell for cleaner responsive layout: wider `max-w-xl`, warm page gradient, stronger card surface, tuned padding and typography.
+- Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `6cb6bac8-e179-43e0-b8a5-1f71a195b545`.
+- Live QA 4 viewports for `/form-pengunjung/akses-publik`: 360x800, 390x844, 768x1024, 1366x768 all had `overflowX=0`, showed `Pilih Layanan`, and showed themed `Offline`/`Online` selectors.
+- Live QR asset check returned HTTP 200 and 10886 bytes for `/qrcodes/pst-qrcode-public.png?v=20260526-direct-akses-publik`.

@@ -5,10 +5,12 @@ import { Button } from '~/components/ui/button';
 import { ORG_NAME, APP_SHORT } from '~/lib/constants';
 
 const PUBLIC_VISITOR_URL = 'https://antrean.buseldata.com/form-pengunjung/akses-publik';
+const QR_CODE_IMAGE_PATH = '/qrcodes/pst-qrcode-public.png';
+const QR_CODE_ASSET_VERSION = '20260526-direct-akses-publik';
 
 const QRCodePage: Component = () => {
   const [isLoading, setIsLoading] = createSignal(true);
-  const qrCodeUrl = '/qrcodes/pst-qrcode.png';
+  const qrCodeUrl = `${QR_CODE_IMAGE_PATH}?v=${QR_CODE_ASSET_VERSION}`;
 
   let loadingTimer: number | undefined;
 
