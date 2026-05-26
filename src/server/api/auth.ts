@@ -16,6 +16,14 @@ import { createApiSuccess, createApiError, ERROR_CODES, type ApiResponse } from 
 import { validateInput, LoginSchema } from '~/lib/validators';
 import { resolvePrimaryRoleForUsername } from './role-access';
 
+interface PasswordVerifyResult {
+  success: boolean;
+  id?: number;
+  username?: string;
+  role_ids?: number[];
+  error?: string;
+}
+
 function getRuntimeEnv(): Record<string, string | undefined> {
   if (typeof process !== 'undefined' && process.env) {
     return process.env as Record<string, string | undefined>;
@@ -25,6 +33,32 @@ function getRuntimeEnv(): Record<string, string | undefined> {
 
 function serviceHeaders(key: string): Record<string, string> {
   return { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' };
+}
+
+async function verifyUserPasswordViaRpc(username: string, password: string): Promise<PasswordVerifyResult> {
+  const env = getRuntimeEnv();
+  const supabaseUrl = env.SUPABASE_URL;
+  const apiKey = env.SUPABASE_ANON_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !apiKey) throw new Error('Missing auth configuration');
+
+  const rpcUrl = new URL('/rest/v1/rpc/verify_user_password', supabaseUrl);
+  const rpcResponse = await fetch(rpcUrl.toString(), {
+    method: 'POST',
+    headers: {
+      apikey: apiKey,
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({ p_username: username.trim(), p_password: password }),
+  });
+
+  if (!rpcResponse.ok) {
+    throw new Error(`Auth RPC failed: ${rpcResponse.status}`);
+  }
+
+  return (await rpcResponse.json()) as PasswordVerifyResult;
 }
 
 function pickString(row: Record<string, unknown> | undefined, keys: string[]): string | null {
@@ -75,33 +109,12 @@ export async function loginAction(
     return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Input tidak valid', validation.errors);
   }
 
-  
-  // Use Supabase RPC to verify password server-side (argon2 via pgsodium)
-  const env = getRuntimeEnv();
-  const supabaseUrl = env.SUPABASE_URL;
-  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!supabaseUrl || !serviceRoleKey) {
-    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Missing auth configuration');
-  }
-
-  const rpcUrl = new URL('/rest/v1/rpc/verify_user_password', supabaseUrl);
-  const rpcResponse = await fetch(rpcUrl.toString(), {
-    method: 'POST',
-    headers: {
-      apikey: serviceRoleKey,
-      Authorization: `Bearer ${serviceRoleKey}`,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({ p_username: username.trim(), p_password: password }),
-  });
-
-  if (!rpcResponse.ok) {
+  let rpcResult: PasswordVerifyResult;
+  try {
+    rpcResult = await verifyUserPasswordViaRpc(username, password);
+  } catch {
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Auth service error');
   }
-
-  const rpcResult = (await rpcResponse.json()) as { success: boolean; id?: number; username?: string; role_ids?: number[]; error?: string };
 
   if (!rpcResult.success) {
     return createApiError(ERROR_CODES.UNAUTHORIZED, 'Username atau password salah');

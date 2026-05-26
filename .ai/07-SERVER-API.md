@@ -76,3 +76,17 @@
 - Validation passed: `bunx tsc --noEmit`, strict eslint, production build, Cloudflare deploy.
 - Deployment version: `689419bd-ad8d-4edd-ad16-1bbec7d1b8f2`; live smoke `/dashboard/kelola-akses` returned HTTP 200.
 - `.ai` remains exactly 10 files and 0 folders.
+
+## 2026-05-26 — Live login hotfix after Cloudflare log QA
+
+- User requested live browser QA and Cloudflare Worker log inspection after login still failed.
+- Live Playwright/browser QA reproduced the failure: submitting `m.mahbubbillah` / provided password stayed on `/login` with `Auth service error` before the final patch.
+- `wrangler tail antrean-pst --format=json` confirmed the server action request hit `src_server_api_auth_ts--loginAction` and returned HTTP 200 with no Worker exception, meaning the app-level login action returned the error.
+- Direct local Supabase REST verification showed the important difference:
+  - Legacy/auth `SUPABASE_ANON_KEY` successfully calls `rpc/verify_user_password` and returns the user payload.
+  - Legacy/auth `SUPABASE_SERVICE_ROLE_KEY` returns 401 `Invalid API key`.
+- The interim Postgres-direct auth patch worked locally against `DATABASE_URL` but failed in deployed Worker runtime, so it was reverted.
+- Final fix in `src/server/api/auth.ts` restores Supabase REST RPC login, but uses `SUPABASE_ANON_KEY` first and only falls back to `SUPABASE_SERVICE_ROLE_KEY` if anon is absent.
+- Production deploy version: `c13aa7d7-7be8-48dc-ab6f-823c7c7c6f63`.
+- Post-deploy live Playwright QA using the provided account succeeded and landed on `/dashboard`; dashboard body showed logged-in user `m.mahbubbillah` with `SUPERADMIN`.
+- Follow-up: the legacy/auth service role key in `.env` / Worker remains invalid for REST and should be rotated/replaced later, but login is restored because the RPC works with anon key.
