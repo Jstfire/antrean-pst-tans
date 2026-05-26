@@ -479,3 +479,13 @@ Video behavior check:
 - Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `6cb6bac8-e179-43e0-b8a5-1f71a195b545`.
 - Live QA 4 viewports for `/form-pengunjung/akses-publik`: 360x800, 390x844, 768x1024, 1366x768 all had `overflowX=0`, showed `Pilih Layanan`, and showed themed `Offline`/`Online` selectors.
 - Live QR asset check returned HTTP 200 and 10886 bytes for `/qrcodes/pst-qrcode-public.png?v=20260526-direct-akses-publik`.
+
+## 2026-05-26 — Login mobile layout cleaned up
+
+- User reported mobile login remained messy and requested the mobile PST queue logo not use a div background.
+- Re-read `.ai`; `.ai` remained exactly 10 files and no folders.
+- Updated login layout in `src/routes/index.tsx` and synced `src/routes/login.tsx`.
+- Mobile login now uses tighter page padding, reduced card padding on small screens, safer theme-toggle positioning, and responsive CTA layout.
+- Removed the logo icon wrapper/background box on mobile; mobile logo is now a plain image (`antrean_light.png`/`antrean_dark.png`) beside app text.
+- Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `4e54e724-0e65-46f6-b20c-9b113dc6d4f5`.
+- Live QA for `/login`: 360x800, 390x844, 768x1024, and 1366x768 all had `overflowX=0`; mobile logo visible as plain image; card/CTA widths fit viewport.

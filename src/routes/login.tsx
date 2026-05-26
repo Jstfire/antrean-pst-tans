@@ -54,7 +54,7 @@ export default function LoginPage() {
         {/* Grid: kiri info, kanan form — mirip WA Gate */}
         <section
           aria-label="Informasi sistem"
-          class="relative mx-auto grid min-h-screen max-w-7xl items-center gap-10 px-5 py-2 lg:grid-cols-[1fr_540px] lg:px-8"
+          class="relative mx-auto grid min-h-screen max-w-7xl items-center gap-10 px-3 py-5 sm:px-5 sm:py-8 lg:grid-cols-[1fr_540px] lg:px-8"
         >
 
           {/* ── LEFT: Branding & Info ── */}
@@ -123,13 +123,13 @@ export default function LoginPage() {
           </div>
 
           {/* ── RIGHT: Login Form ── */}
-          <main id="login-form" class="relative">
+          <main id="login-form" class="relative w-full pt-12 sm:pt-10 lg:pt-0">
 
             {/* Theme toggle */}
             <button
               type="button"
               onClick={toggleTheme}
-              class="absolute -top-4 right-0 z-10 inline-flex items-center gap-2 rounded-full border border-[#C07840]/25 bg-white/85 px-3 py-2 text-xs font-bold text-[#6B4C3B] shadow-sm backdrop-blur transition-colors hover:bg-[#FFF0E6] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:border-white/10 dark:bg-white/[0.08] dark:text-[#F0D9C0] dark:hover:bg-white/12 dark:focus:ring-offset-[#0A0604]"
+              class="absolute right-1 top-0 z-10 inline-flex items-center gap-2 rounded-full border border-[#C07840]/25 bg-white/85 px-3 py-2 text-xs font-bold text-[#6B4C3B] shadow-sm backdrop-blur transition-colors hover:bg-[#FFF0E6] focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:border-white/10 dark:bg-white/[0.08] dark:text-[#F0D9C0] dark:hover:bg-white/12 dark:focus:ring-offset-[#0A0604] lg:-top-4 lg:right-0"
               aria-label={theme() === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
             >
               <Show when={theme() === 'dark'} fallback={<Moon size={16} aria-hidden="true" />}>
@@ -139,14 +139,12 @@ export default function LoginPage() {
             </button>
 
             {/* Card */}
-            <div class="rounded-3xl border border-[#D4B39A]/40 bg-white/90 p-12 shadow-[0_8px_32px_-8px_rgba(28,15,8,0.18)] backdrop-blur dark:border-white/10 dark:bg-[#1A0E08]/90 dark:shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]">
+            <div class="rounded-[1.75rem] border border-[#D4B39A]/40 bg-white/90 p-5 shadow-[0_8px_32px_-8px_rgba(28,15,8,0.18)] backdrop-blur dark:border-white/10 dark:bg-[#1A0E08]/90 dark:shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)] sm:p-8 lg:rounded-3xl lg:p-12">
 
               {/* Mobile logo */}
               <div class="mb-6 flex items-center gap-3 lg:hidden">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#C07840]/30 bg-[#1C0F08]">
-                  <img src="/antrean_light.png" alt="Logo" class="h-6 w-auto object-contain dark:hidden" />
-                  <img src="/antrean_dark.png" alt="Logo" class="hidden h-6 w-auto object-contain dark:block" />
-                </div>
+                <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-11 w-auto max-w-[7.5rem] object-contain dark:hidden" />
+                <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-11 w-auto max-w-[7.5rem] object-contain dark:block" />
                 <div>
                   <p class="text-sm font-bold text-[#1C0F08] dark:text-white">{APP_NAME}</p>
                   <p class="text-[11px] text-[#B04E1E] dark:text-[#F0B46D]/80">BPS Kabupaten Buton Selatan</p>
@@ -154,11 +152,11 @@ export default function LoginPage() {
               </div>
 
               {/* Heading */}
-              <div class="mb-6">
+              <div class="mb-5 sm:mb-6">
                 <div class="mb-3 inline-flex rounded-full border border-[#C07840]/30 bg-[#FFF0E6] px-3 py-1 text-xs font-medium text-[#B04E1E] dark:border-[#F0B46D]/20 dark:bg-[#F0B46D]/10 dark:text-[#F0B46D]">
                   Masuk Dashboard
                 </div>
-                <h2 class="text-2xl font-semibold tracking-tight text-[#1C0F08] dark:text-[#FFF5EC]">
+                <h2 class="text-[1.7rem] font-semibold leading-tight tracking-tight text-[#1C0F08] dark:text-[#FFF5EC] sm:text-2xl">
                   Selamat datang
                 </h2>
                 <p class="mt-1 text-sm text-[#6B4C3B] dark:text-[#C4A08A]">
@@ -218,13 +216,13 @@ export default function LoginPage() {
             </div>
 
             {/* CTA Tampilan Antrean — di luar card */}
-            <div class="mt-4 flex items-center justify-center gap-3 rounded-2xl border border-[#C07840]/25 bg-white/60 px-6 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
+            <div class="mt-4 flex flex-col items-stretch gap-3 rounded-2xl border border-[#C07840]/25 bg-white/60 px-4 py-4 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] sm:flex-row sm:items-center sm:px-6">
               <Monitor size={16} class="shrink-0 text-[#B04E1E] dark:text-[#F0B46D]" aria-hidden="true" />
               <span class="text-sm text-[#5C3D2A] dark:text-[#C4A08A]">Ingin melihat tampilan antrean publik?</span>
               <button
                 type="button"
                 onClick={() => { window.location.href = '/tampilan-antrean'; }}
-                class="ml-auto shrink-0 rounded-xl border border-[#B04E1E] px-4 py-2 text-sm font-semibold text-[#B04E1E] transition-colors hover:bg-[#B04E1E] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:border-[#F0B46D] dark:text-[#F0B46D] dark:hover:bg-[#F0B46D] dark:hover:text-[#1C0F08] dark:focus:ring-offset-[#0A0604]"
+                class="w-full shrink-0 rounded-xl border border-[#B04E1E] px-4 py-2 text-sm font-semibold text-[#B04E1E] transition-colors hover:bg-[#B04E1E] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#B04E1E] focus:ring-offset-2 dark:border-[#F0B46D] dark:text-[#F0B46D] dark:hover:bg-[#F0B46D] dark:hover:text-[#1C0F08] dark:focus:ring-offset-[#0A0604] sm:ml-auto sm:w-auto"
               >
                 Lihat Tampilan Antrean
               </button>
