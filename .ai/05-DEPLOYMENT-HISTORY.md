@@ -91,3 +91,5 @@
 | `d61e5c20` | 2026-05-26 | Reduced visual playlist circles on `/tampilan-antrean` while keeping 40x40 mobile tap target |
 
 | `4e18dddc` | 2026-05-26 | Enlarged service/admin typography on `/tampilan-antrean` queue detail panels |
+
+| `610e5ad2` | 2026-05-26 | Fixed login/index logo asset switching for light/dark mode |

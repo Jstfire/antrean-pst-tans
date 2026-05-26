@@ -62,8 +62,8 @@ export default function LoginPage() {
 
             {/* Logo + Org */}
             <div class="mb-6 flex items-center gap-4">
-              <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="h-16 w-auto object-contain dark:hidden" />
-              <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="hidden h-16 w-auto object-contain dark:block" />
+              <img src="/antrean_light.png" alt="Logo Sistem Antrean PST" class="h-16 w-auto object-contain dark:hidden" />
+              <img src="/antrean_dark.png" alt="Logo Sistem Antrean PST" class="hidden h-16 w-auto object-contain dark:block" />
               <div>
                 <p class="text-2xl font-bold tracking-tight text-[#1C0F08] dark:text-white">{APP_NAME}</p>
                 <p class="text-xs uppercase tracking-[0.2em] text-[#B04E1E] dark:text-[#F0B46D]/80">BPS Kabupaten Buton Selatan</p>
@@ -143,7 +143,8 @@ export default function LoginPage() {
               {/* Mobile logo */}
               <div class="mb-6 flex items-center gap-3 lg:hidden">
                 <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#C07840]/30 bg-[#1C0F08]">
-                  <img src="/antrean_dark.png" alt="Logo" class="h-6 w-auto object-contain" />
+                  <img src="/antrean_light.png" alt="Logo" class="h-6 w-auto object-contain dark:hidden" />
+                  <img src="/antrean_dark.png" alt="Logo" class="hidden h-6 w-auto object-contain dark:block" />
                 </div>
                 <div>
                   <p class="text-sm font-bold text-[#1C0F08] dark:text-white">{APP_NAME}</p>

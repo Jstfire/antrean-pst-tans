@@ -549,3 +549,12 @@ Multiple UI components in `src/components/ui/` modified for:
   - Admin name: from `text-xl` to `text-2xl sm:text-3xl` with `font-semibold`.
 - Content and colors were not changed.
 - Validation: `bunx tsc --noEmit` passed; production build/deploy passed; Cloudflare version `4e18dddc-9323-4f78-ae2e-278ca5b22596`.
+
+## 2026-05-26 — Antrean logo follows light/dark mode
+
+- User requested logo assets adapt to light/dark mode; attached/referenced `public/antrean_light.png` and `public/antrean_dark.png`.
+- Audited logo usage: login/index desktop logo was reversed (`antrean_dark` in light mode and `antrean_light` in dark mode); mobile logo did not switch with theme.
+- Updated `src/routes/index.tsx` and synced `src/routes/login.tsx` so `antrean_light.png` is visible in light mode and `antrean_dark.png` is visible in dark mode; mobile login logo now switches too.
+- Existing dashboard sidebar already used `antrean_light.png` in light mode and `antrean_dark.png` in dark mode, so no sidebar change was needed.
+- Validation: `bunx tsc --noEmit` passed; production build/deploy passed; Cloudflare version `610e5ad2-0102-439f-b5a7-d9ca6b428a35`.
+- Live browser QA on `/login`: light mode shows `/antrean_light.png`; after setting theme to dark and reloading, dark mode shows `/antrean_dark.png`.
