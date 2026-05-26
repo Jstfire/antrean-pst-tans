@@ -1,5 +1,5 @@
 import { Show, For, createSignal, createEffect, onCleanup, type Component } from 'solid-js';
-import { useLocation, useNavigate } from '@solidjs/router';
+import { useLocation } from '@solidjs/router';
 import { Menu, Bell, Moon, Sun, LogOut, User, ChevronDown } from 'lucide-solid';
 import { useAuth } from '~/lib/auth-context';
 import { useTheme } from '~/components/theme-provider';
@@ -16,7 +16,7 @@ const Topbar: Component<TopbarProps> = (props) => {
   const auth = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
-  const navigate = useNavigate();
+
   const [userMenuOpen, setUserMenuOpen] = createSignal(false);
   const [notificationMenuOpen, setNotificationMenuOpen] = createSignal(false);
   const [notifications, setNotifications] = createSignal<NotificationRow[]>([]);
@@ -103,7 +103,7 @@ const Topbar: Component<TopbarProps> = (props) => {
   };
   const openNotification = (item: NotificationRow) => {
     setNotificationMenuOpen(false);
-    navigate(notificationHref(item.type));
+    window.location.href = notificationHref(item.type);
   };
 
   return (
@@ -202,11 +202,14 @@ const Topbar: Component<TopbarProps> = (props) => {
                 <div class="max-h-80 overflow-y-auto py-2">
                   <For each={notifications().slice(0, 10)}>
                     {(item) => (
-                      <button
-                        type="button"
+                      <a
+                        href={notificationHref(item.type)}
                         role="menuitem"
-                        class="mx-2 w-[calc(100%-1rem)] rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-[#FFF4EA] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 dark:hover:bg-white/[0.07] dark:focus:ring-[#F6C39C]/30"
-                        onClick={() => openNotification(item)}
+                        class="mx-2 block w-[calc(100%-1rem)] rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-[#FFF4EA] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/30 dark:hover:bg-white/[0.07] dark:focus:ring-[#F6C39C]/30"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          openNotification(item);
+                        }}
                       >
                         <div class="flex items-start gap-2">
                           <span class={cn('mt-1 h-2 w-2 shrink-0 rounded-full', item.isRead ? 'bg-[#D9B79E]' : 'bg-[#C96B2C] dark:bg-[#F6C39C]')} />
@@ -218,7 +221,7 @@ const Topbar: Component<TopbarProps> = (props) => {
                             </p>
                           </div>
                         </div>
-                      </button>
+                      </a>
                     )}
                   </For>
                 </div>

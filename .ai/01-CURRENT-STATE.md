@@ -633,3 +633,14 @@ Multiple UI components in `src/components/ui/` modified for:
 - Synced the same change from `src/routes/index.tsx` to `src/routes/login.tsx`.
 - Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `aabcdeb6-ccf9-435b-b76d-8fe56985c0dd`.
 - Live mobile QA for `/login`: 360x800 and 390x844 both had `overflowX=0`; icon/text top delta was 3px, indicating aligned mobile CTA row.
+
+## 2026-05-26 — Mobile notification click redirect hardening
+
+- User reported notification items on phone could not be clicked and did not redirect to the intended URL.
+- Re-read `.ai`; `.ai` remained exactly 10 files and no folders.
+- Audited `src/components/layout/topbar.tsx`: notification items were `<button>` elements using Solid router `navigate(...)` only.
+- Changed notification items to real anchors with `href={notificationHref(item.type)}` so mobile/touch browsers have a native navigation target.
+- Kept the click handler to close the menu, but switched redirect to `window.location.href = notificationHref(item.type)` for a full reliable redirect on mobile.
+- Removed now-unused `useNavigate` import/variable.
+- Validation: `bunx tsc --noEmit` passed; strict eslint passed; production build/deploy passed; Cloudflare version `13d1912f-f8f0-4820-af76-7ce71b6a0ab6`.
+- Note: live authenticated touch QA could not be performed from the automation context without a real session, but the deployed markup now has native anchor href fallback plus explicit window redirect.
