@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
-import { Info, Shield, UserCog } from 'lucide-solid';
+import { Info, Plus, Shield, UserCog } from 'lucide-solid';
 import type { ColumnDef } from '@tanstack/solid-table';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
@@ -42,6 +42,7 @@ const UsersPage: Component = () => {
   const [initialLoadDone, setInitialLoadDone] = createSignal(false);
   const [infoTarget, setInfoTarget] = createSignal<UserRoleRow | null>(null);
   const [editTarget, setEditTarget] = createSignal<UserRoleRow | null>(null);
+  const [showAddModal, setShowAddModal] = createSignal(false);
 
   const withTimeout = async <T,>(promise: Promise<T>, message: string, timeoutMs = 12000): Promise<T> => {
     let timer: number | undefined;
@@ -124,6 +125,19 @@ const UsersPage: Component = () => {
     label: role.description ? `${role.name} — ${role.description}` : role.name,
   })));
 
+  const openAddModal = () => {
+    setEditTarget(null);
+    setNewUsername('');
+    setSelectedRoles(['ADMIN']);
+    setShowAddModal(true);
+  };
+
+  const closeAddModal = () => {
+    setShowAddModal(false);
+    setNewUsername('');
+    setSelectedRoles(['ADMIN']);
+  };
+
   const saveAccess = async (): Promise<boolean> => {
     const username = newUsername().trim();
     if (!username) return false;
@@ -138,6 +152,7 @@ const UsersPage: Component = () => {
     }
 
     showToast('Akses pengguna berhasil disimpan', 'success');
+    if (!editTarget()) setShowAddModal(false);
     setNewUsername('');
     setSelectedRoles(['ADMIN']);
     void loadUsers();
@@ -260,47 +275,18 @@ const UsersPage: Component = () => {
         }
       >
         <div class="rounded-[1.4rem] border border-white/70 bg-white/78 p-5 text-card-foreground shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
-          <div class="mb-3 flex items-center gap-2">
-            <Shield class="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            <h3 class="text-base font-medium text-foreground">Tambah Akses Pengguna</h3>
-          </div>
-
-          <div class="space-y-4">
-            <div>
-              <label for="admin-access-username" class="mb-1 block text-sm font-medium text-foreground">Username</label>
-              <input
-                id="admin-access-username"
-                value={newUsername()}
-                onInput={(event) => setNewUsername(event.currentTarget.value)}
-                placeholder="Masukkan username"
-                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-1"
-              />
+          <div class="mb-4 grid gap-3 sm:flex sm:items-center sm:justify-between">
+            <div class="flex items-center gap-2">
+              <UserCog class="h-5 w-5 text-orange-600 dark:text-orange-400" />
+              <div>
+                <h3 class="text-base font-medium text-foreground">Daftar Akses Pengguna</h3>
+                <p class="mt-1 text-xs text-muted-foreground">Tambah akses baru lewat modal agar tabel tetap fokus dan rapi.</p>
+              </div>
             </div>
-
-            <div>
-              <Select
-                label="Role Akses"
-                options={roleSelectOptions()}
-                value={selectedRoles()[0] ?? ''}
-                onChange={(value) => selectRole(value as Role)}
-                placeholder="Pilih role akses"
-                ariaLabel="Pilih role akses pengguna"
-                class="min-h-11 rounded-[0.9rem] border-[#EBC7A8]/80 bg-white/72 shadow-[0_12px_32px_-26px_rgba(92,44,12,0.7)] backdrop-blur dark:border-white/10 dark:bg-white/[0.06]"
-              />
-            </div>
-
-            <div class="flex justify-end">
-              <Button class="w-full sm:w-auto" onClick={saveAccess} disabled={submitting() || !newUsername().trim()}>
-                {submitting() ? 'Menyimpan...' : 'Simpan Akses'}
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div class="rounded-[1.4rem] border border-white/70 bg-white/78 p-5 text-card-foreground shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
-          <div class="mb-3 flex items-center gap-2">
-            <UserCog class="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            <h3 class="text-base font-medium text-foreground">Daftar Akses Pengguna</h3>
+            <Button class="w-full gap-2 sm:w-auto" onClick={openAddModal}>
+              <Plus class="h-4 w-4" />
+              Tambah Akses
+            </Button>
           </div>
 
           <DataTable
@@ -315,6 +301,52 @@ const UsersPage: Component = () => {
             searchPlaceholder="Cari username atau nama pegawai..."
             emptyMessage="Belum ada data akses admin saat ini."
           />
+        </div>
+      </Show>
+
+      <Show when={showAddModal()}>
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/70 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Tambah akses pengguna">
+          <div class="w-full max-w-lg rounded-[1.35rem] border border-[#EED5C2] bg-[#FFFCF8] p-5 text-[#2C1B12] shadow-[0_22px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611] dark:text-[#FFF1E6]">
+            <div class="mb-4 flex items-start gap-3">
+              <div class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#FFE1C8] text-[#B85620] dark:bg-[#392319] dark:text-[#F6C39C]">
+                <Plus class="h-5 w-5" />
+              </div>
+              <div>
+                <h3 class="text-base font-semibold text-[#2C1B12] dark:text-[#FFF1E6]">Tambah Akses Pengguna</h3>
+                <p class="mt-1 text-sm text-[#765541] dark:text-[#D9B79E]">Masukkan username akun induk dan pilih satu role aktif.</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label for="admin-access-username" class="mb-1 block text-sm font-medium text-[#2C1B12] dark:text-[#FFF1E6]">Username</label>
+                <input
+                  id="admin-access-username"
+                  value={newUsername()}
+                  onInput={(event) => setNewUsername(event.currentTarget.value)}
+                  placeholder="Masukkan username"
+                  class="w-full rounded-[0.9rem] border border-[#EBC7A8]/80 bg-white/72 px-3 py-2.5 text-sm text-[#2C1B12] shadow-[0_12px_32px_-26px_rgba(92,44,12,0.7)] outline-none placeholder:text-[#A0806A] focus:ring-2 focus:ring-[#C96B2C]/35 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#FFF1E6] dark:placeholder:text-[#B08E78]"
+                />
+              </div>
+              <Select
+                label="Role Akses"
+                options={roleSelectOptions()}
+                value={selectedRoles()[0] ?? ''}
+                onChange={(value) => selectRole(value as Role)}
+                placeholder="Pilih role akses"
+                ariaLabel="Pilih role akses pengguna"
+                class="min-h-11 rounded-[0.9rem] border-[#EBC7A8]/80 bg-white/72 shadow-[0_12px_32px_-26px_rgba(92,44,12,0.7)] backdrop-blur dark:border-white/10 dark:bg-white/[0.06]"
+              />
+            </div>
+
+            <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" class="min-h-10 w-full sm:w-auto" onClick={closeAddModal}>Batal</Button>
+              <Button class="min-h-10 w-full gap-1.5 sm:w-auto" disabled={submitting() || !newUsername().trim()} onClick={saveAccess}>
+                <Shield class="h-4 w-4" />
+                {submitting() ? 'Menyimpan...' : 'Simpan Akses'}
+              </Button>
+            </div>
+          </div>
         </div>
       </Show>
 

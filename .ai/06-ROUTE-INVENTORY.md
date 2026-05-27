@@ -312,3 +312,18 @@ Legacy English route files were removed after user clarified they must not remai
   - Production deploy version: `bcdbd276-5ce8-43c1-93a0-8521ceb6a58a`.
   - Live mobile QA on `/dashboard/kelola-akses` confirmed 0 radio inputs, add dropdown width 300px, edit dialog dropdown width 316px, and no horizontal overflow.
   - Vision QA on `/tmp/role-dropdown-add-mobile.png` confirmed `Role Akses` is a themed dropdown, not radio cards, and matches the warm UI.
+
+## 2026-05-27 — Kelola Akses add-user modal
+
+- User requested `Tambah Akses Pengguna` no longer appear as an inline form; it should be opened from a `Tambah Akses` button and rendered in a modal.
+- Patched `src/routes/dashboard/kelola-akses.tsx`:
+  - Removed the inline add-access form card.
+  - Added a full-width mobile / auto desktop `Tambah Akses` button in the `Daftar Akses Pengguna` card header.
+  - Added `showAddModal`, `openAddModal`, and `closeAddModal` state flow.
+  - Added a themed warm/glass modal containing username input, role dropdown, `Batal`, and `Simpan Akses` buttons.
+  - Add modal resets username and selected role on open/close and closes after successful add save.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Production deploy version: `1b788a46-0f9e-433a-bbc1-ab7843e30cd0`.
+  - Live mobile browser QA on `/dashboard/kelola-akses` confirmed no inline `admin-access-username` input before opening the modal, one `Tambah Akses` button at 300px width, one dialog after click, one modal input, role dropdown at 316px, and `Batal`/`Simpan Akses` buttons at 316px.
+  - Vision QA on `/tmp/add-access-modal-mobile.png` confirmed the modal matches the warm UI and the old inline add form is not visible behind the modal.
