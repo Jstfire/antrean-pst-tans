@@ -833,3 +833,23 @@ Video behavior check:
   - Mobile QA confirmed no horizontal overflow (`bodyWidth == htmlWidth == 390`) and controls are full-width where expected: dashboard/antrean hero controls 282px, semua-antrean filter controls 332px, kelola-akses table controls 300px.
   - Desktop QA confirmed no horizontal overflow (`bodyWidth == htmlWidth == 1366`) and all checked controls remain within viewport; previously off-screen page-size dropdown in `Semua Antrean` now ends at x=1303 within viewport.
   - Vision QA on `/tmp/toolbar-mobile-antrean.png` confirmed `Manajemen Antrean` dropdowns and refresh button are cleanly grouped inside a themed warm/glass control well without colliding with text.
+
+## 2026-05-27 — Autonomous UI audit: Manajemen Antrean status tabs
+
+- User requested autonomous/continuous follow-up and mandated `.ai` tracking with <=10 files and no subfolders.
+- Re-read and summarized all `.ai` files first; folder already contains exactly 10 markdown files and no subfolders, so no compaction was required.
+- Autonomous audit finding: after dashboard toolbar/dropdown unification, the `Manajemen Antrean` status tab strip still used the older default grey `rounded-md bg-muted` segmented-control style and did not fully match the warm/glass visual language.
+- Patched `src/routes/dashboard/antrean.tsx`:
+  - Replaced the status tab strip with a warm/glass grid container using peach border, translucent cream surface, rounded 1rem corners, blur, and soft warm shadow.
+  - Active status tab now uses the same orange gradient accent as primary dashboard CTAs.
+  - Inactive tabs now use warm brown text and warm hover surface.
+  - Converted the tab layout to `grid-cols-4` on mobile so all statuses are visible at once without partial clipping.
+  - Shortened the canceled status label from `Dibatalkan` to `Batal` while preserving the full title/copy `Antrean Dibatalkan` in the content card.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Production build passed after clearing stale build processes.
+  - Deploy version: `a671c373-5fe9-489c-96d9-c54db6cf88fe`.
+  - Live browser QA on 390x844 mobile confirmed no horizontal overflow (`bodyWidth == htmlWidth == 390`).
+  - Tab geometry: `Menunggu`, `Sedang Dilayani`, `Selesai`, and `Batal` all render at 80px width with right edge <=361px.
+  - Vision QA on `/tmp/antrean-tabs-mobile-grid.png` confirmed all four tabs are fully visible, evenly distributed, not clipped, and visually aligned with the warm/glass theme.
+- Operational note: two earlier deploy/build attempts timed out or were killed because stale `bun run build` / `vinxi build` subprocesses were still running. After killing stale processes and rebuilding from clean `.vinxi/.output`, build and deploy completed normally.

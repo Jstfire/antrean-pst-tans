@@ -15,7 +15,7 @@ const STATUSES: Array<{ value: QueueStatus; label: string; title: string; descri
   { value: 'WAITING', label: 'Menunggu', title: 'Antrean Menunggu', description: 'Daftar pengunjung yang sedang menunggu untuk dilayani.', empty: 'Tidak ada antrean menunggu.' },
   { value: 'SERVING', label: 'Sedang Dilayani', title: 'Antrean Sedang Dilayani', description: 'Daftar pengunjung yang sedang dalam proses pelayanan.', empty: 'Tidak ada antrean yang sedang dilayani.' },
   { value: 'COMPLETED', label: 'Selesai', title: 'Antrean Selesai', description: 'Daftar pengunjung yang telah selesai dilayani.', empty: 'Tidak ada antrean yang telah selesai.' },
-  { value: 'CANCELED', label: 'Dibatalkan', title: 'Antrean Dibatalkan', description: 'Daftar pengunjung yang antreannya dibatalkan.', empty: 'Tidak ada antrean yang dibatalkan.' },
+  { value: 'CANCELED', label: 'Batal', title: 'Antrean Dibatalkan', description: 'Daftar pengunjung yang antreannya dibatalkan.', empty: 'Tidak ada antrean yang dibatalkan.' },
 ];
 
 function formatQueueTime(iso: string) {
@@ -273,9 +273,9 @@ export default function QueuePage() {
         </section>
 
         <div>
-          <div class="inline-flex h-auto w-full items-center justify-start gap-1 overflow-x-auto rounded-md bg-muted p-1 sm:h-8 sm:justify-center">
+          <div class="grid w-full grid-cols-4 gap-1 rounded-[1rem] border border-[#EBC7A8]/80 bg-white/62 p-1 shadow-[0_12px_32px_-28px_rgba(92,44,12,0.7)] backdrop-blur dark:border-white/10 dark:bg-white/[0.06]">
             <For each={STATUSES}>{(status) => (
-              <button type="button" onClick={() => changeTab(status.value)} class={`inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-transparent px-3 py-1 text-sm font-medium whitespace-nowrap transition-colors sm:h-[calc(100%-1px)] sm:flex-1 sm:px-2 ${activeTab() === status.value ? 'bg-background text-foreground shadow-sm border-input' : 'text-muted-foreground hover:bg-background/70'}`}>{status.label}</button>
+              <button type="button" onClick={() => changeTab(status.value)} class={`inline-flex min-h-9 min-w-0 items-center justify-center rounded-[0.8rem] border border-transparent px-1 py-1 text-[0.68rem] font-semibold leading-tight transition-colors min-[420px]:text-xs sm:px-2 sm:text-sm ${activeTab() === status.value ? 'border-[#D97933]/35 bg-gradient-to-r from-[#E78A42] to-[#B8551F] text-white shadow-[0_12px_28px_-20px_rgba(184,85,31,0.85)]' : 'text-[#765541] hover:bg-[#FFF0E2] dark:text-[#D9B79E] dark:hover:bg-white/[0.08]'}`}>{status.label}</button>
             )}</For>
           </div>
 
