@@ -296,3 +296,19 @@ Legacy English route files were removed after user clarified they must not remai
   - Live mobile browser QA at 390x844 covered `/dashboard`, `/dashboard/antrean`, `/dashboard/semua-antrean`, `/dashboard/kelola-akses`, and `/dashboard/analisis`.
   - QA confirmed `bodyWidth == htmlWidth == 390` on all checked pages; dashboard/antrean hero controls now render at 300px wide inside their 300px content column, and semua-antrean/data-table controls render at 332px inside their card.
   - Vision QA on `/tmp/mobile-final2-_dashboard.png` confirmed dropdowns and `Perbarui Data` are full-width within the hero and cards now share cohesive warm/glass styling.
+
+## 2026-05-26 — Kelola Akses role picker dropdown
+
+- User requested the Kelola Akses role picker use a dropdown instead of radio buttons/cards, while preserving the warm/glass UI theme.
+- Patched `src/routes/dashboard/kelola-akses.tsx`:
+  - Add form `Role Akses` now uses shared `Select` component.
+  - Edit-role dialog `Role Akses` now uses shared `Select` component.
+  - Role labels include the role name and description, e.g. `Admin — Akses operasional aplikasi tanpa kelola akses global`.
+  - Removed the visible radio-card role picker UI from both add and edit flows.
+- The shared `Select` already carries the latest full-width responsive/mobile improvements and warm orange focus ring.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Source grep confirmed no `type="radio"`, `radiogroup`, `new-role-access`, or `edit-role-access` remains in `kelola-akses.tsx`.
+  - Production deploy version: `bcdbd276-5ce8-43c1-93a0-8521ceb6a58a`.
+  - Live mobile QA on `/dashboard/kelola-akses` confirmed 0 radio inputs, add dropdown width 300px, edit dialog dropdown width 316px, and no horizontal overflow.
+  - Vision QA on `/tmp/role-dropdown-add-mobile.png` confirmed `Role Akses` is a themed dropdown, not radio cards, and matches the warm UI.

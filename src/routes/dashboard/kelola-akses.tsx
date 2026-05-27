@@ -5,6 +5,7 @@ import type { ColumnDef } from '@tanstack/solid-table';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
 import { DataTable } from '~/components/ui/data-table';
+import { Select } from '~/components/ui/select';
 import { useAuth } from '~/lib/auth-context';
 import { getUsers, getAvailableRolesProxy, updateRoleAccessProxy, type EmployeeInfo } from '~/server/api/users';
 import type { Role } from '~/lib/auth';
@@ -118,6 +119,10 @@ const UsersPage: Component = () => {
   };
 
   const selectRole = (role: Role) => setSelectedRoles([role]);
+  const roleSelectOptions = createMemo(() => availableRoles().map((role) => ({
+    value: role.code,
+    label: role.description ? `${role.name} — ${role.description}` : role.name,
+  })));
 
   const saveAccess = async (): Promise<boolean> => {
     const username = newUsername().trim();
@@ -273,33 +278,15 @@ const UsersPage: Component = () => {
             </div>
 
             <div>
-              <div id="role-access-label" class="mb-2 block text-sm font-medium text-foreground">Role Akses</div>
-              <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="role-access-label">
-                <For each={availableRoles() ?? []}>
-                  {(role) => {
-                    const checked = () => selectedRoles().includes(role.code);
-                    return (
-                      <label class="group flex cursor-pointer items-start gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] transition-all hover:border-[#D9874A]/70 hover:bg-[#FFF4EA]/80 dark:border-white/10 dark:bg-white/[0.045] dark:hover:border-[#F6C39C]/45 dark:hover:bg-white/[0.075]">
-                        <input
-                          type="radio"
-                          name="new-role-access"
-                          aria-labelledby={`role-${role.code}-name`}
-                          checked={checked()}
-                          onChange={() => selectRole(role.code)}
-                          class="peer sr-only"
-                        />
-                        <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#D8A37A]/80 bg-[#FFF8F0] shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.06] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:bg-white/[0.08]">
-                          <span class="h-2.5 w-2.5 rounded-full bg-transparent transition-all peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]" />
-                        </span>
-                        <div>
-                          <div id={`role-${role.code}-name`} class="text-sm font-semibold text-foreground">{role.name}</div>
-                          <div class="text-xs text-muted-foreground">{role.description}</div>
-                        </div>
-                      </label>
-                    );
-                  }}
-                </For>
-              </div>
+              <Select
+                label="Role Akses"
+                options={roleSelectOptions()}
+                value={selectedRoles()[0] ?? ''}
+                onChange={(value) => selectRole(value as Role)}
+                placeholder="Pilih role akses"
+                ariaLabel="Pilih role akses pengguna"
+                class="min-h-11 rounded-[0.9rem] border-[#EBC7A8]/80 bg-white/72 shadow-[0_12px_32px_-26px_rgba(92,44,12,0.7)] backdrop-blur dark:border-white/10 dark:bg-white/[0.06]"
+              />
             </div>
 
             <div class="flex justify-end">
@@ -407,33 +394,15 @@ const UsersPage: Component = () => {
                 <p class="break-words"><span class="font-medium text-foreground">Nama: </span>{employeeName(target()) ?? employeeFallback}</p>
               </div>
               <div class="mt-4">
-                <div id="edit-role-access-label" class="mb-2 block text-sm font-medium text-[#2C1B12] dark:text-[#FFF1E6]">Role Akses</div>
-                <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="edit-role-access-label">
-                  <For each={availableRoles() ?? []}>
-                    {(role) => {
-                      const checked = () => selectedRoles().includes(role.code);
-                      return (
-                        <label class="group flex cursor-pointer items-start gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/82 p-3 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] transition-all hover:border-[#D9874A]/70 hover:bg-[#FFF4EA] dark:border-white/10 dark:bg-white/[0.06] dark:hover:border-[#F6C39C]/45 dark:hover:bg-white/[0.09]">
-                          <input
-                            type="radio"
-                            name="edit-role-access"
-                            aria-labelledby={`edit-role-${role.code}-name`}
-                            checked={checked()}
-                            onChange={() => selectRole(role.code)}
-                            class="peer sr-only"
-                          />
-                          <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#D8A37A]/80 bg-[#FFF8F0] shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.08] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:bg-white/[0.08]">
-                            <span class="h-2.5 w-2.5 rounded-full bg-transparent transition-all peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]" />
-                          </span>
-                          <div>
-                            <div id={`edit-role-${role.code}-name`} class="text-sm font-semibold text-[#2C1B12] dark:text-[#FFF1E6]">{role.name}</div>
-                            <div class="text-xs text-[#765541] dark:text-[#D9B79E]">{role.description}</div>
-                          </div>
-                        </label>
-                      );
-                    }}
-                  </For>
-                </div>
+                <Select
+                  label="Role Akses"
+                  options={roleSelectOptions()}
+                  value={selectedRoles()[0] ?? ''}
+                  onChange={(value) => selectRole(value as Role)}
+                  placeholder="Pilih role akses"
+                  ariaLabel="Pilih role akses pengguna"
+                  class="min-h-11 rounded-[0.9rem] border-[#EBC7A8]/80 bg-white/82 shadow-[0_12px_32px_-26px_rgba(92,44,12,0.7)] backdrop-blur dark:border-white/10 dark:bg-white/[0.06]"
+                />
               </div>
               <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" class="min-h-10" onClick={closeRoleEditor}>Batal</Button>
