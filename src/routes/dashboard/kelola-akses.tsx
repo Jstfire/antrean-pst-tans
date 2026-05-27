@@ -117,18 +117,14 @@ const UsersPage: Component = () => {
     toastTimer = window.setTimeout(() => setToast(null), 3000);
   };
 
-  const toggleRole = (role: Role) => {
-    setSelectedRoles((current) =>
-      current.includes(role) ? current.filter((item) => item !== role) : [...current, role]
-    );
-  };
+  const selectRole = (role: Role) => setSelectedRoles([role]);
 
   const saveAccess = async (): Promise<boolean> => {
     const username = newUsername().trim();
     if (!username) return false;
 
     setSubmitting(true);
-    const result = await updateRoleAccessProxy(username, selectedRoles());
+    const result = await updateRoleAccessProxy(username, selectedRoles(), Boolean(editTarget()));
     setSubmitting(false);
 
     if (!result.success) {
@@ -243,7 +239,7 @@ const UsersPage: Component = () => {
         <p class="mb-3 inline-flex rounded-full border border-[#F0C6A4] bg-white/62 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A4E1E] backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-[#F6C39C]">Access Control</p>
         <h2 class="text-[2.25rem] font-semibold leading-none tracking-[-0.06em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Kelola Akses</h2>
         <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">
-          Kelola akses pengguna sistem berdasarkan username akun induk. Nama pegawai ditampilkan dari relasi resmi akun pengguna ke mst_pegawai.
+          Kelola akses pengguna sistem berdasarkan username akun induk. Setiap user hanya boleh memiliki satu role aktif.
         </p>
       </section>
 
@@ -261,7 +257,7 @@ const UsersPage: Component = () => {
         <div class="rounded-[1.4rem] border border-white/70 bg-white/78 p-5 text-card-foreground shadow-[0_20px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055]">
           <div class="mb-3 flex items-center gap-2">
             <Shield class="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            <h3 class="text-base font-medium text-foreground">Tambah / Ubah Akses Pengguna</h3>
+            <h3 class="text-base font-medium text-foreground">Tambah Akses Pengguna</h3>
           </div>
 
           <div class="space-y-4">
@@ -278,17 +274,18 @@ const UsersPage: Component = () => {
 
             <div>
               <div id="role-access-label" class="mb-2 block text-sm font-medium text-foreground">Role Akses</div>
-              <div class="grid gap-3 sm:grid-cols-2" role="group" aria-labelledby="role-access-label">
+              <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="role-access-label">
                 <For each={availableRoles() ?? []}>
                   {(role) => {
                     const checked = () => selectedRoles().includes(role.code);
                     return (
                       <label class="group flex cursor-pointer items-start gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] transition-all hover:border-[#D9874A]/70 hover:bg-[#FFF4EA]/80 dark:border-white/10 dark:bg-white/[0.045] dark:hover:border-[#F6C39C]/45 dark:hover:bg-white/[0.075]">
                         <input
-                          type="checkbox"
+                          type="radio"
+                          name="new-role-access"
                           aria-labelledby={`role-${role.code}-name`}
                           checked={checked()}
-                          onChange={() => toggleRole(role.code)}
+                          onChange={() => selectRole(role.code)}
                           class="peer sr-only"
                         />
                         <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[0.45rem] border border-[#D8A37A]/80 bg-[#FFF8F0] text-transparent shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.06] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]">
@@ -404,24 +401,25 @@ const UsersPage: Component = () => {
           <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#1B130D]/70 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Ubah role admin">
             <div class="w-full max-w-lg rounded-[1.35rem] border border-[#EED5C2] bg-[#FFFCF8] p-5 text-[#2C1B12] shadow-[0_22px_60px_-32px_rgba(36,24,16,0.72)] backdrop-blur-xl dark:border-white/10 dark:bg-[#1F1611] dark:text-[#FFF1E6]">
               <h3 class="text-base font-semibold text-[#2C1B12] dark:text-[#FFF1E6]">Ubah Role Pengguna</h3>
-              <p class="mt-2 text-sm text-[#765541] dark:text-[#D9B79E]">Pilih role yang aktif untuk pengguna ini. Tombol hapus akses dihilangkan agar perubahan role lebih aman.</p>
+              <p class="mt-2 text-sm text-[#765541] dark:text-[#D9B79E]">Pilih satu role aktif untuk pengguna ini. User tidak bisa memiliki lebih dari satu role.</p>
               <div class="mt-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/72 p-3 text-sm text-[#765541] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#D9B79E]">
                 <p><span class="font-medium text-foreground">Username: </span>{target().username}</p>
                 <p class="break-words"><span class="font-medium text-foreground">Nama: </span>{employeeName(target()) ?? employeeFallback}</p>
               </div>
               <div class="mt-4">
                 <div id="edit-role-access-label" class="mb-2 block text-sm font-medium text-[#2C1B12] dark:text-[#FFF1E6]">Role Akses</div>
-                <div class="grid gap-3 sm:grid-cols-2" role="group" aria-labelledby="edit-role-access-label">
+                <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="edit-role-access-label">
                   <For each={availableRoles() ?? []}>
                     {(role) => {
                       const checked = () => selectedRoles().includes(role.code);
                       return (
                         <label class="group flex cursor-pointer items-start gap-3 rounded-[1rem] border border-[#EBC7A8]/70 bg-white/82 p-3 shadow-[0_10px_32px_-28px_rgba(92,44,12,0.65)] transition-all hover:border-[#D9874A]/70 hover:bg-[#FFF4EA] dark:border-white/10 dark:bg-white/[0.06] dark:hover:border-[#F6C39C]/45 dark:hover:bg-white/[0.09]">
                           <input
-                            type="checkbox"
+                            type="radio"
+                            name="edit-role-access"
                             aria-labelledby={`edit-role-${role.code}-name`}
                             checked={checked()}
-                            onChange={() => toggleRole(role.code)}
+                            onChange={() => selectRole(role.code)}
                             class="peer sr-only"
                           />
                           <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[0.45rem] border border-[#D8A37A]/80 bg-[#FFF8F0] text-transparent shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.08] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]">

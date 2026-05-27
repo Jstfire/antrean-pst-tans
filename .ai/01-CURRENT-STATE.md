@@ -837,3 +837,20 @@ Multiple UI components in `src/components/ui/` modified for:
   - Production deploy version: `13a84e0b-58a5-4b39-be55-c0e84e8097c5`.
   - Live browser QA opened `/form-pengunjung/lacak?id=HDys5BuUG-TegKkN` and confirmed SKD text/button show 2026 and no 2025 text remains.
   - Desktop screenshot/vision QA confirmed the “Nomor Antrean Anda” card has comfortable spacing and SKD section shows 2026.
+
+## 2026-05-26 — Kelola Akses single-role enforcement
+
+- User requested Kelola Akses no longer use checkboxes because one user can only have one role.
+- Patched UI `src/routes/dashboard/kelola-akses.tsx`:
+  - Replaced checkbox role pickers with radio inputs for both add and edit flows.
+  - Copy now states every user may only have one active role.
+  - Add form title changed to `Tambah Akses Pengguna` so edits happen from table action `Ubah Role`.
+- Patched API `src/server/api/role-access.ts`:
+  - `updateRoleAccess(username, roles, allowExisting = true)` now only accepts first selected role.
+  - Add flow passes `allowExisting=false`, checks existing `UserRoleAccess` row by username, and rejects duplicates with `Username sudah memiliki akses. Gunakan tombol Ubah Role pada tabel.`
+  - Edit flow still replaces all previous mappings with a single new role row.
+  - Existing-row lookup uses `select=username` because `UserRoleAccess` has no `id` column.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Production deploy version: `3e369440-203d-45b3-a438-e895702551bd`.
+  - Live browser QA logged in as `m.mahbubbillah`, opened `/dashboard/kelola-akses`, confirmed 3 radio inputs and 0 checkbox inputs, and duplicate add of existing username was rejected with the expected message.

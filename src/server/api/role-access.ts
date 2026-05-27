@@ -152,7 +152,8 @@ export async function getRoleAccessByUsername(username: string): Promise<ApiResp
 
 export async function updateRoleAccess(
   username: string,
-  roles: Role[]
+  roles: Role[],
+  allowExisting = true
 ): Promise<ApiResponse<{ username: string; roles: Role[] }>> {
   const authError = await requireSuperAdmin();
   if (authError) return authError;
@@ -168,10 +169,25 @@ export async function updateRoleAccess(
   const supabaseUrl = getAppSupabaseUrlFromEnv(env);
   const headers = appRestHeaders();
 
-  const uniqueRoles = Array.from(new Set(roles));
+  const selectedRole = roles[0];
+  if (!selectedRole) {
+    return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Role wajib dipilih');
+  }
+
+  const existingRes = await fetch(
+    `${supabaseUrl}/rest/v1/UserRoleAccess?select=username&username=eq.${encodeURIComponent(normalized)}&limit=1`,
+    { headers }
+  );
+  if (!existingRes.ok) {
+    return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal memeriksa akses pengguna');
+  }
+  const existingRows = (await existingRes.json()) as Array<{ username: string }>;
+  if (!allowExisting && existingRows.length > 0) {
+    return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Username sudah memiliki akses. Gunakan tombol Ubah Role pada tabel.');
+  }
 
   // Get role IDs by code
-  const codesQuery = uniqueRoles.length > 0 ? uniqueRoles.map((c) => `code.eq.${c}`).join(',') : 'code.eq.ADMIN';
+  const codesQuery = `code.eq.${selectedRole}`;
   const availRes = await fetch(
     `${supabaseUrl}/rest/v1/AppRole?select=id,code&or=(${codesQuery})`,
     { headers }
@@ -180,6 +196,10 @@ export async function updateRoleAccess(
     return createApiError(ERROR_CODES.INTERNAL_ERROR, 'Gagal mengambil data peran');
   }
   const available = (await availRes.json()) as Array<{ id: string; code: Role }>;
+  const role = available[0];
+  if (!role) {
+    return createApiError(ERROR_CODES.VALIDATION_ERROR, 'Role tidak valid');
+  }
 
   // Delete existing
   await fetch(`${supabaseUrl}/rest/v1/UserRoleAccess?username=eq.${encodeURIComponent(normalized)}`, {
@@ -187,20 +207,16 @@ export async function updateRoleAccess(
     headers,
   });
 
-  // Insert new
-  if (available.length > 0 && uniqueRoles.length > 0) {
-    await fetch(`${supabaseUrl}/rest/v1/UserRoleAccess`, {
-      method: 'POST',
-      headers: { ...headers, Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify(
-        available.map((role) => ({
-          username: normalized,
-          roleId: role.id,
-          updatedAt: new Date().toISOString(),
-        }))
-      ),
-    });
-  }
+  // Insert the single active role for this username.
+  await fetch(`${supabaseUrl}/rest/v1/UserRoleAccess`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      username: normalized,
+      roleId: role.id,
+      updatedAt: new Date().toISOString(),
+    }),
+  });
 
-  return createApiSuccess({ username: normalized, roles: uniqueRoles });
+  return createApiSuccess({ username: normalized, roles: [role.code] });
 }

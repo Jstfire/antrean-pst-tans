@@ -169,3 +169,20 @@
   - Observed `_server` responses HTTP 200.
   - Confirmed no `Gagal menyimpan`, no `UPDATE requires`, and no `PGRST205` appeared.
   - Confirmed the input value remained `2026` and previews showed SKD 2026.
+
+## 2026-05-26 — Kelola Akses single-role enforcement
+
+- User requested Kelola Akses no longer use checkboxes because one user can only have one role.
+- Patched UI `src/routes/dashboard/kelola-akses.tsx`:
+  - Replaced checkbox role pickers with radio inputs for both add and edit flows.
+  - Copy now states every user may only have one active role.
+  - Add form title changed to `Tambah Akses Pengguna` so edits happen from table action `Ubah Role`.
+- Patched API `src/server/api/role-access.ts`:
+  - `updateRoleAccess(username, roles, allowExisting = true)` now only accepts first selected role.
+  - Add flow passes `allowExisting=false`, checks existing `UserRoleAccess` row by username, and rejects duplicates with `Username sudah memiliki akses. Gunakan tombol Ubah Role pada tabel.`
+  - Edit flow still replaces all previous mappings with a single new role row.
+  - Existing-row lookup uses `select=username` because `UserRoleAccess` has no `id` column.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Production deploy version: `3e369440-203d-45b3-a438-e895702551bd`.
+  - Live browser QA logged in as `m.mahbubbillah`, opened `/dashboard/kelola-akses`, confirmed 3 radio inputs and 0 checkbox inputs, and duplicate add of existing username was rejected with the expected message.
