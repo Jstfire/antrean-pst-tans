@@ -201,14 +201,14 @@ export default function AllQueuesPage() {
                   id="all-queues-search"
                   type="text"
                   placeholder="Cari nama, nomor antrean, atau layanan..."
-                  class="w-full rounded-md border border-input bg-background px-3 py-2 pl-9 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+                  class="min-h-11 w-full rounded-[0.95rem] border border-[#EBC7A8]/80 bg-white/74 px-3.5 py-2.5 pl-9 text-sm font-medium text-[#2C1B12] shadow-[0_12px_32px_-28px_rgba(92,44,12,0.7)] outline-none backdrop-blur placeholder:text-[#A0806A] focus:border-[#D9874A] focus:ring-2 focus:ring-[#C96B2C]/35 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#FFF1E6] dark:placeholder:text-[#B08E78]"
                   value={searchTerm()}
                   onInput={(e) => { setSearchTerm(e.currentTarget.value); setCurrentPage(1); }}
                 />
                 <svg class="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               </div>
               <div class="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:justify-end">
-                <button type="button" disabled={loading()} onClick={handleRefresh} class="h-9 w-full shrink-0 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60 sm:w-auto">
+                <button type="button" disabled={loading()} onClick={handleRefresh} class="min-h-11 w-full shrink-0 rounded-[0.95rem] bg-gradient-to-r from-[#E78A42] to-[#B8551F] px-3.5 text-sm font-semibold text-white shadow-[0_16px_34px_-22px_rgba(184,85,31,0.85)] transition hover:from-[#D97832] hover:to-[#A94718] disabled:opacity-60 sm:w-auto">
                   {loading() ? 'Memperbarui...' : 'Perbarui Data'}
                 </button>
                 <p class="text-[0.8125rem] leading-relaxed text-muted-foreground sm:max-w-[260px]">
@@ -216,7 +216,7 @@ export default function AllQueuesPage() {
                 </p>
               </div>
             </div>
-            <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div class="flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center xl:justify-between">
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Periode</p>
                 <Select options={DATE_RANGE_OPTIONS} value={periodFilter()} onChange={(v) => { setPeriodFilter(v as PeriodKey); setCurrentPage(1); }} class="w-full sm:w-[160px]" />
@@ -225,9 +225,9 @@ export default function AllQueuesPage() {
               <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <p class="text-[0.78rem] font-medium text-muted-foreground">Status</p>
                 <div class="w-full overflow-x-auto pb-1 sm:w-auto">
-                  <div class="flex w-max min-w-full gap-1 rounded-lg border border-input bg-background p-1 sm:min-w-0 sm:flex-wrap">
+                  <div class="flex w-max min-w-full gap-1 rounded-[1rem] border border-[#EBC7A8]/80 bg-white/62 p-1 shadow-[0_12px_32px_-28px_rgba(92,44,12,0.7)] backdrop-blur sm:min-w-0 sm:flex-wrap dark:border-white/10 dark:bg-white/[0.06]">
                     <For each={(['ALL','WAITING','SERVING','COMPLETED','CANCELED'] as const)}>{(value) => (
-                      <button type="button" onClick={() => { setStatusFilter(value); setCurrentPage(1); }} class={`shrink-0 rounded-md px-3 py-2 text-sm whitespace-nowrap ${statusFilter() === value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}>
+                      <button type="button" onClick={() => { setStatusFilter(value); setCurrentPage(1); }} class={`shrink-0 rounded-[0.8rem] px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${statusFilter() === value ? 'bg-gradient-to-r from-[#E78A42] to-[#B8551F] text-white shadow-[0_12px_24px_-18px_rgba(184,85,31,0.8)]' : 'text-[#765541] hover:bg-[#FFF0E2] dark:text-[#D9B79E] dark:hover:bg-white/[0.08]'}`}>
                         {value === 'ALL' ? 'Semua Status' : value === 'WAITING' ? 'Menunggu' : value === 'SERVING' ? 'Sedang Dilayani' : value === 'COMPLETED' ? 'Selesai' : 'Dibatalkan'}
                       </button>
                     )}</For>

@@ -128,18 +128,20 @@ const DashboardIndex: Component = () => {
             <h1 class="text-[2.35rem] font-semibold leading-none tracking-[-0.065em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Dashboard PST</h1>
             <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Pantau ritme layanan hari ini dari satu ruang kerja visual yang hangat, ringkas, dan mudah dipindai.</p>
           </div>
-        <div class="grid w-full gap-2 sm:w-auto sm:min-w-[20rem] sm:grid-cols-2 lg:flex lg:min-w-0 lg:items-center">
-          <Select options={DATE_RANGE_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full lg:w-[160px]" />
-          <Select options={queueYearOptions()} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full lg:w-[160px]" placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean" />
-          <Button
-            onClick={() => loadStats(true)}
-            disabled={loading()}
-            class="flex w-full items-center gap-2 transition-colors duration-200 sm:col-span-2 lg:w-auto"
-            aria-label="Perbarui data statistik"
-          >
-            <RefreshCcw class={`h-4 w-4 ${loading() ? 'animate-spin' : ''}`} />
-            <span>Perbarui Data</span>
-          </Button>
+        <div class="w-full rounded-[1.25rem] border border-white/70 bg-white/56 p-2 shadow-[0_18px_54px_-42px_rgba(92,44,12,0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055] sm:w-auto lg:min-w-[34rem]">
+          <div class="grid w-full gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-center">
+            <Select options={DATE_RANGE_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} />
+            <Select options={queueYearOptions()} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean" />
+            <Button
+              onClick={() => loadStats(true)}
+              disabled={loading()}
+              class="flex min-h-11 w-full items-center gap-2 rounded-[0.95rem] bg-gradient-to-r from-[#E78A42] to-[#B8551F] font-semibold text-white shadow-[0_16px_34px_-22px_rgba(184,85,31,0.85)] transition hover:from-[#D97832] hover:to-[#A94718] sm:col-span-2 lg:col-span-1 lg:w-auto"
+              aria-label="Perbarui data statistik"
+            >
+              <RefreshCcw class={`h-4 w-4 ${loading() ? 'animate-spin' : ''}`} />
+              <span>Perbarui Data</span>
+            </Button>
+          </div>
         </div>
       </div>
 

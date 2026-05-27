@@ -314,8 +314,8 @@ const AnalyticsPage: Component = () => {
               Visualisasi tren, kinerja layanan, dan ringkasan operasional PST dalam satu panel analitik.
             </p>
           </div>
-        <div class="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
-          <div class="w-full sm:w-[220px] lg:w-[240px]">
+        <div class="w-full rounded-[1.25rem] border border-white/70 bg-white/56 p-2 shadow-[0_18px_54px_-42px_rgba(92,44,12,0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055] sm:w-auto lg:min-w-[28rem]">
+          <div class="grid w-full gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
             <Select
               options={[...DATE_RANGE_OPTIONS, ...queueYearOptions()]}
               value={timeRange()}
@@ -323,25 +323,24 @@ const AnalyticsPage: Component = () => {
               placeholder="Pilih periode"
               ariaLabel="Filter periode analitik antrean"
             />
-          </div>
-            <div class="flex flex-wrap gap-2 no-print">
             <Button
-              variant="outline"
               onClick={handleRefresh}
               disabled={analyticsLoading()}
-              class="flex h-9 w-full shrink-0 items-center justify-center gap-2 px-3 sm:w-auto"
+              class="flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[0.95rem] bg-gradient-to-r from-[#E78A42] to-[#B8551F] px-3.5 font-semibold text-white shadow-[0_16px_34px_-22px_rgba(184,85,31,0.85)] transition hover:from-[#D97832] hover:to-[#A94718] sm:w-auto"
             >
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
-              <span>Perbarui Data</span>
+              <span>Perbarui</span>
             </Button>
-            <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting()} class="h-9 flex-1 shrink-0 px-3 sm:flex-none">
-              <Download class="mr-2 h-4 w-4" />
-              CSV
-            </Button>
-            <Button variant="outline" onClick={() => handleExport('json')} disabled={exporting()} class="h-9 flex-1 shrink-0 px-3 sm:flex-none">
-              <Download class="mr-2 h-4 w-4" />
-              JSON
-            </Button>
+            <div class="grid grid-cols-2 gap-2 no-print sm:flex sm:items-center">
+              <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting()} class="min-h-11 shrink-0 rounded-[0.95rem] px-3">
+                <Download class="mr-2 h-4 w-4" />
+                CSV
+              </Button>
+              <Button variant="outline" onClick={() => handleExport('json')} disabled={exporting()} class="min-h-11 shrink-0 rounded-[0.95rem] px-3">
+                <Download class="mr-2 h-4 w-4" />
+                JSON
+              </Button>
+            </div>
           </div>
         </div>
       </div>

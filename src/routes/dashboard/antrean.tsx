@@ -250,25 +250,25 @@ export default function QueuePage() {
                 Data per: {lastUpdatedAt() ? formatDateTime(lastUpdatedAt()!.toISOString()) : loading() ? 'Memuat data awal...' : 'Belum ada data'}
               </div>
             </div>
-            <div class="grid w-full gap-2 sm:w-auto sm:min-w-[20rem] sm:grid-cols-2 lg:flex lg:min-w-0 lg:items-center">
-            <Select
-              options={DATE_RANGE_OPTIONS}
-              value={dateFilter()}
-              onChange={(v) => changeDateFilter(v as PeriodKey)}
-              class="w-full lg:w-[160px]"
-            />
-            <Select
-              options={queueYearOptions()}
-              value={dateFilter()}
-              onChange={(v) => changeDateFilter(v as PeriodKey)}
-              class="w-full lg:w-[160px]"
-              placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean"
-            />
-            <button type="button" disabled={loading()} onClick={() => void fetchData()} class="inline-flex h-9 w-full shrink-0 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60 sm:col-span-2 lg:w-auto">
-              <svg class={`mr-2 h-4 w-4 ${loading() ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-              {loading() ? 'Memperbarui...' : 'Perbarui Data'}
-            </button>
-          </div>
+            <div class="w-full rounded-[1.25rem] border border-white/70 bg-white/56 p-2 shadow-[0_18px_54px_-42px_rgba(92,44,12,0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.055] sm:w-auto lg:min-w-[34rem]">
+              <div class="grid w-full gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-center">
+                <Select
+                  options={DATE_RANGE_OPTIONS}
+                  value={dateFilter()}
+                  onChange={(v) => changeDateFilter(v as PeriodKey)}
+                />
+                <Select
+                  options={queueYearOptions()}
+                  value={dateFilter()}
+                  onChange={(v) => changeDateFilter(v as PeriodKey)}
+                  placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean"
+                />
+                <button type="button" disabled={loading()} onClick={() => void fetchData()} class="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-[0.95rem] bg-gradient-to-r from-[#E78A42] to-[#B8551F] px-3.5 text-sm font-semibold text-white shadow-[0_16px_34px_-22px_rgba(184,85,31,0.85)] transition hover:from-[#D97832] hover:to-[#A94718] disabled:opacity-60 sm:col-span-2 lg:col-span-1 lg:w-auto">
+                  <svg class={`mr-2 h-4 w-4 ${loading() ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                  {loading() ? 'Memperbarui...' : 'Perbarui Data'}
+                </button>
+              </div>
+            </div>
         </div>
         </section>
 

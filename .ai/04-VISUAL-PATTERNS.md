@@ -579,3 +579,22 @@ If adding a new page, start with:
   - Production deploy version: `1b788a46-0f9e-433a-bbc1-ab7843e30cd0`.
   - Live mobile browser QA on `/dashboard/kelola-akses` confirmed no inline `admin-access-username` input before opening the modal, one `Tambah Akses` button at 300px width, one dialog after click, one modal input, role dropdown at 316px, and `Batal`/`Simpan Akses` buttons at 316px.
   - Vision QA on `/tmp/add-access-modal-mobile.png` confirmed the modal matches the warm UI and the old inline add form is not visible behind the modal.
+
+## 2026-05-27 — Dashboard menu toolbar/dropdown unification
+
+- User reported dashboard menu controls, especially dropdowns like `Hari Ini` and `Pilih Tahun` in `Manajemen Antrean`, still looked like they collided with menu hero content and did not match the warm/glass UI theme.
+- Patched shared `src/components/ui/select.tsx`:
+  - Select trigger now defaults to warm/glass styling: rounded 0.95rem, cream translucent background, peach border, soft shadow, warm orange focus ring, themed chevron.
+  - Select dropdown content now uses matching warm/glass surface, rounded 1rem, peach border, and warm highlighted items.
+- Patched menu toolbar placement:
+  - `src/routes/dashboard/index.tsx`: hero filter controls moved into a rounded warm/glass control well with a responsive grid; refresh button uses the orange gradient theme.
+  - `src/routes/dashboard/antrean.tsx`: `Hari Ini`, `Pilih Tahun`, and `Perbarui Data` moved into the same themed control well so they no longer visually collide with hero text.
+  - `src/routes/dashboard/analisis.tsx`: period dropdown, refresh, CSV, and JSON controls moved into a themed control well with consistent spacing.
+  - `src/routes/dashboard/semua-antrean.tsx`: search input, refresh button, status segmented control, and page-size dropdown received warm/glass styling; desktop filter row now wraps to avoid off-screen controls.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Production deploy version: `a10a447b-72c5-4ea4-a389-8d9c9046b4cb`.
+  - Live QA covered mobile 390x844 and desktop 1366x900 across `/dashboard`, `/dashboard/antrean`, `/dashboard/semua-antrean`, `/dashboard/analisis`, and `/dashboard/kelola-akses`.
+  - Mobile QA confirmed no horizontal overflow (`bodyWidth == htmlWidth == 390`) and controls are full-width where expected: dashboard/antrean hero controls 282px, semua-antrean filter controls 332px, kelola-akses table controls 300px.
+  - Desktop QA confirmed no horizontal overflow (`bodyWidth == htmlWidth == 1366`) and all checked controls remain within viewport; previously off-screen page-size dropdown in `Semua Antrean` now ends at x=1303 within viewport.
+  - Vision QA on `/tmp/toolbar-mobile-antrean.png` confirmed `Manajemen Antrean` dropdowns and refresh button are cleanly grouped inside a themed warm/glass control well without colliding with text.
