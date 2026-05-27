@@ -495,3 +495,25 @@ If adding a new page, start with:
   - Production deploy version: `13a84e0b-58a5-4b39-be55-c0e84e8097c5`.
   - Live browser QA opened `/form-pengunjung/lacak?id=HDys5BuUG-TegKkN` and confirmed SKD text/button show 2026 and no 2025 text remains.
   - Desktop screenshot/vision QA confirmed the “Nomor Antrean Anda” card has comfortable spacing and SKD section shows 2026.
+
+## 2026-05-26 — Tracking mobile QA and SKD CTA theme polish
+
+- User reported `Isi SKD` button on public tracking page was not visually aligned with the warm orange/cream application theme and mobile UI looked messy.
+- Live mobile audit before patch used Playwright viewport 390x844 and screenshot `/tmp/tracking-mobile-before.png`.
+- Vision QA identified:
+  - SKD primary button still used blue/default styling.
+  - Detail rows were cramped on mobile because two-column flex layout forced long labels/values to wrap awkwardly.
+  - Nested padding made the SKD section feel tight on small screens.
+- Patched `src/routes/form-pengunjung/lacak.tsx`:
+  - Re-themed `Isi SKD` link to orange/brown gradient consistent with the rest of the page.
+  - Changed SKD panel to warm gradient card treatment with orange text and softer shadow.
+  - Shortened secondary action label from `Tandai Sudah Mengisi SKD` to `Sudah Mengisi SKD` for mobile fit.
+  - Reduced mobile outer/card padding and added desktop-only larger padding.
+  - Moved tracking content below the top-right theme toggle on mobile (`pt-10`).
+  - Converted detail rows to single-column on mobile and flex two-column on `sm+`.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Production deploy version: `c2ffaf17-3619-4887-95e1-2f08085c3a27`.
+  - Full live browser mobile QA covered viewports 360x740, 375x667, 390x844, and 393x851.
+  - All mobile QA results had `bodyWidth == htmlWidth == viewport width`, zero horizontal overflow offenders, SKD CTA no longer blue, and detail rows stacked as intended.
+  - Final vision QA on `/tmp/tracking-mobile-iphone-12.png` confirmed cohesive warm theme, clear button hierarchy, and polished mobile spacing/layout.

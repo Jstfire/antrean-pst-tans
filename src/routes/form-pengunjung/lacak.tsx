@@ -156,13 +156,13 @@ export default function TrackQueuePage() {
     <>
       <Title>Status Antrean - PST {ORG_NAME}</Title>
       <Meta name="description" content={`Cek status nomor antrean layanan PST ${ORG_NAME}. Pantau posisi antrean Anda secara real-time.`} />
-      <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-8">
+      <div class="relative flex min-h-screen items-start justify-center overflow-hidden bg-background px-3 py-5 sm:items-center sm:px-4 sm:py-8">
         <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,146,60,0.24),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(120,53,15,0.18),transparent_36%)]" />
         {/* Theme toggle */}
         <button
           type="button"
           onClick={toggleTheme}
-          class="absolute right-4 top-4 z-10 rounded-full border border-white/45 bg-white/70 p-2 text-muted-foreground shadow-lg shadow-orange-950/10 backdrop-blur-xl hover:bg-white/90 dark:border-white/10 dark:bg-zinc-950/70 dark:hover:bg-zinc-900/90"
+          class="absolute right-3 top-3 z-10 rounded-full border border-white/45 bg-white/70 p-2 text-muted-foreground shadow-lg shadow-orange-950/10 backdrop-blur-xl hover:bg-white/90 dark:border-white/10 dark:bg-zinc-950/70 dark:hover:bg-zinc-900/90 sm:right-4 sm:top-4"
           aria-label="Ganti tema"
         >
           <Show
@@ -179,17 +179,17 @@ export default function TrackQueuePage() {
           </Show>
         </button>
 
-        <div class="relative w-full max-w-md space-y-5">
+        <div class="relative w-full max-w-md space-y-4 pt-10 sm:space-y-5 sm:pt-0">
           {/* Search form */}
           <Card class="overflow-hidden border-white/45 bg-white/78 shadow-[0_24px_80px_-40px_rgba(120,53,15,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/72">
-            <CardHeader class="text-center">
+            <CardHeader class="px-4 pt-5 text-center sm:px-6 sm:pt-6">
               <div class="mx-auto mb-2 inline-flex rounded-full border border-orange-200/70 bg-orange-50/80 px-3 py-1 text-xs font-semibold text-orange-800 dark:border-orange-500/25 dark:bg-orange-500/10 dark:text-orange-200">
                 Pelacakan Pengunjung
               </div>
               <CardTitle class="text-2xl font-semibold tracking-[-0.02em] text-primary">Status Antrean</CardTitle>
               <CardDescription>{ORG_NAME}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent class="px-4 pb-5 sm:px-6 sm:pb-6">
               <form onSubmit={handleSubmit} class="space-y-4">
                 <Input
                   id="tracking-id"
@@ -243,7 +243,7 @@ export default function TrackQueuePage() {
           <Show when={trackingData()}>
             {(data) => (
               <Card class="overflow-hidden border-white/45 bg-white/78 shadow-[0_24px_80px_-40px_rgba(120,53,15,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-zinc-950/72">
-                <CardContent class="space-y-5 p-6 md:p-8">
+                <CardContent class="space-y-4 p-4 sm:p-6 md:space-y-5 md:p-8">
                   {/* Queue number */}
                   <div class="text-center">
                     <p class="text-sm text-muted-foreground">Nomor Antrean Anda</p>
@@ -262,47 +262,47 @@ export default function TrackQueuePage() {
                   </div>
 
                   {/* Details */}
-                  <div class="space-y-3 rounded-[1.25rem] border border-orange-100/80 bg-orange-50/55 p-4 dark:border-orange-500/15 dark:bg-orange-500/10">
-                    <div class="flex justify-between">
+                  <div class="space-y-3 rounded-[1.25rem] border border-orange-100/80 bg-orange-50/55 p-3 dark:border-orange-500/15 dark:bg-orange-500/10 sm:p-4">
+                    <div class="grid gap-0.5 sm:flex sm:justify-between sm:gap-4">
                       <span class="text-sm text-muted-foreground">Layanan</span>
-                      <span class="text-sm font-medium text-foreground">{data().serviceName}</span>
+                      <span class="text-sm font-medium text-foreground sm:text-right">{data().serviceName}</span>
                     </div>
-                    <div class="flex justify-between">
+                    <div class="grid gap-0.5 sm:flex sm:justify-between sm:gap-4">
                       <span class="text-sm text-muted-foreground">Tipe Antrean</span>
-                      <span class="text-sm font-medium text-foreground">{data().queueType === 'ONLINE' ? 'Online' : 'Offline'}</span>
+                      <span class="text-sm font-medium text-foreground sm:text-right">{data().queueType === 'ONLINE' ? 'Online' : 'Offline'}</span>
                     </div>
-                    <div class="flex justify-between">
+                    <div class="grid gap-0.5 sm:flex sm:justify-between sm:gap-4">
                       <span class="text-sm text-muted-foreground">Waktu Daftar</span>
-                      <span class="text-sm font-medium text-foreground">{formatTime(data().createdAt)}</span>
+                      <span class="text-sm font-medium text-foreground sm:text-right">{formatTime(data().createdAt)}</span>
                     </div>
                     <Show when={data().startTime}>
                       {(startTime) => (
-                        <div class="flex justify-between">
+                        <div class="grid gap-0.5 sm:flex sm:justify-between sm:gap-4">
                           <span class="text-sm text-muted-foreground">Mulai Dilayani</span>
-                          <span class="text-sm font-medium text-foreground">{formatTime(startTime())}</span>
+                          <span class="text-sm font-medium text-foreground sm:text-right">{formatTime(startTime())}</span>
                         </div>
                       )}
                     </Show>
                     <Show when={data().endTime}>
                       {(endTime) => (
-                        <div class="flex justify-between">
+                        <div class="grid gap-0.5 sm:flex sm:justify-between sm:gap-4">
                           <span class="text-sm text-muted-foreground">Selesai</span>
-                          <span class="text-sm font-medium text-foreground">{formatTime(endTime())}</span>
+                          <span class="text-sm font-medium text-foreground sm:text-right">{formatTime(endTime())}</span>
                         </div>
                       )}
                     </Show>
                     <Show when={data().adminName}>
                       {(adminName) => (
-                        <div class="flex justify-between">
+                        <div class="grid gap-0.5 sm:flex sm:justify-between sm:gap-4">
                           <span class="text-sm text-muted-foreground">Petugas</span>
-                          <span class="text-sm font-medium text-foreground">{adminName()}</span>
+                          <span class="text-sm font-medium text-foreground sm:text-right">{adminName()}</span>
                         </div>
                       )}
                     </Show>
                     <Show when={data().status === 'WAITING'}>
-                      <div class="flex justify-between">
+                      <div class="grid gap-0.5 sm:flex sm:justify-between sm:gap-4">
                         <span class="text-sm text-muted-foreground">Estimasi Waktu Tunggu</span>
-                        <span class="text-sm font-medium text-foreground">{getEstimatedWait()}</span>
+                        <span class="text-sm font-medium text-foreground sm:text-right">{getEstimatedWait()}</span>
                       </div>
                     </Show>
                   </div>
@@ -325,17 +325,17 @@ export default function TrackQueuePage() {
                   </Show>
 
                   {/* SKD Survey section */}
-                  <div class="rounded-[1.5rem] border border-orange-200/80 bg-orange-50/70 p-4 text-center dark:border-orange-500/20 dark:bg-orange-500/10 md:p-6">
-                    <p class="mb-3 text-sm text-orange-800 dark:text-orange-200">
+                  <div class="rounded-[1.5rem] border border-orange-200/80 bg-[linear-gradient(135deg,rgba(255,247,237,0.92),rgba(255,237,213,0.72))] p-3 text-center shadow-inner shadow-white/70 dark:border-orange-500/20 dark:bg-[linear-gradient(135deg,rgba(154,82,31,0.16),rgba(67,42,25,0.36))] dark:shadow-none sm:p-4 md:p-6">
+                    <p class="mb-4 text-sm leading-6 text-orange-900 dark:text-orange-100">
                       Mohon isi Survei Kebutuhan Data (SKD) {skdYear()} untuk membantu kami meningkatkan pelayanan.
                     </p>
-                    <div class="flex flex-col items-center gap-2">
+                    <div class="flex flex-col items-stretch gap-2 sm:items-center">
                       <a
                         href={skdUrl()}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => void recordSkdLinkClick(data().id)}
-                        class="inline-flex w-64 items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 md:w-80"
+                        class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[0.95rem] bg-gradient-to-r from-[#D86F28] via-[#C85F23] to-[#9F4218] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_14px_34px_-22px_rgba(120,53,15,0.95)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_42px_-24px_rgba(120,53,15,1)] focus:outline-none focus:ring-2 focus:ring-orange-500/35 focus:ring-offset-2 dark:from-[#F6A15C] dark:via-[#D86F28] dark:to-[#9F4218] sm:w-72 md:w-80"
                       >
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -353,11 +353,11 @@ export default function TrackQueuePage() {
                         <Button
                           type="button"
                           variant="outline"
-                          class="w-64 md:w-80"
+                          class="min-h-11 w-full rounded-[0.95rem] border-orange-200/80 bg-white/62 text-orange-900 hover:bg-orange-50 dark:border-orange-500/25 dark:bg-white/[0.055] dark:text-orange-100 dark:hover:bg-orange-500/10 sm:w-72 md:w-80"
                           onClick={() => void markSkdFilled()}
                           disabled={markingSkd()}
                         >
-                          <Show when={markingSkd()} fallback="Tandai Sudah Mengisi SKD">
+                          <Show when={markingSkd()} fallback="Sudah Mengisi SKD">
                             Menyimpan...
                           </Show>
                         </Button>
