@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, type Component } from 'solid-js';
 import { Title } from '@solidjs/meta';
-import { Check, Info, Shield, UserCog } from 'lucide-solid';
+import { Info, Shield, UserCog } from 'lucide-solid';
 import type { ColumnDef } from '@tanstack/solid-table';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
@@ -288,8 +288,8 @@ const UsersPage: Component = () => {
                           onChange={() => selectRole(role.code)}
                           class="peer sr-only"
                         />
-                        <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[0.45rem] border border-[#D8A37A]/80 bg-[#FFF8F0] text-transparent shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.06] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]">
-                          <Check class="h-3.5 w-3.5 stroke-[3]" />
+                        <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#D8A37A]/80 bg-[#FFF8F0] shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.06] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:bg-white/[0.08]">
+                          <span class="h-2.5 w-2.5 rounded-full bg-transparent transition-all peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]" />
                         </span>
                         <div>
                           <div id={`role-${role.code}-name`} class="text-sm font-semibold text-foreground">{role.name}</div>
@@ -422,8 +422,8 @@ const UsersPage: Component = () => {
                             onChange={() => selectRole(role.code)}
                             class="peer sr-only"
                           />
-                          <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[0.45rem] border border-[#D8A37A]/80 bg-[#FFF8F0] text-transparent shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.08] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]">
-                            <Check class="h-3.5 w-3.5 stroke-[3]" />
+                          <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#D8A37A]/80 bg-[#FFF8F0] shadow-inner shadow-white/70 transition-all peer-checked:border-[#C96B2C] peer-checked:bg-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#C96B2C] dark:border-white/15 dark:bg-white/[0.08] dark:shadow-none dark:peer-checked:border-[#F6C39C] dark:peer-checked:bg-white/[0.08]">
+                            <span class="h-2.5 w-2.5 rounded-full bg-transparent transition-all peer-checked:bg-gradient-to-br peer-checked:from-[#E78A42] peer-checked:to-[#B8551F] dark:peer-checked:from-[#F6A15C] dark:peer-checked:to-[#C96B2C]" />
                           </span>
                           <div>
                             <div id={`edit-role-${role.code}-name`} class="text-sm font-semibold text-[#2C1B12] dark:text-[#FFF1E6]">{role.name}</div>

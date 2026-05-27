@@ -517,3 +517,17 @@ If adding a new page, start with:
   - Full live browser mobile QA covered viewports 360x740, 375x667, 390x844, and 393x851.
   - All mobile QA results had `bodyWidth == htmlWidth == viewport width`, zero horizontal overflow offenders, SKD CTA no longer blue, and detail rows stacked as intended.
   - Final vision QA on `/tmp/tracking-mobile-iphone-12.png` confirmed cohesive warm theme, clear button hierarchy, and polished mobile spacing/layout.
+
+## 2026-05-26 — Kelola Akses radio visual fix
+
+- User clarified the role picker still looked like checkbox controls because the hidden input was radio but the custom visual indicator remained square with a checkmark icon.
+- Patched `src/routes/dashboard/kelola-akses.tsx`:
+  - Removed `Check` icon import/usage.
+  - Replaced square custom indicators (`rounded-[0.45rem]` + checkmark) with circular radio indicators (`rounded-full`) and an inner dot on checked state.
+  - Applied to both add-role and edit-role dialogs.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Grep confirmed no `Check`, `type="checkbox"`, or old `rounded-[0.45rem]` indicator remains in `kelola-akses.tsx`.
+  - Production deploy version: `506c059b-7e2e-4007-a42c-8ac56c1c2356`.
+  - Live browser QA on `/dashboard/kelola-akses` confirmed 3 radio inputs, 0 checkbox inputs, and round visual indicators.
+  - Vision QA on `/tmp/access-radio-visual.png` confirmed Role Akses picker visually uses radio circle/dot controls instead of checkbox squares/checkmarks.
