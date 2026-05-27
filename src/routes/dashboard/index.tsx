@@ -66,6 +66,8 @@ const DashboardIndex: Component = () => {
   const value = (n: number | null | undefined) => (loading() && !stats() ? '...' : String(n ?? 0));
   const minutes = (n: number | null | undefined) => (loading() && !stats() ? '...' : String(n ?? 0));
 
+  const warmCardClass = 'overflow-hidden rounded-[1.5rem] border border-white/75 bg-[linear-gradient(135deg,rgba(255,255,255,0.84),rgba(255,247,239,0.70))] text-[#2C1B12] shadow-[0_22px_70px_-54px_rgba(92,44,12,0.78)] backdrop-blur-xl transition-all duration-200 hover:border-[#EBC7A8]/90 hover:shadow-[0_28px_82px_-56px_rgba(92,44,12,0.88)] dark:border-white/10 dark:bg-[linear-gradient(135deg,rgba(54,32,18,0.72),rgba(24,16,11,0.78))] dark:text-[#FFF5EC]';
+
   const metricCards = () => [
     {
       title: 'Antrean Menunggu',
@@ -126,13 +128,13 @@ const DashboardIndex: Component = () => {
             <h1 class="text-[2.35rem] font-semibold leading-none tracking-[-0.065em] text-[#2C1B12] dark:text-[#FFF5EC] sm:text-[3rem]">Dashboard PST</h1>
             <p class="mt-3 max-w-2xl text-sm leading-7 text-[#765541] dark:text-[#D9B79E]">Pantau ritme layanan hari ini dari satu ruang kerja visual yang hangat, ringkas, dan mudah dipindai.</p>
           </div>
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Select options={DATE_RANGE_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" />
-          <Select options={queueYearOptions()} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full sm:w-[160px]" placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean" />
+        <div class="grid w-full gap-2 sm:w-auto sm:min-w-[20rem] sm:grid-cols-2 lg:flex lg:min-w-0 lg:items-center">
+          <Select options={DATE_RANGE_OPTIONS} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full lg:w-[160px]" />
+          <Select options={queueYearOptions()} value={period()} onChange={(v) => changePeriod(v as PeriodKey)} class="w-full lg:w-[160px]" placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean" />
           <Button
             onClick={() => loadStats(true)}
             disabled={loading()}
-            class="flex items-center gap-2 bg-[var(--primary)] transition-colors duration-200 hover:bg-orange-800"
+            class="flex w-full items-center gap-2 transition-colors duration-200 sm:col-span-2 lg:w-auto"
             aria-label="Perbarui data statistik"
           >
             <RefreshCcw class={`h-4 w-4 ${loading() ? 'animate-spin' : ''}`} />
@@ -159,7 +161,7 @@ const DashboardIndex: Component = () => {
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <For each={metricCards()}>
             {(stat) => (
-              <Card class="h-full overflow-hidden border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)] transition-all duration-200 hover:shadow-[0_8px_20px_-12px_rgba(36,24,16,0.45)]">
+              <Card class={`h-full ${warmCardClass}`}>
                 <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle class="text-sm font-medium text-foreground">{stat.title}</CardTitle>
                   <stat.icon class={`h-5 w-5 ${stat.iconClass}`} />
@@ -179,7 +181,7 @@ const DashboardIndex: Component = () => {
         </div>
 
         <div class="mt-6 grid gap-6 md:grid-cols-2">
-          <Card class="overflow-hidden border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)] transition-all duration-200 hover:shadow-[0_8px_20px_-12px_rgba(36,24,16,0.45)]">
+          <Card class={warmCardClass}>
             <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle class="text-sm font-medium text-foreground">Rata-rata Waktu Tunggu</CardTitle>
               <RefreshCcw class="h-5 w-5 text-accent" />
@@ -191,7 +193,7 @@ const DashboardIndex: Component = () => {
               <p class="mt-1 text-muted-foreground text-xs">Waktu rata-rata pengunjung menunggu sebelum dilayani</p>
             </CardContent>
           </Card>
-          <Card class="overflow-hidden border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)] transition-all duration-200 hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
+          <Card class={warmCardClass}>
             <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle class="text-base font-semibold text-foreground">Rata-rata Waktu Layanan</CardTitle>
               <RefreshCcw class="h-5 w-5 text-primary" />
@@ -207,7 +209,7 @@ const DashboardIndex: Component = () => {
 
         <Show when={!auth.isLoading && auth.user?.role === 'SUPERADMIN'}>
           <div class="mt-6 grid gap-6 md:grid-cols-2">
-            <Card class="overflow-hidden border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)] transition-all duration-200 hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
+            <Card class={warmCardClass}>
               <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle class="text-base font-semibold text-foreground">Total Pengunjung Hari Ini</CardTitle>
                 <Users class="h-5 w-5 text-info" />
@@ -219,19 +221,19 @@ const DashboardIndex: Component = () => {
                 <p class="mt-1 text-muted-foreground text-xs">Jumlah total pengunjung pada periode {periodLabel(period()).toLowerCase()}</p>
               </CardContent>
             </Card>
-            <Card class="overflow-hidden border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)] transition-all duration-200 hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
+            <Card class={warmCardClass}>
               <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle class="text-base font-semibold text-foreground">Pengaturan Sistem</CardTitle>
                 <Settings class="h-5 w-5 text-info" />
               </CardHeader>
               <CardContent>
                 <p class="mb-3 text-muted-foreground text-xs">Akses cepat ke halaman konfigurasi sistem</p>
-                <div class="flex flex-wrap gap-2">
-                  <A href="/dashboard/layanan"><Button variant="outline" size="sm" class="text-xs">Kelola Layanan</Button></A>
-                  <A href="/dashboard/kelola-akses"><Button variant="outline" size="sm" class="text-xs">Kelola Akses</Button></A>
-                  <A href="/dashboard/kode-qr"><Button variant="outline" size="sm" class="text-xs">QR Code</Button></A>
-                  <A href="/dashboard/analisis"><Button variant="outline" size="sm" class="text-xs">Analisis</Button></A>
-                  <A href="/dashboard/ui-showcase"><Button variant="outline" size="sm" class="text-xs">UI Showcase</Button></A>
+                <div class="grid gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap">
+                  <A href="/dashboard/layanan" class="w-full lg:w-auto"><Button variant="outline" size="sm" class="w-full text-xs">Kelola Layanan</Button></A>
+                  <A href="/dashboard/kelola-akses" class="w-full lg:w-auto"><Button variant="outline" size="sm" class="w-full text-xs">Kelola Akses</Button></A>
+                  <A href="/dashboard/kode-qr" class="w-full lg:w-auto"><Button variant="outline" size="sm" class="w-full text-xs">QR Code</Button></A>
+                  <A href="/dashboard/analisis" class="w-full lg:w-auto"><Button variant="outline" size="sm" class="w-full text-xs">Analisis</Button></A>
+                  <A href="/dashboard/ui-showcase" class="w-full lg:w-auto"><Button variant="outline" size="sm" class="w-full text-xs">UI Showcase</Button></A>
                 </div>
               </CardContent>
             </Card>
@@ -239,7 +241,7 @@ const DashboardIndex: Component = () => {
         </Show>
 
         <div class="mt-6">
-          <Card class="overflow-hidden border border-input/80 bg-card text-card-foreground shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)] transition-all duration-200 hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]">
+          <Card class={warmCardClass}>
             <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle class="text-base font-semibold text-foreground">Panduan Pengguna</CardTitle>
               <Users class="h-5 w-5 text-info" />

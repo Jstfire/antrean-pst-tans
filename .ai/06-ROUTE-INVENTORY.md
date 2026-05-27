@@ -279,3 +279,20 @@ Legacy English route files were removed after user clarified they must not remai
   - Production deploy version: `1d718d77-c304-4cf7-a442-4c797dc68c0b`.
   - Live browser QA logged in as `m.mahbubbillah`, opened `/dashboard/kelola-akses`, and confirmed real employee names appear in the table with fallback count 0 on first page.
   - Live browser QA opened Info Pegawai for `ade.abu`; modal showed name, NIP, jabatan, pangkat/golongan, status pegawai, jenis kelamin, pendidikan, and role.
+
+## 2026-05-26 — Mobile dashboard controls and warm/glass card unification
+
+- User reported mobile dashboard UI was still messy: dropdowns and `Perbarui Data` buttons did not fill their container, and the initial dashboard cards/divs did not match the warm/glass theme used elsewhere.
+- Patched shared components:
+  - `src/components/ui/select.tsx`: select wrapper now uses `w-full min-w-0`; trigger uses `w-full min-w-0`; dropdown content uses trigger-width min width and warm orange focus ring.
+  - `src/components/ui/data-table.tsx`: pagination page-size select now sits in a full-width wrapper on mobile, fixing the previous non-full-width dropdown behavior.
+- Patched dashboard pages:
+  - `src/routes/dashboard/index.tsx`: hero controls changed to a responsive grid so period dropdown, year dropdown, and `Perbarui Data` are full-width on mobile; dashboard metric/secondary cards now share a warm glass class; quick action buttons are full-width on mobile.
+  - `src/routes/dashboard/antrean.tsx`: hero period/year dropdowns and refresh button use the same responsive full-width mobile grid.
+  - `src/routes/dashboard/kelola-akses.tsx`: `Simpan Akses` button is full-width on mobile.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Production deploy version: `c037be13-99b5-4676-a4e8-ff2c5ad0ff50`.
+  - Live mobile browser QA at 390x844 covered `/dashboard`, `/dashboard/antrean`, `/dashboard/semua-antrean`, `/dashboard/kelola-akses`, and `/dashboard/analisis`.
+  - QA confirmed `bodyWidth == htmlWidth == 390` on all checked pages; dashboard/antrean hero controls now render at 300px wide inside their 300px content column, and semua-antrean/data-table controls render at 332px inside their card.
+  - Vision QA on `/tmp/mobile-final2-_dashboard.png` confirmed dropdowns and `Perbarui Data` are full-width within the hero and cards now share cohesive warm/glass styling.

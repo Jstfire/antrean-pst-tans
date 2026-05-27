@@ -250,21 +250,21 @@ export default function QueuePage() {
                 Data per: {lastUpdatedAt() ? formatDateTime(lastUpdatedAt()!.toISOString()) : loading() ? 'Memuat data awal...' : 'Belum ada data'}
               </div>
             </div>
-            <div class="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
+            <div class="grid w-full gap-2 sm:w-auto sm:min-w-[20rem] sm:grid-cols-2 lg:flex lg:min-w-0 lg:items-center">
             <Select
               options={DATE_RANGE_OPTIONS}
               value={dateFilter()}
               onChange={(v) => changeDateFilter(v as PeriodKey)}
-              class="w-full sm:w-[160px]"
+              class="w-full lg:w-[160px]"
             />
             <Select
               options={queueYearOptions()}
               value={dateFilter()}
               onChange={(v) => changeDateFilter(v as PeriodKey)}
-              class="w-full sm:w-[160px]"
+              class="w-full lg:w-[160px]"
               placeholder="Pilih Tahun" ariaLabel="Filter tahun antrean"
             />
-            <button type="button" disabled={loading()} onClick={() => void fetchData()} class="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60">
+            <button type="button" disabled={loading()} onClick={() => void fetchData()} class="inline-flex h-9 w-full shrink-0 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60 sm:col-span-2 lg:w-auto">
               <svg class={`mr-2 h-4 w-4 ${loading() ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
               {loading() ? 'Memperbarui...' : 'Perbarui Data'}
             </button>

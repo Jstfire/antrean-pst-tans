@@ -267,18 +267,20 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
             </span>
           </div>
           <div class="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
-            <Select
-              options={[
-                { value: '10', label: '10 / halaman' },
-                { value: '20', label: '20 / halaman' },
-                { value: '50', label: '50 / halaman' },
-                { value: '100', label: '100 / halaman' },
-              ]}
-              value={String(table.getState().pagination.pageSize)}
-              onChange={(v) => table.setPageSize(Number(v))}
-              class="col-span-2 w-full sm:col-span-1 sm:w-[128px]"
-              ariaLabel="Baris per halaman"
-            />
+            <div class="col-span-2 w-full sm:col-span-1 sm:w-[128px]">
+              <Select
+                options={[
+                  { value: '10', label: '10 / halaman' },
+                  { value: '20', label: '20 / halaman' },
+                  { value: '50', label: '50 / halaman' },
+                  { value: '100', label: '100 / halaman' },
+                ]}
+                value={String(table.getState().pagination.pageSize)}
+                onChange={(v) => table.setPageSize(Number(v))}
+                class="w-full"
+                ariaLabel="Baris per halaman"
+              />
+            </div>
             <span class="text-sm text-muted-foreground sm:whitespace-nowrap">
               Halaman {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}
             </span>

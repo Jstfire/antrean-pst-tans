@@ -20,7 +20,7 @@ export interface SelectProps {
 
 export const Select: Component<SelectProps> = (props) => {
   return (
-    <div class="flex flex-col gap-1.5">
+    <div class="flex w-full min-w-0 flex-col gap-1.5">
       <Show when={props.label}>
         <label class="text-sm font-medium text-muted-foreground">
           {props.label}
@@ -52,7 +52,7 @@ export const Select: Component<SelectProps> = (props) => {
       >
         <KobalteSelect.Trigger
           aria-label={props.ariaLabel ?? props.label ?? props.placeholder ?? 'Pilih opsi'}
-          class={`inline-flex min-h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground transition-[border-color,box-shadow,background-color] focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-background dark:focus:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-50 ${props.class ?? ''}`}
+          class={`inline-flex min-h-10 w-full min-w-0 items-center justify-between rounded-md border border-input bg-background px-3 py-2.5 text-left text-sm text-foreground transition-[border-color,box-shadow,background-color] focus:outline-none focus:ring-2 focus:ring-[#C96B2C]/35 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 ${props.class ?? ''}`}
         >
           <KobalteSelect.Value<SelectOption>>
             {(state) => state.selectedOption()?.label ?? props.placeholder ?? 'Pilih...'}
@@ -62,7 +62,7 @@ export const Select: Component<SelectProps> = (props) => {
           </KobalteSelect.Icon>
         </KobalteSelect.Trigger>
         <KobalteSelect.Portal>
-          <KobalteSelect.Content class="z-50 overflow-hidden rounded-md border border-input/90 bg-popover text-popover-foreground shadow-[0_12px_28px_-18px_rgba(36,24,16,0.5)]">
+          <KobalteSelect.Content class="z-50 min-w-[var(--kb-select-trigger-width)] overflow-hidden rounded-md border border-input/90 bg-popover text-popover-foreground shadow-[0_12px_28px_-18px_rgba(36,24,16,0.5)]">
             <KobalteSelect.Listbox class="max-h-60 overflow-y-auto p-1" />
           </KobalteSelect.Content>
         </KobalteSelect.Portal>

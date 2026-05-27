@@ -303,7 +303,7 @@ const UsersPage: Component = () => {
             </div>
 
             <div class="flex justify-end">
-              <Button onClick={saveAccess} disabled={submitting() || !newUsername().trim()}>
+              <Button class="w-full sm:w-auto" onClick={saveAccess} disabled={submitting() || !newUsername().trim()}>
                 {submitting() ? 'Menyimpan...' : 'Simpan Akses'}
               </Button>
             </div>
