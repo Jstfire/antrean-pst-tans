@@ -165,3 +165,15 @@
   - `bunx tsc --noEmit` passed.
   - Production deploy version: `3e369440-203d-45b3-a438-e895702551bd`.
   - Live browser QA logged in as `m.mahbubbillah`, opened `/dashboard/kelola-akses`, confirmed 3 radio inputs and 0 checkbox inputs, and duplicate add of existing username was rejected with the expected message.
+
+## 2026-05-26 — Kelola Akses employee info restored from legacy user DB
+
+- User reported employee names reverted to username/fallback and Info Pegawai fields were mostly unavailable.
+- Root cause: `src/server/api/users.ts` queried the legacy/auth user DB with `SUPABASE_SERVICE_ROLE_KEY`, which is invalid/401 in the current environment. Login already uses the same legacy DB successfully through `SUPABASE_ANON_KEY`.
+- Patched both single lookup and batch Kelola Akses lookup to use `SUPABASE_ANON_KEY ?? SUPABASE_SERVICE_ROLE_KEY` for legacy DB reads.
+- Validation:
+  - Direct legacy REST check confirmed `SUPABASE_SERVICE_ROLE_KEY` returns 401 for `akun_pengguna`/`mst_pegawai`, while `SUPABASE_ANON_KEY` returns 200.
+  - `bunx tsc --noEmit` passed.
+  - Production deploy version: `1d718d77-c304-4cf7-a442-4c797dc68c0b`.
+  - Live browser QA logged in as `m.mahbubbillah`, opened `/dashboard/kelola-akses`, and confirmed real employee names appear in the table with fallback count 0 on first page.
+  - Live browser QA opened Info Pegawai for `ade.abu`; modal showed name, NIP, jabatan, pangkat/golongan, status pegawai, jenis kelamin, pendidikan, and role.

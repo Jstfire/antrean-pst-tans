@@ -117,7 +117,7 @@ export async function getEmployeeInfoByUsername(username: string | null | undefi
   // Try auth/legacy DB first. `mst_pegawai` has no username column; username lives in
   // `akun_pengguna`, linked by `akun_pengguna.pegawai_id` -> `mst_pegawai.nip_baru`/`nip_lama`.
   const authUrl = getAuthSupabaseUrl();
-  const authKey = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
+  const authKey = getRuntimeEnv().SUPABASE_ANON_KEY ?? getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
   if (authUrl && authKey) {
     try {
       const accountRes = await fetch(
@@ -224,7 +224,7 @@ export async function getUsers(): Promise<ApiResponse<UserRow[]>> {
   // Tetap batch (bukan per user) agar aman dari limit subrequest Cloudflare Workers.
   const empMap = new Map<string, EmployeeInfo>();
   const authUrl = getAuthSupabaseUrl();
-  const authKey = getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
+  const authKey = getRuntimeEnv().SUPABASE_ANON_KEY ?? getRuntimeEnv().SUPABASE_SERVICE_ROLE_KEY;
   if (authUrl && authKey) {
     try {
       const usernameFilter = uniqueUsernames
