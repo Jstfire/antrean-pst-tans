@@ -372,7 +372,7 @@ export default function QueueDisplay() {
                     Auto update
                   </span>
                 </Show>
-                <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#9A4E1E] shadow-sm dark:border-white/50 dark:bg-white/18 dark:text-[#FFD9BC]">
+                <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#9A4E1E] shadow-sm dark:border-[#FFD9BC]/70 dark:bg-[#3A2114]/60 dark:text-[#FFD9BC]">
                   Media PST
                 </span>
               </div>

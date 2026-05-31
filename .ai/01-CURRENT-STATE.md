@@ -1003,3 +1003,20 @@ Multiple UI components in `src/components/ui/` modified for:
     - `Auto update`: `rgb(167, 243, 208)` on `rgba(6, 95, 70, 0.3)`, border `rgba(110, 231, 183, 0.65)`.
     - `Media PST`: `rgb(255, 217, 188)` on `rgba(255, 255, 255, 0.7)`, border `rgba(255, 255, 255, 0.5)`.
   - Vision QA on `/tmp/display-pills-dark.png` confirmed both pills are readable and no longer washed out in dark mode.
+
+## 2026-05-27 — Display pill Media PST dark-mode correction
+
+- User reported `Media PST` pill in `Tampilan Antrean` still looked incorrect in dark mode after earlier pill contrast patch.
+- Root cause: `Media PST` pill was using `bg-white/70` with `dark:bg-white/18`, and the translucent white background did not read well against the dark video header.
+- Patched `src/routes/tampilan-antrean.tsx`:
+  - Changed `Media PST` dark-mode surface to a warm brown translucent background: `dark:bg-[#3A2114]/60`.
+  - Changed dark-mode border to warm peach accent: `dark:border-[#FFD9BC]/70`.
+  - Kept the earlier dark-mode text color `dark:text-[#FFD9BC]`.
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Production deploy version: `3e1c9eaa-49a1-4c55-abc0-ac4920d276cc`.
+  - Dark-mode browser QA on mobile `390x844` (`/tampilan-antrean?qa=media-pill`) returned computed styles:
+    - `color: rgb(255, 217, 188)`
+    - `backgroundColor: rgba(58, 33, 20, 0.6)`
+    - `borderColor: rgba(255, 217, 188, 0.7)`
+  - Vision QA on `/tmp/media-pill-dark-mobile.png` confirmed `Media PST` is now clearly readable, not washed out, and visually consistent with the `Auto update` pill on the dark header.
