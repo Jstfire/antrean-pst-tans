@@ -368,11 +368,11 @@ export default function QueueDisplay() {
               </div>
               <div class="flex flex-wrap items-center justify-end gap-2">
                 <Show when={playlistUpdatedAt()}>
-                  <span class="rounded-full border border-emerald-300/60 bg-emerald-50/80 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-emerald-700 shadow-sm dark:border-emerald-300/45 dark:bg-emerald-400/16 dark:text-emerald-50">
+                  <span class="rounded-full border border-emerald-300/60 bg-emerald-50/80 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-emerald-700 shadow-sm dark:border-emerald-300/65 dark:bg-emerald-800/30 dark:text-emerald-200">
                     Auto update
                   </span>
                 </Show>
-                <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#9A4E1E] shadow-sm dark:border-white/30 dark:bg-white/18 dark:text-white">
+                <span class="rounded-full border border-[#EBC7A8] bg-white/70 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#9A4E1E] shadow-sm dark:border-white/50 dark:bg-white/18 dark:text-[#FFD9BC]">
                   Media PST
                 </span>
               </div>

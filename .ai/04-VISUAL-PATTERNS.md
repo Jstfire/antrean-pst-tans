@@ -618,3 +618,17 @@ If adding a new page, start with:
   - Tab geometry: `Menunggu`, `Sedang Dilayani`, `Selesai`, and `Batal` all render at 80px width with right edge <=361px.
   - Vision QA on `/tmp/antrean-tabs-mobile-grid.png` confirmed all four tabs are fully visible, evenly distributed, not clipped, and visually aligned with the warm/glass theme.
 - Operational note: two earlier deploy/build attempts timed out or were killed because stale `bun run build` / `vinxi build` subprocesses were still running. After killing stale processes and rebuilding from clean `.vinxi/.output`, build and deploy completed normally.
+
+## 2026-05-27 — Display pills dark-mode contrast fix
+
+- User reported the `Auto update` and `Media PST` pills in `Tampilan Antrean` looked wrong/weird in dark mode.
+- Patched `src/routes/tampilan-antrean.tsx`:
+  - `Auto update`: updated dark-mode border, background, and text colors to higher-contrast values (`dark:border-emerald-300/65`, `dark:bg-emerald-800/30`, `dark:text-emerald-200`).
+  - `Media PST`: updated dark-mode border and text colors for better contrast (`dark:border-white/50`, `dark:text-[#FFD9BC]`).
+- Validation:
+  - `bunx tsc --noEmit` passed.
+  - Production deploy version: `607425e5-3240-4975-a061-ead98d0e49c6`.
+  - Dark-mode QA on `/tampilan-antrean` (`1366x900`, `emulateMedia colorScheme=dark`) returned pill computed styles:
+    - `Auto update`: `rgb(167, 243, 208)` on `rgba(6, 95, 70, 0.3)`, border `rgba(110, 231, 183, 0.65)`.
+    - `Media PST`: `rgb(255, 217, 188)` on `rgba(255, 255, 255, 0.7)`, border `rgba(255, 255, 255, 0.5)`.
+  - Vision QA on `/tmp/display-pills-dark.png` confirmed both pills are readable and no longer washed out in dark mode.
