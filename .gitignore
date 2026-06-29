@@ -54,3 +54,11 @@ Thumbs.db
 drizzle/meta/
 app.config.timestamp_*.js
 .ai-archive/
+
+# Development context and notes (not for public repo)
+.ai/
+BEST_STAFF_MECHANISM.md
+CHANGELOG.md
+CONTRIBUTING.md
+QUICK-REFERENCE.md
+REQUIREMENTS.md

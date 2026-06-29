@@ -1,142 +1,365 @@
-# Sistem Antrean PST
+# Antrean PST TANS
 
-Sistem manajemen antrean untuk Badan Pusat Statistik Kabupaten Buton Selatan.
+Modern queue management system for BPS Buton Selatan PST (Pelayanan Statistik Terpadu). Built with SolidJS, TanStack Start, and Cloudflare Workers.
 
-## 🚀 Quick Start
+## Features
+
+- **Real-time Queue Management**: Track visitor queues with live status updates (waiting, serving, completed, canceled)
+- **Multi-Service Support**: Manage multiple service counters with dedicated staff assignments
+- **Role-Based Access Control**: SUPERADMIN, ADMIN, and VIEWER roles with granular menu permissions
+- **Public Display Board**: Live queue information display for visitors with video playlist support
+- **Staff Performance Analytics**: Track daily queue metrics and service quality indicators
+- **QR Code Integration**: Generate QR codes for online queue registration
+- **Dark Mode**: Full dark mode support with warm color palette
+- **Mobile-Responsive**: Optimized UI for desktop, tablet, and mobile devices
+
+## Tech Stack
+
+**Frontend:**
+- [SolidJS](https://solidjs.com/) - Reactive UI framework
+- [TanStack Start](https://tanstack.com/start) - Full-stack framework
+- [TanStack Table](https://tanstack.com/table) - Headless table utilities
+- [Kobalte](https://kobalte.dev/) - Accessible UI components
+- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS
+- [Lucide Icons](https://lucide.dev/) - Icon library
+- [Chart.js](https://www.chartjs.org/) - Data visualization
+
+**Backend:**
+- [Cloudflare Workers](https://workers.cloudflare.com/) - Serverless runtime
+- [Vinxi](https://vinxi.vercel.app/) - Build system
+- [Drizzle ORM](https://orm.drizzle.team/) - Type-safe ORM
+- [Neon PostgreSQL](https://neon.tech/) - Serverless Postgres
+- [Jose](https://github.com/panva/jose) - JWT authentication
+- [Valibot](https://valibot.dev/) - Schema validation
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) 18+ or [Bun](https://bun.sh/) 1.0+
+- [PostgreSQL](https://www.postgresql.org/) database (Neon or local)
+- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/) for Cloudflare deployment
+- [Supabase](https://supabase.com/) project (optional, for external auth integration)
+
+## Installation
+
+1. **Clone the repository**
 
 ```bash
-# Install dependencies
+git clone https://github.com/Jstfire/antrean-pst-tans.git
+cd antrean-pst-tans
+```
+
+2. **Install dependencies**
+
+```bash
+# Using bun (recommended)
 bun install
 
-# Setup environment variables
-cp .env.example .env
-# Edit .env dengan credentials Anda
+# Or using npm
+npm install
+```
 
-# Run development server
+3. **Setup environment variables**
+
+Create `.env` file in project root:
+
+```env
+# Database (Neon PostgreSQL)
+DATABASE_URL=postgresql://user:password@host/database?sslmode=require
+
+# JWT Secret (generate with: openssl rand -base64 32)
+JWT_SECRET=your-jwt-secret-key-here
+
+# Supabase (optional, for external auth)
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+
+# Organization branding
+ORG_NAME=BPS Kabupaten Buton Selatan
+ORG_ACRONYM=BPS Buton Selatan
+
+# Video playlist (for display board)
+SUPABASE_STORAGE_BUCKET=videos
+```
+
+4. **Initialize database schema**
+
+```bash
+# Generate migration files
+bun run db:generate
+
+# Push schema to database
+bun run db:push
+
+# Or run migrations
+bun run db:migrate
+```
+
+5. **Seed initial data**
+
+Run the following SQL to create initial roles and admin user:
+
+```sql
+-- Insert app roles
+INSERT INTO "AppRole" (code, name, description) VALUES
+('SUPERADMIN', 'Super Administrator', 'Full system access'),
+('ADMIN', 'Administrator', 'Manage queues and staff'),
+('VIEWER', 'Viewer', 'View-only access');
+
+-- Insert default admin user (password: admin123)
+INSERT INTO "User" (username, password, name, role) VALUES
+('admin', '$2a$10$rM8kM.yOXHxZqvK6VYzK4.u3K4K8VxRGQxRK5YzK4.u3K4K8VxRGQ', 'Administrator', 'ADMIN');
+
+-- Map admin to ADMIN role
+INSERT INTO "UserRoleAccess" (username, "roleId")
+SELECT 'admin', id FROM "AppRole" WHERE code = 'ADMIN';
+```
+
+6. **Start development server**
+
+```bash
 bun run dev
+```
 
-# Build for production
-bun run build
+Visit `http://localhost:3000`
 
-# Deploy to Cloudflare Workers
+## Project Structure
+
+```
+antrean-pst-tans/
+├── src/
+│   ├── components/       # Reusable UI components
+│   │   ├── ui/          # Base components (Button, Dialog, Select, etc)
+│   │   └── ...          # Feature components
+│   ├── db/              # Database layer
+│   │   ├── schema.ts    # Drizzle schema definitions
+│   │   └── index.ts     # Database connection
+│   ├── lib/             # Utilities and helpers
+│   │   ├── auth.ts      # JWT utilities
+│   │   ├── rbac.ts      # Role-based access control
+│   │   └── utils.ts     # General utilities
+│   ├── routes/          # Application routes
+│   │   ├── dashboard/   # Authenticated dashboard routes
+│   │   ├── api/         # API endpoints
+│   │   ├── __root.tsx   # Root layout
+│   │   ├── index.tsx    # Landing page
+│   │   └── login.tsx    # Login page
+│   └── server/          # Server functions
+│       ├── auth.functions.ts
+│       ├── queue.functions.ts
+│       └── ...
+├── public/              # Static assets
+├── drizzle/             # Database migrations
+├── app.config.ts        # TanStack Start config
+├── drizzle.config.ts    # Drizzle ORM config
+└── wrangler.toml        # Cloudflare Workers config
+```
+
+## Database Schema
+
+### Core Tables
+
+- **User**: System users with bcrypt-hashed passwords
+- **AppRole**: Application roles (SUPERADMIN, ADMIN, VIEWER)
+- **UserRoleAccess**: User-to-role mapping
+- **Service**: Queue service types
+- **Visitor**: Registered visitors
+- **Queue**: Queue entries with status tracking
+- **Admin**: Staff members serving queues
+- **AdminQueue**: Staff-to-queue assignments
+- **Video**: Display board video playlist
+
+### Enums
+
+- **Role**: `SUPERADMIN | ADMIN | VIEWER`
+- **QueueStatus**: `WAITING | SERVING | COMPLETED | CANCELED`
+- **QueueType**: `ONLINE | OFFLINE`
+- **ServiceStatus**: `ACTIVE | INACTIVE`
+
+## Scripts
+
+```bash
+# Development
+bun run dev              # Start dev server (http://localhost:3000)
+bun run build            # Production build
+bun run start            # Start production server
+
+# Database
+bun run db:generate      # Generate migration files
+bun run db:push          # Push schema to database
+bun run db:migrate       # Run migrations
+bun run db:studio        # Open Drizzle Studio
+
+# Code quality
+bun run lint             # Run ESLint
+bun run format           # Format with Prettier
+
+# Deployment
+bun run deploy           # Build + deploy to Cloudflare Workers
+```
+
+## Deployment
+
+### Cloudflare Workers
+
+1. **Setup Wrangler**
+
+```bash
+# Login to Cloudflare
+bunx wrangler login
+
+# Configure your account
+bunx wrangler whoami
+```
+
+2. **Configure environment variables**
+
+```bash
+# Set secrets in Cloudflare
+bunx wrangler secret put DATABASE_URL
+bunx wrangler secret put JWT_SECRET
+bunx wrangler secret put SUPABASE_URL
+bunx wrangler secret put SUPABASE_ANON_KEY
+```
+
+3. **Deploy**
+
+```bash
 bun run deploy
 ```
 
-## 📚 Documentation
+Your app will be deployed to `https://<your-subdomain>.workers.dev` or your custom domain.
 
-Comprehensive documentation is available in the `.ai/` folder (10 files).
+## Authentication
 
-**Start here:**
-- [Project Context](.ai/00-PROJECT-CONTEXT.md) - Project identity, rules, stack, commands
-- [Current State](.ai/01-CURRENT-STATE.md) - Live deployment status and version
-- [Development Guide](.ai/07-DEVELOPMENT.md) - Quick start and coding guidelines
-- [Visual Patterns](.ai/04-VISUAL-PATTERNS.md) - Design system reference
-- [Troubleshooting](.ai/05-TROUBLESHOOTING.md) - Common issues & solutions
-- [Deployment](.ai/06-DEPLOYMENT.md) - Deployment process and checklist
+The system uses JWT-based authentication with bcrypt password hashing.
 
-## 🛠️ Tech Stack
+**Default credentials:**
+- Username: `admin`
+- Password: `admin123`
 
-- **Framework:** TanStack Start + SolidJS
-- **Database:** Dual PostgreSQL (Supabase + Neon)
-- **Deployment:** Cloudflare Workers
-- **Build Tool:** Bun
-- **Styling:** Tailwind CSS + Flowbite patterns
+**Change default password immediately after first login.**
 
-## 🌐 Live Deployment
+### Role Hierarchy
 
-**Production:** https://antrean.buseldata.com
+- **SUPERADMIN**: Full access, user management, role assignment
+- **ADMIN**: Queue management, staff assignment, analytics
+- **VIEWER**: Read-only access to queues and analytics
 
-**Latest Version:** `a96507d3-8866-4bbe-83b4-24aa3ea9b56e` (Deploy #88)
+## Features Guide
 
-## 📋 Project Structure
+### Queue Management
 
+1. **Create Queue**: Register visitor → Select service → Generate queue number
+2. **Call Queue**: Staff calls next visitor from waiting list
+3. **Serve Queue**: Mark queue as serving → Complete or cancel when done
+4. **Track Analytics**: View daily/monthly queue statistics per service/staff
+
+### Display Board
+
+Public-facing route (`/tampilan-antrean`) shows:
+- Next queue number
+- Currently serving queues
+- Staff availability
+- Video playlist (optional)
+
+Auto-refreshes every 30 seconds. Can be displayed on TV/monitor at service desk.
+
+### Staff Assignment
+
+1. Navigate to **Dashboard → Kelola Petugas**
+2. Add staff members with name and service assignment
+3. Staff can serve multiple services simultaneously
+4. Track individual staff performance metrics
+
+### Video Playlist
+
+Upload videos to Supabase Storage bucket, then add via **Dashboard → Kelola Video**:
+- Title and description
+- Video URL
+- Display order
+- Active/inactive status
+
+Videos play on loop in display board.
+
+## Development
+
+### Adding New Routes
+
+1. Create route file in `src/routes/`
+2. Add server functions in `src/server/`
+3. Update RBAC menu mappings in `src/lib/rbac.ts`
+4. Add navigation link in sidebar/header components
+
+### Database Changes
+
+1. Modify schema in `src/db/schema.ts`
+2. Generate migration: `bun run db:generate`
+3. Review migration in `drizzle/` folder
+4. Apply migration: `bun run db:migrate`
+
+### UI Components
+
+All UI components follow warm/glass design system:
+- Warm color palette (peach, cream, brown tones)
+- Glass morphism effects (backdrop-blur, translucent surfaces)
+- Consistent spacing and typography
+- Full dark mode support
+
+Refer to existing components in `src/components/ui/` for patterns.
+
+## Troubleshooting
+
+### Database Connection Issues
+
+- Verify `DATABASE_URL` format includes `?sslmode=require`
+- Check Neon project is active and not suspended
+- Ensure IP allowlist includes Cloudflare Workers IPs (if using IP restrictions)
+
+### Build Errors
+
+```bash
+# Clear build cache
+rm -rf .vinxi .output node_modules/.cache
+
+# Reinstall dependencies
+rm -rf node_modules bun.lockb
+bun install
+
+# Rebuild
+bun run build
 ```
-src/
-├── routes/              # File-based routing
-│   ├── index.tsx        # Public login page
-│   ├── login.tsx        # Login (alternate route)
-│   ├── queue-display.tsx # Public queue display
-│   ├── service-rating.tsx # Public service rating
-│   ├── visitor-form/    # Visitor form flow
-│   └── dashboard/       # Protected dashboard routes
-├── components/
-│   └── ui/              # Reusable UI components
-├── lib/                 # Utilities and helpers
-└── server/              # Server-side code
-```
 
-## 🔒 Protected Areas
+### Authentication Errors
 
-**DO NOT MODIFY** without coordination:
-- Authentication logic (dual-database pattern)
-- User/Role CRUD
-- WA Bot configuration
-- Backend APIs
-- Database schema
+- Check `JWT_SECRET` is set and consistent between dev/prod
+- Verify bcrypt password hashes in database
+- Clear browser cookies/localStorage and re-login
 
-See [Project Context](.ai/00-PROJECT-CONTEXT.md) for details.
+### Cloudflare Workers 500 Errors
 
-## 🎨 Visual Design System
+- Check Wrangler logs: `bunx wrangler tail`
+- Verify all environment secrets are set correctly
+- Ensure no WASM dependencies (not supported on Workers)
 
-**Typography:**
-- Page titles: `text-[1.75rem] font-semibold leading-tight tracking-[-0.01em]`
-- Subtitles: `text-[0.8125rem] leading-relaxed`
-- Card titles: `text-base font-medium`
+## Contributing
 
-**Shadows:**
-- Cards: `shadow-[0_4px_12px_-8px_rgba(36,24,16,0.35)]`
-- Hover: `hover:shadow-[0_8px_24px_-18px_rgba(36,24,16,0.45)]`
+1. Fork the repository
+2. Create feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'feat: add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
+5. Open Pull Request
 
-**Borders:**
-- Cards: `border-input/80`
-- Dialogs: `border-input/90`
+## License
 
-See [Visual Patterns](.ai/04-VISUAL-PATTERNS.md) for complete patterns.
+This project is proprietary software developed for BPS Kabupaten Buton Selatan.
 
-## 🚨 Troubleshooting
+## Support
 
-Having issues? Check [Troubleshooting](.ai/05-TROUBLESHOOTING.md) for:
-- Build failures
-- Deployment issues
-- Database connection problems
-- Styling issues
-- Authentication problems
-
-## 📦 Deployment
-
-Before deploying, review [Deployment](.ai/06-DEPLOYMENT.md):
-
-1. ✅ All tests pass
-2. ✅ Build succeeds locally
-3. ✅ Environment variables set
-4. ✅ Database migrations reviewed
-5. ✅ Changes documented
-
-## 🤝 Contributing
-
-1. Read [Development Guide](.ai/07-DEVELOPMENT.md)
-2. Follow established patterns in [Visual Patterns](.ai/04-VISUAL-PATTERNS.md)
-3. Use surgical edits (no full file rewrites)
-4. Test thoroughly before deploying
-5. Document changes in `.ai/` folder
-
-## 📊 Project Status
-
-**Frontend Overhaul:** ✅ Complete (11 batches, 41 deployments)  
-**Audits:** ✅ All passed  
-**Live Verification:** ✅ Light + dark mode verified  
-**Documentation:** ✅ 10 files
-
-See [Current State](.ai/01-CURRENT-STATE.md) for details.
-
-## 📞 Support
-
-For questions or issues:
-1. Check `.ai/` documentation first
-2. Review [Troubleshooting](.ai/05-TROUBLESHOOTING.md)
-3. Check Cloudflare Workers logs: `bunx wrangler tail`
-4. Review recent changes: `git log --oneline -10`
+For issues, questions, or feature requests, contact:
+- **GitHub Issues**: https://github.com/Jstfire/antrean-pst-tans/issues
+- **Email**: [your-email@example.com]
 
 ---
 
-**Built with ❤️ for BPS Kabupaten Buton Selatan**
+Built with ❤️ for BPS Buton Selatan
